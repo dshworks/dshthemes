@@ -1,14 +1,12 @@
 /* xerxescom/dsh-theme-inkstone — lib/client.js
-   fetched 2026-11-21 from https://raw.githubusercontent.com/xerxescom/dsh-theme-inkstone/main/lib/client.js
+   fetched 2026-11-29 from https://raw.githubusercontent.com/xerxescom/dsh-theme-inkstone/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 body { color-scheme: light;   --cinnabar-selection: #ffbfb4;
   --cinnabar-selection-text: #12110e;
-  --cinnabar-focus-halo: color-mix(in srgb, #c41002 28%, transparent);
-  --cinnabar-bg-wash: color-mix(in srgb, #faf7f2 82%, transparent); }
-body[data-ds-dark-theme] { color-scheme: dark;   --cinnabar-selection: #753930;
+  --cinnabar-focus-halo: color-mix(in srgb, #c41002 28%, transparent); }
+body[data-ds-dark-theme] { color-scheme: dark;   --cinnabar-selection: #884a40;
   --cinnabar-selection-text: #fef9f1;
-  --cinnabar-focus-halo: color-mix(in srgb, #db6150 28%, transparent);
-  --cinnabar-bg-wash: color-mix(in srgb, #23201c 88%, transparent); }
+  --cinnabar-focus-halo: color-mix(in srgb, #f07461 28%, transparent); }
 
 
 /* ---- motion and finish layer ------------------------------------------- */
@@ -93,47 +91,8 @@ body {
   caret-color: var(--dsw-alias-state-business-primary);
 }
 
-/* ---- background image --------------------------------------------------- */
-/* Present only while data-dsh-cinnabar-bg is set (the optional picture). The
-   wash is opaque enough that the photograph can never move text contrast. */
-body[data-dsh-cinnabar-bg]::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: var(--cinnabar-bg-image);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  animation: cinnabar-fade-in 420ms var(--cinnabar-ease) backwards;
-}
-
-body[data-dsh-cinnabar-bg]::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  backdrop-filter: blur(var(--cinnabar-bg-blur));
-  background: var(--cinnabar-bg-wash);
-}
-
-/* Containers that paint the surface themselves must let the picture through. */
-body[data-dsh-cinnabar-bg] [data-conversation-content],
-body[data-dsh-cinnabar-bg] [data-conversation-scroll],
-body[data-dsh-cinnabar-bg] [data-conversation-session],
-body[data-dsh-cinnabar-bg] [data-chat-turn] {
-  background-color: transparent;
-}
-
 /* ---- motion ------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes cinnabar-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
   /* Message rows settle upward as they arrive. Short travel (6px) and a fast
      ease keep long sessions from feeling animated.
 
@@ -348,9 +307,30 @@ body[data-ds-dark-theme] [data-composer-card] {
    reason: the stock composer is a solid fill, so scrolled text would crash into
    it. The glass card *is* that readability measure now — its fill and blur are
    gated to clear the text floors over the bound — so keeping the fade would
-   only hide the material. */
+   only hide the material. What the fade also did, without saying so, was end
+   the transcript above the statistics row; the dock rule below gives that one
+   row its floor back. */
 body[data-ds-dark-theme] [data-composer-seat][data-conversation-region=composer] {
   background: none;
+}
+
+/* The one row of the composer that is not material: the dock under the card
+   (turns and steps, output speed, tokens, cache hits, the context meter, and
+   whatever else a plugin registers there). With the seat's fade gone, scrolled
+   prose prints straight through those readings at the same size, weight and
+   near enough the same colour as the article, and the two cannot be told apart
+   — a readability defect, not a matter of taste.
+   So the fade comes back as a sheet, and only where it is needed: the dock's
+   own box, at the card's full width, in paper and grain. The card keeps its
+   glass and the text still smears under *it*; the footer, which is not a
+   surface the transcript should show through, gets a floor. */
+body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+  width: 100%;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  background-color: var(--dsw-alias-bg-base);
+  background-image: var(--cinnabar-grain);
+  background-size: var(--cinnabar-grain-tile) var(--cinnabar-grain-tile);
 }
 
 /* While the caret is in the composer the pane catches a little more light:
@@ -389,6 +369,15 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
   }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
 }
 
 /* The OS-level "reduce transparency" switch is the user saying they want the
@@ -406,16 +395,25 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
   }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
 }
 
-/* ---- liquid glass: light / paper (body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg])) ---- */
+/* ---- liquid glass: light / paper (body:not([data-ds-dark-theme])) ---- */
 /* The fill is the composer surface at 92%; tools/check.mjs re-measures
    both schemes against their bounds every run. Menus are not here: DSH already
    ships a frosted menu material of its own. */
 
 /* The composer: the one surface with no material of its own, floating over the
    session, so the blur has something to chew on while messages scroll by. */
-body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card] {
+body:not([data-ds-dark-theme]) [data-composer-card] {
   background:
     radial-gradient(120% 140% at 10% -20%,
       color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent),
@@ -444,7 +442,7 @@ body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card] 
    layout — a masked pseudo-element, no border, no padding on the card itself.
    Guarded, because without mask support the ring would paint over the pane. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]::before {
+  body:not([data-ds-dark-theme]) [data-composer-card]::before {
     content: '';
     box-sizing: border-box;
     position: absolute;
@@ -465,7 +463,7 @@ body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card] 
     mask-composite: exclude;
   }
 
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:focus-within::before {
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
     background: linear-gradient(150deg,
       color-mix(in srgb, var(--dsw-alias-state-business-primary) 38%, transparent) 0%,
       color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent) 24%,
@@ -479,14 +477,35 @@ body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card] 
    reason: the stock composer is a solid fill, so scrolled text would crash into
    it. The glass card *is* that readability measure now — its fill and blur are
    gated to clear the text floors over the bound — so keeping the fade would
-   only hide the material. */
-body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-seat][data-conversation-region=composer] {
+   only hide the material. What the fade also did, without saying so, was end
+   the transcript above the statistics row; the dock rule below gives that one
+   row its floor back. */
+body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
   background: none;
+}
+
+/* The one row of the composer that is not material: the dock under the card
+   (turns and steps, output speed, tokens, cache hits, the context meter, and
+   whatever else a plugin registers there). With the seat's fade gone, scrolled
+   prose prints straight through those readings at the same size, weight and
+   near enough the same colour as the article, and the two cannot be told apart
+   — a readability defect, not a matter of taste.
+   So the fade comes back as a sheet, and only where it is needed: the dock's
+   own box, at the card's full width, in paper and grain. The card keeps its
+   glass and the text still smears under *it*; the footer, which is not a
+   surface the transcript should show through, gets a floor. */
+body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+  width: 100%;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  background-color: var(--dsw-alias-bg-base);
+  background-image: var(--cinnabar-grain);
+  background-size: var(--cinnabar-grain-tile) var(--cinnabar-grain-tile);
 }
 
 /* While the caret is in the composer the pane catches a little more light:
    the "liquid" half of the material is that it reacts, not that it moves. */
-body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:focus-within {
+body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
   background:
     radial-gradient(120% 140% at 10% -20%,
       color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
@@ -509,16 +528,25 @@ body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:
    washed-out smear. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-seat][data-conversation-region=composer] {
+  body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
     background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
   }
 
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card],
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:focus-within {
+  body:not([data-ds-dark-theme]) [data-composer-card],
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
   }
 }
 
@@ -526,16 +554,25 @@ body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:
    material gone, not softened. Same treatment as an unsupported engine. */
 @media (prefers-reduced-transparency: reduce) {
 
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-seat][data-conversation-region=composer] {
+  body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
     background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
   }
 
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card],
-  body:not([data-ds-dark-theme]):not([data-dsh-cinnabar-bg]) [data-composer-card]:focus-within {
+  body:not([data-ds-dark-theme]) [data-composer-card],
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
   }
 }
 
@@ -574,4 +611,481 @@ body [data-row-key][data-cinnabar-live="running"] {
   body [data-row-key][data-cinnabar-live="running"] {
     animation: cinnabar-live-breath 2.4s ease-in-out infinite;
   }
+}
+
+/* ---- waiting on you ----------------------------------------------------
+   A row that is *not* running but is waiting for an answer carries a mark on
+   the trailing edge instead: the leading bar belongs to "working", and one
+   edge answering two different questions is how a status cue turns into
+   noise. Steady, not animated — nothing is progressing, that is the point.
+
+   Same mechanism as the bar (inset shadow), same reasons: no layout, no
+   pseudo-elements (DSH's drop indicator owns those), full height, and it sits
+   in the padding box so text never reflows. The 4px is the smallest width that
+   still reads at 100% zoom next to the 2px running bar. */
+body [data-row-key][data-cinnabar-pending] {
+  box-shadow: inset -4px 0 0 var(--dsw-alias-state-business-primary);
+}
+
+/* A row can be both: running here, waiting on you there (an approval request
+   arrives while the agent is mid-turn). Two shadows, one rule — writing them
+   as two separate declarations would let the later one win. */
+body [data-row-key][data-cinnabar-pending][data-cinnabar-live="running"] {
+  box-shadow:
+    inset 2px 0 0 var(--dsw-alias-state-business-primary),
+    inset -4px 0 0 var(--dsw-alias-state-business-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body [data-row-key][data-cinnabar-pending][data-cinnabar-live="running"] {
+    animation: cinnabar-live-breath-dual 2.4s ease-in-out infinite;
+  }
+
+  @keyframes cinnabar-live-breath-dual {
+    0%, 100% {
+      box-shadow:
+        inset 2px 0 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent),
+        inset -4px 0 0 var(--dsw-alias-state-business-primary);
+    }
+    50% {
+      box-shadow:
+        inset 2px 0 0 var(--dsw-alias-state-business-primary),
+        inset -4px 0 0 var(--dsw-alias-state-business-primary);
+    }
+  }
+}
+
+
+body {
+  --cinnabar-prose-quote-bg: #f7e9e4;
+  --cinnabar-prose-quote-rule: #dc786e;
+  --cinnabar-prose-zebra: #f4f1ec;
+  --cinnabar-prose-zebra-hover: #f0ede8;
+  --cinnabar-prose-head-rule: #e59f97;
+  --cinnabar-prose-code-edge: #f4dbd5;
+  --cinnabar-prose-image-shadow: rgba(74, 52, 36, 0.18);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-prose-quote-bg: #1d1b18;
+  --cinnabar-prose-quote-rule: #944e42;
+  --cinnabar-prose-zebra: #2e2b27;
+  --cinnabar-prose-zebra-hover: #34312d;
+  --cinnabar-prose-head-rule: #714036;
+  --cinnabar-prose-code-edge: #3c2a24;
+  --cinnabar-prose-image-shadow: rgba(0, 0, 0, 0.55);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+
+/* ---- reading surface ----------------------------------------------------
+   The ink work inside a message. Every selector is scoped to
+   [data-chat-turn] — the one stable hook the chat package puts on a message
+   row — so nothing here can reach a menu, a dialog, the composer or the
+   settings panels. Nothing is animated except the table's hover wash, and that
+   sits inside the reduced-motion guard.
+
+   Colours arrive as --cinnabar-prose-* variables derived in tools/prose.mjs and
+   gated in tools/check.mjs; the sheet itself carries no literal. */
+
+/* A section title gets a short cinnabar rule in the space the host already
+   reserves below it. Absolute, so the heading does not move and the 16px
+   margin the host sets is untouched. */
+body [data-chat-turn] :is(h1, h2) {
+  position: relative;
+}
+
+/* Titles are set in serif, the body stays sans — the one change in this sheet
+   that is about *voice* rather than colour. Nothing else about the scale moves:
+   no size, no weight, no margin, no line-height. The stack starts with Latin
+   serifs and falls through to CJK ones, so a machine with none of them gets the
+   host's own sans and the layer simply stops being visible. No font file ships
+   with this plugin — the roadmap rejected that (bundling fonts is a different
+   product, with its own licence and weight budget). */
+body [data-chat-turn] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+}
+
+body [data-chat-turn] :is(h1, h2)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(-1 * var(--cinnabar-prose-heading-offset));
+  width: var(--cinnabar-prose-heading-width);
+  height: var(--cinnabar-prose-heading-height);
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--cinnabar-prose-quote-rule), transparent);
+  pointer-events: none;
+}
+
+/* A quote is a piece of quoted paper, not a grey bracket: the host's 2px
+   caption-coloured rule becomes cinnabar, the block gets a wash, and the right
+   corners soften. The wash is derived and gated, not eyeballed. */
+body [data-chat-turn] blockquote {
+  border-left: 2px solid var(--cinnabar-prose-quote-rule);
+  border-radius: 0 var(--dsw-radius-sm) var(--dsw-radius-sm) 0;
+  background: var(--cinnabar-prose-quote-bg);
+  padding: 8px 14px;
+}
+
+/* Tables: the host draws a hairline under every row. Keep the lines, add the
+   other half of a ledger — a cinnabar head rule and alternating paper. */
+body [data-chat-turn] thead th {
+  border-bottom-color: var(--cinnabar-prose-head-rule);
+}
+
+body [data-chat-turn] tbody tr:nth-child(even) {
+  background: var(--cinnabar-prose-zebra);
+}
+
+@media (hover: hover) {
+  body [data-chat-turn] tbody tr:hover {
+    background: var(--cinnabar-prose-zebra-hover);
+  }
+}
+
+/* The wash is the only thing that moves, and only while the pointer is already
+   on the row — so it is a colour transition, not an entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  body [data-chat-turn] tbody tr {
+    transition: background-color 120ms var(--cinnabar-ease, cubic-bezier(.22, .61, .36, 1));
+  }
+}
+
+/* The divider: one short ink stroke instead of a full-width hairline. The
+   host's 32px vertical margin stays, so the rhythm of a long answer does not
+   shift. */
+body [data-chat-turn] hr {
+  width: var(--cinnabar-prose-divider-width);
+  height: 1px;
+  background: linear-gradient(90deg, var(--cinnabar-prose-quote-rule), transparent);
+}
+
+/* Pictures sit *on* the paper, so they get a hairline and a warm drop shadow;
+   the host already rounds them. */
+body [data-chat-turn] img {
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  box-shadow: 0 12px 28px -18px var(--cinnabar-prose-image-shadow);
+}
+
+/* A resting underline makes a link identifiable before the pointer arrives
+   (WCAG 1.4.1). It is drawn in the same 55% ink line as the heading rule and
+   the quote edge, so a session has one accent line colour, not four. The host's
+   dotted hover underline still wins on :hover — it is a class plus a
+   pseudo-class, so it out-specifies this rule — and that is the intended
+   hand-off. */
+body [data-chat-turn] :is(p, li, blockquote, td) a {
+  text-decoration-line: underline;
+  text-decoration-color: var(--cinnabar-prose-quote-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Inline code keeps the host's fill and hairline; the inner bottom edge is what
+   makes it read as set type rather than as a highlighted word. */
+body [data-chat-turn] :not(pre) > code {
+  box-shadow: inset 0 -1px 0 var(--cinnabar-prose-code-edge);
+}
+
+
+
+body {
+  --cinnabar-round-frame: color-mix(in srgb, var(--dsw-alias-label-secondary) 26%, transparent);
+  --cinnabar-round-fill: color-mix(in srgb, #fff 55%, var(--dsw-alias-bg-base));
+}
+body[data-ds-dark-theme] {
+  --cinnabar-round-frame: color-mix(in srgb, var(--dsw-alias-label-secondary) 30%, transparent);
+  --cinnabar-round-fill: color-mix(in srgb, var(--dsw-alias-label-primary) 2.2%, var(--dsw-alias-bg-base));
+}
+
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])) {
+  border-left: 5px solid var(--cinnabar-round-frame);
+  border-right: 1px solid var(--cinnabar-round-frame);
+  padding-inline: 22px;
+  background: var(--cinnabar-round-fill);
+  background-clip: padding-box;
+  /* 宿主用高优先级的兄弟选择器加外边距；把行距放进纸面，书脊才连续。 */
+  margin-top: 0 !important;
+  padding-top: var(--dsh-chat-flow-gap, 4px);
+  /* 挡住末个子元素的下外边距，代码块也能接上下一段书脊。 */
+  padding-bottom: 1px;
+}
+
+/* 宿主给 ≥4 列的表格开了一条「撑满整个对话区」的通道：.md-table-wide 用
+   100cqw 与 --dsh-chat-content-width 反推内缩，把表格从消息栏里放出去，去用
+   两侧的留白。版框的右缘就是这一行的边界，放出去就是「框外有内容」。
+   框内收回原宽，横向滚动交回宿主自己的 .tableScroll。 */
+body [data-chat-turn] .md-table-wide {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  padding-left: 0;
+  padding-bottom: 0;
+  overflow-x: auto;
+}
+
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])):has([data-message-bubble]) {
+  position: relative;
+  border-top: 1px solid var(--cinnabar-round-frame);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-left: 5px solid var(--cinnabar-round-frame);
+  padding: 14px 22px 8px;
+  margin-top: 34px !important;
+}
+
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])):has([data-message-bubble])::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: -5px;
+  width: 5px;
+  height: 22px;
+  border-radius: 2px;
+  background-color: var(--dsw-alias-state-business-primary);
+  pointer-events: none;
+}
+
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])):has([data-message-bubble]) [data-message-bubble] {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-size: 15px;
+  line-height: 26px;
+}
+
+/* 分别指定下角，使只含提问的一轮同时保有上、下圆角。 */
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])):has(+ [data-chat-turn]:not([hidden]) [data-message-bubble]),
+body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(:where([data-chat-turn] [data-chat-turn])):nth-last-child(1 of [data-chat-turn]:not([hidden], [data-turn-process-hidden], :empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
+  border-bottom: 1px solid var(--cinnabar-round-frame);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  padding-bottom: 14px;
+}
+
+
+
+/* ---- state stamps -------------------------------------------------------
+   A 24px square seal hung in the row's leading margin, exactly where a note in
+   the margin would sit. The glyph carries the meaning; the double rule and the
+   two-degree tilt are what make it read as a stamp rather than a badge.
+
+   Cinnabar, not a new red: "correction in red ink" is the same colour the
+   accent already is, and it clears 5.7:1 on paper in both schemes. */
+body [data-chat-turn][data-chat-flow-kind="turn-error"],
+body [data-chat-turn][data-chat-flow-kind="turn-max-tokens"] {
+  position: relative;
+  padding-left: 32px;
+}
+
+body [data-chat-turn][data-chat-flow-kind="turn-error"]::before,
+body [data-chat-turn][data-chat-flow-kind="turn-max-tokens"]::before {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  /* The inner hairline is the second stroke of a carved seal; 45% keeps it
+     visible on paper without reading as a second box. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--dsw-alias-state-business-primary);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  transform: rotate(-2deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 误 — the turn failed. */
+body [data-chat-turn][data-chat-flow-kind="turn-error"]::before {
+  content: "误";
+}
+
+/* 断 — the turn hit the output ceiling. */
+body [data-chat-turn][data-chat-flow-kind="turn-max-tokens"]::before {
+  content: "断";
+}
+
+
+
+/* ---- code block banner --------------------------------------------------
+   A hairline instead of a colour step: the shell paints the banner one surface
+   lighter than the body, which reads as a second material. Inset shadow, so the
+   banner keeps its 9px padding and its height. */
+body [data-chat-turn] [data-code-block-banner] {
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
+}
+
+/* The language name as a seal: solid cinnabar, page-coloured letters, and set
+   in the code face at 10px. It marks what the block *is*, so it is square, not
+   tilted — the stamp tilt belongs to the error marks in tools/stamp.mjs. */
+body [data-chat-turn] [data-code-block-banner] > :first-child > span:first-child {
+  background: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-bg-base);
+  border-radius: 2px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Copy and wrap wait for the pointer. They are text-only affordances; on a
+   long session they were a row of grey words on every code block. Hidden with
+   opacity, not visibility, so they stay tabbable and keep their layout. */
+body [data-chat-turn] [data-code-block-banner] button {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body [data-chat-turn] [data-code-block-banner] button {
+    transition: opacity 120ms var(--cinnabar-ease, cubic-bezier(.22, .61, .36, 1));
+  }
+}
+
+body [data-chat-turn] [data-code-block-banner]:hover button,
+body [data-chat-turn] [data-code-block-banner]:focus-within button {
+  opacity: 1;
+}
+
+
+
+/* ---- the whale, stamped ------------------------------------------------
+   A 56px square of cinnabar with the whale knocked out to paper, an inset
+   hairline standing in for the carved edge, and two degrees of tilt. It is the
+   same accent as every other mark in this theme, so it needs no colour of its
+   own. */
+body [data-conversation-content] [data-slot="conversation.hero.brand.mark"] {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  color: var(--dsw-alias-bg-base);
+  background: var(--dsw-alias-state-business-primary);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-bg-base) 42%, transparent);
+  transform: rotate(-2deg);
+}
+
+/* ---- the colophon ------------------------------------------------------
+   The headline is set in serif, like the section titles in tools/prose.mjs, and
+   carries a short cinnabar rule underneath — 48px, long enough to read as a
+   closing stroke rather than an underline belonging to a link.
+
+   Split from the seal on purpose: if the title row's shape changes, the rule
+   quietly stops applying while the seal stays. */
+body [data-conversation-content] :has(> span > [data-slot="conversation.hero.brand.mark"]) > span:last-child {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+}
+
+body [data-conversation-content] :has(> span > [data-slot="conversation.hero.brand.mark"]) > span:last-child > span:first-child {
+  padding-bottom: 10px;
+  background-image: linear-gradient(90deg,
+    var(--dsw-alias-state-business-primary),
+    transparent);
+  background-size: 48px 2px;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+
+body {
+  --cinnabar-grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23n)%22%20opacity%3D%220.16%22%2F%3E%3C%2Fsvg%3E");
+  --cinnabar-grain-tile: 180px;
+  --cinnabar-shadow-soft: var(--dsw-elevation-stroke), 0 4px 16px 0 rgba(18, 17, 14, 0.12), 0 0px 24px 0 rgba(18, 17, 14, 0.07);
+  --cinnabar-shadow-panel: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(18, 17, 14, 0.14), 0 0px 16px 0 rgba(18, 17, 14, 0.08);
+  --cinnabar-shadow-prominent: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(18, 17, 14, 0.18), 0 0px 20px 0 rgba(18, 17, 14, 0.1);
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23n)%22%20opacity%3D%220.12%22%2F%3E%3C%2Fsvg%3E");
+  --cinnabar-grain-tile: 180px;
+  --cinnabar-shadow-soft: var(--dsw-elevation-stroke), 0 4px 16px 0 rgba(0, 0, 0, 0.45), 0 0px 24px 0 rgba(0, 0, 0, 0.3);
+  --cinnabar-shadow-panel: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0, 0, 0, 0.5), 0 0px 16px 0 rgba(0, 0, 0, 0.34);
+  --cinnabar-shadow-prominent: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0, 0, 0, 0.56), 0 0px 20px 0 rgba(0, 0, 0, 0.4);
+}
+
+
+/* ---- scrollbar ---------------------------------------------------------
+   The host draws a 5px pill: width, border, background-clip and the rounded
+   silhouette all stay as they are. Only the pointer states are restated, in
+   cinnabar. Mixing with the host's own hover token keeps a trace of the grey
+   so the bar still reads as a scrollbar and not as an accent stripe. */
+@media (hover: hover) {
+  body ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb,
+      var(--dsw-alias-state-business-primary) 65%,
+      var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2)));
+  }
+}
+
+body ::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb,
+    var(--dsw-alias-state-business-primary) 75%,
+    var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2)));
+}
+
+body ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---- task list ---------------------------------------------------------
+   A checkbox is a control, not text: the accent colour is what tells a
+   checked task apart from an unchecked one at a glance. */
+body [data-chat-turn] input[type="checkbox"] {
+  accent-color: var(--dsw-alias-state-business-primary);
+}
+
+/* ---- keyboard keys -----------------------------------------------------
+   Only raw HTML produces a kbd, and the host has no rule for it. It borrows
+   the inline-code surface and the reading surface's bottom edge so a key and
+   a code span read as the same family. */
+body [data-chat-turn] kbd {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: var(--dsw-alias-markdown-inline-code);
+  font-family: var(--dsh-font-family-code-default, ui-monospace, monospace);
+  font-size: 0.875em;
+  line-height: 1.6;
+  box-shadow: inset 0 -1px 0 var(--cinnabar-prose-code-edge);
+}
+
+
+body {
+  --cinnabar-hc-label-secondary: #52504c;
+  --cinnabar-hc-label-tertiary: #676460;
+  --cinnabar-hc-label-caption: #787166;
+  --cinnabar-hc-link: #aa1307;
+  --cinnabar-hc-border-l1: #12110e75;
+  --cinnabar-hc-border-l2: #12110e8f;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-hc-label-secondary: #d6d5d2;
+  --cinnabar-hc-label-tertiary: #b4b1ac;
+  --cinnabar-hc-label-caption: #958e82;
+  --cinnabar-hc-link: #fe9381;
+  --cinnabar-hc-border-l1: #fef9f157;
+  --cinnabar-hc-border-l2: #fef9f175;
 }
