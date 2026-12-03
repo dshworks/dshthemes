@@ -1,5 +1,5 @@
 /* ymh0000123/dsh-theme-endfield — src/styles/theme.css
-   fetched 2026-11-24 from https://raw.githubusercontent.com/ymh0000123/dsh-theme-endfield/main/src/styles/theme.css
+   fetched 2026-12-03 from https://raw.githubusercontent.com/ymh0000123/dsh-theme-endfield/main/src/styles/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
       /* endfield-build/2026-10-06-darker-dim — read this to tell which build's sheet is mounted.
          Kept literal (no template interpolation): check.js requires the stylesheet literal to be
@@ -284,6 +284,69 @@
         --edge-glow-light: 0.08;
         --edge-glow-dark: 0.1;
       }
+      /* ---------- 基石蓝 (The Foundation, #4b93ff) ----------
+         Requested in issue #46 with a key art attached: seven figures in blue and
+         white before a winged reliquary, everything on a field of #000008 – #181828.
+         The art carries TWO blues and the choice between them is the whole design:
+           · robe/field blue  #2a3cd2  (hue 234, most saturated colour in the frame)
+           · reliquary light  #6eb9ff  (hue 208, the highlight the eye lands on)
+         The field blue is unusable as a chip for the same reason 浸蓝's #0a06d0 was —
+         it sits at 1.8:1 on this palette's near-black — and it also lands within
+         12 degrees of 浸蓝's accent, i.e. a fifth palette the user cannot tell from
+         the fourth. So the accent is the RELIQUARY LIGHT, taken down its own hue
+         until it can carry ink: #6eb9ff at L* 72 becomes #4b93ff at L* 61.
+         Hue stays at 216 — inside the 208–234 band the art itself occupies, and far
+         enough from the app's own royal blue (#4d6bfe, hue 229, G < R) that a chip
+         cannot be mistaken for "no theme installed". This is the only palette whose
+         accent is darker than the colour it was sampled from; the other four climb.
+
+         HOVER IGNITES, for the third time, and this is the honest reason: the dip
+         used by 谷地黄 and 武陵青 (ΔL* -6.6) still measures 4.95:1 under ink, so it
+         would be legal — but it leaves 0.45 of headroom on the most-reused pairing
+         in the theme, and the next nudge of the accent eats it. The light goes up
+         instead (#7ab2ff, ΔL* +7, ink 8.69:1), which is also the only direction the
+         reference ever moves: every blue in that frame is light coming out of
+         something.
+
+         MEASURED (worst surface of each role):
+           ink #101110 on the accent          6.23:1   (solid chips/buttons, AA)
+           accent as dark-mode ink/text       5.76:1   on #181a18
+           accent as TEXT on cream            2.47:1   — a fill, never a text step,
+             so paper mode uses #1b3fb0 for accent-as-text (7.16:1)
+           turn status, light  #1b3fb0 / #0b2a74   7.16 / 10.69
+           turn status, dark   #4b93ff / #a9c6ff   5.76 / 10.18
+             (the dark mid band lifts like the other three: the icy #a9c6ff is the
+             art's own white-blue highlight, not an invented tint)
+
+         GLOW. Alphas are lower than the stock 0.08 / 0.08 on the dark side because
+         this is the brightest accent of the five: |ΔY| 7.37 light and 10.44 dark
+         against a 9.90 / 11.28 budget. 0.09 dark would have read at 11.1, inside the
+         budget but on its edge; 0.085 keeps a breath of room.
+
+         WORDMARK. This palette is the reason the background word is a variable at
+         all — the requester asked for "The Foundation" in the background instead of
+         "Endfield" (see the watermark section below). 5.3vw is not a guess: at the
+         shipped 9.5vw / 0.1em tracking, "ENDFIELD" sets 5.70em wide, so matching
+         that measure for the 13-glyph "THE FOUNDATION" (10.24em) needs 5.30vw. */
+      body.theme-endfield-foundation {
+        --edge-accent: #4b93ff;
+        /* Same colour, channel-list form, for the ~30 rgba() washes. */
+        --edge-accent-rgb: 75, 147, 255;
+        /* The IGNITION step — see the note above; brighter, not deeper. */
+        --edge-accent-deep: #7ab2ff;
+        /* Blue under ink is 2.47:1, so light-mode text on a filled accent is paper.
+           This is the fill step that still separates from cream: 7.16:1. */
+        --edge-accent-onpaper: #1b3fb0;
+        --edge-status-light: #1b3fb0;
+        --edge-status-light-mid: #0b2a74;
+        --edge-status-dark: #4b93ff;
+        --edge-status-dark-mid: #a9c6ff;
+        --edge-glow-light: 0.08;
+        --edge-glow-dark: 0.085;
+        /* The one palette that renames the decoration rather than recolouring it. */
+        --edge-wordmark: 'THE FOUNDATION';
+        --edge-wordmark-size: 5.3vw;
+      }
       /* Token-derived aliases. These MUST be on body, not :root — see above. */
       body {
         --edge-signal: var(--edge-accent);
@@ -408,6 +471,15 @@
          Floor is ~1.06:1, below which the mark reads as absent. */
       body {
         --edge-wm-alpha: 0.13;
+        /* What the mark SAYS, and how big. Both are variables for one reason: 基石蓝
+           asks for a different name in the same decorative role, and a second copy of
+           the rule behind body.theme-endfield-foundation would be two places to keep
+           in sync with the JS that sizes the element.
+           The size travels with the word instead of being fixed, because the marks
+           must occupy the same measure (5.70em) or the wider one clips at the frame
+           edge. See the foundation block for the arithmetic. */
+        --edge-wordmark: 'ENDFIELD';
+        --edge-wordmark-size: 9.5vw;
       }
       body[data-ds-dark-theme] {
         --edge-wm-alpha: 0.085;
@@ -417,7 +489,10 @@
          have nothing to rewrite — the brand name cannot be turned into "终末地" or
          similar. The element's own text stays empty; ::before carries the letters. */
       [data-endfield-watermark]::before {
-        content: 'ENDFIELD';
+        /* Still CSS-generated, so page translators (which walk text nodes) have
+           nothing to rewrite; only the source string became a variable, so 基石蓝
+           can print THE FOUNDATION through the identical rule. */
+        content: var(--edge-wordmark, 'ENDFIELD');
         display: block;
         white-space: nowrap;
       }
@@ -2590,6 +2665,11 @@
         inset: 0;
         z-index: 2147482000;
         display: flex;
+        /* Column, not row: the optional 底部字母行 sits UNDER the word. With a
+           single child the two directions lay out identically, so the plate that
+           shipped before the footer existed is unchanged. */
+        flex-direction: column;
+        gap: clamp(4px, 1.2vh, 14px);
         align-items: center;
         justify-content: center;
         pointer-events: none;
@@ -2619,6 +2699,47 @@
           0 0 46px rgba(var(--edge-accent-rgb), 0.45);
         animation: endfield-thunder-word 3000ms cubic-bezier(0.16, 1, 0.3, 1) 1 both;
       }
+      /* 底部字母行：跟着本张板走的装饰落款（文本由 31-thunder.js 的
+         thunderFooter() 从大字派生），不是可编辑的一行字。A separate node with
+         its own scale and its own fade: inheriting the word's
+         clamp(44px, 13vw, 176px) would make a second screen-filling line instead of
+         a caption.
+         字体只有 Regular，所以这里必须自己压掉继承来的 700——合成加粗会把几何
+         字形撑变形；字号也要单独一档，方块字身在 11px 下会糊成一条毛边；字距
+         收窄到 0.16em，宽字距是按拉丁字母的窄字身定的，套到方块字形上会散架。
+         字号上限比 SARKAZ 时代低一档：落款现在可能是 MISSION COMPLETE 这样的长串，
+         16 个字形位乘以行高要在 320px 宽的屏幕上仍放得下 —— 见下面的 nowrap。 */
+      [data-endfield-thunder-footer] {
+        font-family: "Endfield Sarkaz", ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+        font-weight: 400;
+        font-size: clamp(14px, 2.4vw, 36px);
+        line-height: 1.2;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.9);
+        /* nowrap, not pre-wrap: the caption may contain a space (MISSION START),
+           and breaking there would turn it into two ragged lines. The font size
+           above is chosen so the longest built-in caption still fits 88vw. */
+        white-space: nowrap;
+        max-width: 88vw;
+        text-align: center;
+        text-shadow:
+          0 0 2px rgba(16, 17, 16, 0.55),
+          0 2px 12px rgba(16, 17, 16, 0.6);
+        /* 底板的 gap 是按拉丁字母定的：换成方块字形后行高更实，同样的缝看起来像
+           贴在大字下沿上。补一段，视觉间隔才和大字相称。 */
+        margin-top: clamp(4px, 1.4vh, 16px);
+        animation: endfield-thunder-footer 3000ms ease-out 1 both;
+      }
+      /* Fade only: the plate already carries the slam, and a second overshoot
+         two sizes smaller reads as a glitch rather than as emphasis. */
+      @keyframes endfield-thunder-footer {
+        0%   { opacity: 0; transform: translateY(-0.3em); }
+        8%   { opacity: 1; transform: none; }
+        80%  { opacity: 1; transform: none; }
+        100% { opacity: 0; transform: none; }
+      }
       /* The slam: overshoot in, hold, then fade. Keyframe percentages are the 3s
          hold expressed as one timeline, so a single animation covers entry, hold and
          exit and nothing has to be re-timed in JS. */
@@ -2646,7 +2767,8 @@
          'opacity: 0' and rely on the keyframes to bring the word in, so cancelling
          only 'animation' would leave a permanently invisible plate. */
       [data-endfield-thunder][data-endfield-thunder-still],
-      [data-endfield-thunder][data-endfield-thunder-still] [data-endfield-thunder-word] {
+      [data-endfield-thunder][data-endfield-thunder-still] [data-endfield-thunder-word],
+      [data-endfield-thunder][data-endfield-thunder-still] [data-endfield-thunder-footer] {
         animation: none;
         opacity: 1;
         transform: none;
@@ -2656,7 +2778,8 @@
          without going through showThunder(). */
       @media (prefers-reduced-motion: reduce) {
         [data-endfield-thunder],
-        [data-endfield-thunder] [data-endfield-thunder-word] {
+        [data-endfield-thunder] [data-endfield-thunder-word],
+        [data-endfield-thunder] [data-endfield-thunder-footer] {
           animation: none;
           opacity: 1;
           transform: none;

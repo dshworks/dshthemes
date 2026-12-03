@@ -1,5 +1,5 @@
 /* qiyuelianfeng/dsh-silverwolf-theme — lib/client.js
-   fetched 2026-11-24 from https://raw.githubusercontent.com/qiyuelianfeng/dsh-silverwolf-theme/main/lib/client.js
+   fetched 2026-12-03 from https://raw.githubusercontent.com/qiyuelianfeng/dsh-silverwolf-theme/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* =====================================================================
    银狼 · 银白赛博渐变主题
@@ -305,9 +305,19 @@ body[data-dsh-silverwolf][data-silverwolf-skin="on"] [data-composer-card]::befor
   backdrop-filter:blur(16px) saturate(160%);
 }
 
-/* ---- 背景色纱浓度变量 ---- */
+/* ---- 背景色纱浓度 / 贴图大小变量 ---- */
 body[data-dsh-silverwolf]{
   --swf-bg-dim:.6;
+  --swf-sticker-size:96px;
+}
+/* 聊天里的贴图是 Markdown 图片（alt 是「银狼·…」、地址是绝对路径）；
+   认 alt 比认 src 稳（src 会被宿主按工作区重写）。
+   故意不带 data-silverwolf-skin：贴图大小是插件自己的设定，关了主题也该照样起作用。 */
+body[data-dsh-silverwolf] img[alt^="银狼·"]{
+  max-width:var(--swf-sticker-size);
+  max-height:var(--swf-sticker-size);
+  width:auto;
+  height:auto;
 }
 body[data-dsh-silverwolf][data-silverwolf-skin="on"] ::selection{
   background:rgba(110,168,255,.4);
@@ -566,6 +576,7 @@ body[data-dsh-silverwolf][data-ds-dark-theme]{
 .swf-mode-note{font-size:11.5px;line-height:1.5;color:var(--sw-ui-soft)}
 
 /* ---- 大小滑杆 / 上传（背景图与记忆管理器共用） ---- */
+.swf-stickers-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
 .swf-size{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sw-ui-text)}
 .swf-size input[type="range"]{width:150px;accent-color:var(--sw-ui-accent)}
 .swf-size b{min-width:46px;font-weight:600;color:var(--sw-ui-accent)}
@@ -589,6 +600,44 @@ body[data-dsh-silverwolf][data-ds-dark-theme]{
   font-size:11px;
   color:var(--sw-ui-soft);
 }
+/* 表情包网格与卡片 */
+.swf-sticker-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(80px, 1fr));
+  gap:8px;
+  padding-right:2px;
+}
+.swf-sticker{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  padding:6px;
+  border:1px solid var(--sw-ui-line);
+  border-radius:12px;
+  background:var(--sw-ui-face2);
+}
+.swf-sticker img{max-width:100%;width:min(72px, var(--swf-sticker-size, 96px));height:min(72px, var(--swf-sticker-size, 96px));object-fit:contain;border-radius:8px;background:rgba(255,255,255,.62)}
+.swf-sticker b{max-width:100%;font-size:11.5px;font-weight:600;color:var(--sw-ui-text);word-break:break-word;text-align:center}
+.swf-sticker em{max-width:100%;font-size:10.5px;font-style:normal;line-height:1.45;text-align:center;color:var(--sw-ui-soft);word-break:break-word}
+.swf-del{
+  align-self:flex-end;
+  margin-top:2px;
+  padding:1px 7px;
+  font:inherit;
+  font-size:10.5px;
+  line-height:1.6;
+  color:var(--sw-ui-soft);
+  cursor:pointer;
+  border:1px solid var(--sw-ui-line);
+  border-radius:999px;
+  background:transparent;
+}
+.swf-del:hover{color:#fff;border-color:transparent;background:var(--sw-ui-accent)}
+.swf-empty{margin:0;font-size:11.5px;line-height:1.7;color:var(--sw-ui-soft)}
 
 /* ---- 管理器：单独一页，入口只有一行 ----
    管理器是一个覆盖层（.swf-overlay--wide），高度由覆盖层自己封顶，里面的
