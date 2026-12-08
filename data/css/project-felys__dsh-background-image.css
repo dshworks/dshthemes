@@ -1,0 +1,261 @@
+/* project-felys/dsh-background-image — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/project-felys/dsh-background-image/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* The frame paints its own base surface; the body must not paint a
+         second opaque layer over the fixed wallpaper layers. */
+      html body {
+        background: transparent !important;
+      }
+      html body::before,
+      html body::after {
+        content: "";
+        position: fixed;
+        pointer-events: none;
+      }
+      html body::before {
+        inset: calc(var(--dsh-bg-blur, 0px) * -2 - 4px);
+        z-index: -2;
+        background-image: var(--dsh-bg-image, none);
+        background-position: center center;
+        background-size: var(--dsh-bg-size, cover);
+        background-repeat: var(--dsh-bg-repeat, no-repeat);
+        filter: var(--dsh-bg-filter, none);
+      }
+      html body::after {
+        inset: 0;
+        z-index: -1;
+        background: var(--dsh-bg-scrim, none);
+      }
+      [class*="_centerCol"],
+      [class*="_rightbarCol"],
+      [class*="_root"][data-phase] {
+        background: transparent !important;
+      }
+      /* Pages with a sticky title bar paint it in the base color so scrolled
+         content stays readable; over a wallpaper that layer reads as a second,
+         darker band. Letting it through keeps one continuous picture. */
+      [data-plugin-bar][data-natural]::before {
+        background: transparent !important;
+      }
+    
+
+
+      .dsh-bg-row {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 0;
+        border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+      }
+      .dsh-bg-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .dsh-bg-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .dsh-bg-title {
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsh-bg-desc {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-label-tertiary);
+      }
+      .dsh-bg-preview {
+        position: relative;
+        overflow: hidden;
+        flex: 0 0 auto;
+        width: 132px;
+        height: 76px;
+        padding: 0;
+        border: 0.5px solid var(--dsw-alias-border-l4);
+        border-radius: var(--dsw-radius-l, 8px);
+        background-color: var(--dsw-alias-bg-layer-2);
+        cursor: pointer;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+      }
+      .dsh-bg-preview-art,
+      .dsh-bg-preview-scrim {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .dsh-bg-preview-art {
+        inset: -14px;
+        background-position: center center;
+      }
+      .dsh-bg-preview-scrim {
+        background: var(--dsw-alias-bg-base);
+      }
+      .dsh-bg-preview:hover:not(:disabled) {
+        border-color: var(--dsw-alias-border-l3);
+      }
+      .dsh-bg-preview:disabled {
+        cursor: default;
+      }
+      .dsh-bg-preview.is-dragging {
+        border-color: var(--dsw-alias-brand-primary);
+        box-shadow: 0 0 0 2px var(--dsw-alias-brand-primary);
+      }
+      .dsh-bg-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dsh-bg-preset {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 10px 3px 3px;
+        border: 0.5px solid var(--dsw-alias-border-l4);
+        border-radius: 999px;
+        corner-shape: round;
+        background: transparent;
+        font: inherit;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-label-primary);
+        cursor: pointer;
+      }
+      .dsh-bg-preset:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsh-bg-preset:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .dsh-bg-preset.is-active {
+        border-color: var(--dsw-alias-border-selected);
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .dsh-bg-swatch {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        corner-shape: round;
+        background-position: center;
+        background-size: cover;
+        box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+      }
+      .dsh-bg-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .dsh-bg-button {
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 12px;
+        line-height: 20px;
+        padding: 3px 12px;
+        color: var(--dsw-alias-label-primary);
+        background: transparent;
+        border: 0.5px solid var(--dsw-alias-border-l4);
+        border-radius: var(--dsw-radius-m, 6px);
+        cursor: pointer;
+      }
+      .dsh-bg-button:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsh-bg-button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .dsh-bg-fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px 24px;
+      }
+      .dsh-bg-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1 1 180px;
+        min-width: 160px;
+      }
+      .dsh-bg-field-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dsh-bg-label {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .dsh-bg-value {
+        font-size: 12px;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .dsh-bg-range {
+        width: 100%;
+        margin: 0;
+        accent-color: var(--dsw-alias-brand-primary);
+        cursor: pointer;
+      }
+      .dsh-bg-segments {
+        display: flex;
+        gap: 4px;
+        align-self: flex-start;
+        padding: 2px;
+        border: 0.5px solid var(--dsw-alias-border-l4);
+        border-radius: var(--dsw-radius-m, 6px);
+      }
+      .dsh-bg-segment {
+        font: inherit;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 2px 10px;
+        border: 0;
+        border-radius: calc(var(--dsw-radius-m, 6px) - 2px);
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        cursor: pointer;
+      }
+      .dsh-bg-segment:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsh-bg-segment.is-active {
+        background: var(--dsw-alias-bg-module-platform);
+        color: var(--dsw-alias-label-primary);
+        box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-selected);
+      }
+      .dsh-bg-error {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-state-error-primary);
+      }
+      .dsh-bg-notice {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-state-warn-primary);
+      }
+      .dsh-bg-hint {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-label-tertiary);
+      }
+      .dsh-bg-file {
+        display: none;
+      }
+      @media (max-width: 560px) {
+        .dsh-bg-preview {
+          width: 96px;
+          height: 56px;
+        }
+      }

@@ -1,0 +1,71 @@
+/* carreyda/dsh-kairosoft-theme — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/carreyda/dsh-kairosoft-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* Kairosoft theme pack: the tokens carry the palette, this only adds the
+   hand-drawn edges the token system cannot express. */
+:root {
+  --kairosoft-art-image: none;
+  --kairosoft-art-position: 38%;
+}
+html {
+  background-color: var(--kairosoft-page-bg, #F6EEDC);
+}
+html:has(body[data-ds-dark-theme]) {
+  background-color: var(--kairosoft-page-bg-dark, #141A24);
+}
+body {
+  background-color: transparent !important;
+  /* The window's drag strip sits above the app frame and stays unpainted, so the
+     artwork would show through it untouched and read brighter than every pane
+     below. src/runtime.js measures that strip into --kairosoft-titlebar; a hard
+     stop gradient in the pane colour washes exactly that band, in the same layer
+     as the picture (a ::before sat behind it and never showed). */
+  background-image:
+    linear-gradient(var(--dsw-alias-bg-base), var(--dsw-alias-bg-base)),
+    var(--kairosoft-art-image);
+  background-size:
+    100% var(--kairosoft-titlebar, 0px),
+    cover;
+  background-position:
+    left top,
+    center var(--kairosoft-art-position);
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+/* The frame is the outermost grid and paints its own fill; leaving it on top
+   of the artwork multiplies the two alphas and washes the picture out. Each
+   column already paints its own surface, so the frame can go transparent. */
+[class*="_frame"] {
+  background: transparent !important;
+}
+/* Windows rounds the content column's top-left corner by 16px; that cut-out
+   shows the raw artwork, which reads brighter than every washed pane around it. */
+html[data-windows-titlebar] [class*="_frame"] {
+  --dsh-windows-content-radius: 0px;
+}
+html[data-windows-titlebar] [class*="_centerCol"],
+html[data-windows-titlebar] [class*="_rightbarCol"] {
+  border-radius: 0 !important;
+}
+/* The shell paints the caption strip itself from a hidden probe that reads
+   --dsw-specific-sidebar-fill; a solid band cannot follow the artwork, so the
+   runtime samples the picture and hands that colour to the probe instead. */
+body > span[style*="--dsw-specific-sidebar-fill"] {
+  background-color: var(--kairosoft-caption, var(--dsw-specific-sidebar-fill)) !important;
+}
+::selection {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent);
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.kf-sheet h2{margin:0 0 2px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+
+.kf-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--kf-line,rgba(0,0,0,.16));padding-top:9px;margin-top:2px}
+
+.kf-foot button{font:inherit;cursor:pointer;border-radius:4px;padding:4px 9px;border:1px solid var(--kf-line,rgba(0,0,0,.16));background:transparent;color:var(--kf-text,#392D23)}
+
+.kf-sheet .kf-close{border:0;background:transparent;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px}

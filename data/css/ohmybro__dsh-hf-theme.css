@@ -1,0 +1,151 @@
+/* ohmybro/dsh-hf-theme — src/host.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/ohmybro/dsh-hf-theme/main/src/host.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/*
+ * Amber Commons — global Host surface layer.
+ *
+ * Applied ONLY while this bundle is enabled (body[data-dsh-hf-theme]). The
+ * repo's own components are NOT rewritten: they inherit the palette through
+ * ctx.theme.overrideTokens(). This small layer fixes only what semantic
+ * aliases cannot express: the decorative canvases, the single primary action
+ * in the sidebar, selected-row washes, and a restrained hierarchy for the
+ * conversation / tool / terminal surfaces that make up the run view.
+ *
+ * Every selector is a stable, semantic hook documented by the running build:
+ *   [data-dsh-frame] [data-phase='hero'] [data-slot='sidebar.session.action']
+ *   [aria-current='page'] [role='treeitem'][aria-selected='true']
+ *   [data-tool] [data-state] [data-terminal] [data-message-bubble] .md-code-block
+ * No hashed CSS Module class name is used. No third-party brand asset is used.
+ */
+
+/* Warm paper behind every surface. The presenter writes --dsw-* aliases inline
+   on <body>; this only sets the paint, never redefines the tokens. */
+body[data-dsh-hf-theme] { background-color: var(--color-bg); }
+body[data-dsh-hf-theme] #root,
+body[data-dsh-hf-theme] [data-dsh-frame],
+body[data-dsh-hf-theme] [data-phase='hero'] { background-color: var(--color-bg); }
+
+/* The stock home canvas and the installed ASCII-art plugin both draw cool-blue
+   dots. Their engine writes opacity INLINE every frame, so !important is
+   required. Decorative only: no layout, z-order or hit-testing change. */
+body[data-dsh-hf-theme] canvas[data-home-whale],
+body[data-dsh-hf-theme] canvas[data-dsh-ascii-ocean] {
+  opacity: .22 !important;
+  filter: sepia(.55) saturate(.6) !important;
+}
+body[data-ds-dark-theme][data-dsh-hf-theme] canvas[data-home-whale],
+body[data-ds-dark-theme][data-dsh-hf-theme] canvas[data-dsh-ascii-ocean] {
+  opacity: .12 !important;
+  filter: none !important;
+}
+
+/* One primary action per region: the sidebar's "New session" button.
+   [data-slot] is locale-independent; aria-label values are localized. */
+body[data-dsh-hf-theme] [data-slot='sidebar.session.action'] button {
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary-border);
+  font-weight: 650;
+}
+body[data-dsh-hf-theme] [data-slot='sidebar.session.action'] button:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-active);
+}
+body[data-dsh-hf-theme] [data-slot='sidebar.session.action'] button:active {
+  background-color: var(--color-primary-active);
+}
+body[data-dsh-hf-theme] [data-slot='sidebar.session.action'] button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+body[data-dsh-hf-theme] [data-slot='sidebar.session.action'] button:disabled { opacity: .5; }
+
+/* Selected navigation and session rows: pale amber wash, dark text. */
+body[data-dsh-hf-theme] #root [aria-current='page'],
+body[data-dsh-hf-theme] #root [role='treeitem'][aria-selected='true'] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+/* Dark primarySoft is a deep brown: switch selected-row text to light amber. */
+body[data-ds-dark-theme][data-dsh-hf-theme] #root [aria-current='page'],
+body[data-ds-dark-theme][data-dsh-hf-theme] #root [role='treeitem'][aria-selected='true'] {
+  color: var(--color-on-primary-soft);
+}
+body[data-dsh-hf-theme] [data-sidebar-scrollport] [role='treeitem']:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* Conversation / run hierarchy. These host surfaces already consume --dsw-*
+   tokens; the rules below only add the restrained 1px borders and left accents
+   that make tool calls, thinking and results scannable. */
+body[data-dsh-hf-theme] [data-message-bubble] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+body[data-dsh-hf-theme] [data-tool] {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+body[data-dsh-hf-theme] [data-tool][data-state='running'],
+body[data-dsh-hf-theme] [data-tool][data-state='preparing'] {
+  border-left: 2px solid var(--color-info);
+}
+body[data-dsh-hf-theme] [data-tool][data-state='ok'] {
+  border-left: 2px solid var(--color-success);
+}
+body[data-dsh-hf-theme] [data-tool][data-state='error'],
+body[data-dsh-hf-theme] [data-tool][data-error] {
+  border-left: 2px solid var(--color-danger);
+}
+body[data-dsh-hf-theme] [data-tool][data-state='stopped'] {
+  border-left: 2px solid var(--color-text-muted);
+}
+body[data-dsh-hf-theme] [data-terminal],
+body[data-dsh-hf-theme] .md-code-block {
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
+}
+body[data-dsh-hf-theme] [data-terminal][data-running] {
+  border-left: 2px solid var(--color-info);
+}
+
+/* Native focus, links, control accents and selection. Host links already
+   consume --dsw-alias-link (mapped above), so no blanket `a` rule here: it
+   would leak into the themed overlay and recolor its navigation. */
+body[data-dsh-hf-theme] :focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+body[data-dsh-hf-theme] input,
+body[data-dsh-hf-theme] textarea,
+body[data-dsh-hf-theme] select { accent-color: var(--color-primary-active); }
+body[data-dsh-hf-theme] ::selection { background: var(--color-selection); color: var(--color-text); }
+/* Menu glass is removed through --dsw-menu-backdrop-filter (mapped to none)
+   in the token override layer; platform CSS must not override it directly. */
+body[data-dsh-hf-theme] code,
+body[data-dsh-hf-theme] pre,
+body[data-dsh-hf-theme] kbd,
+body[data-dsh-hf-theme] samp { font-variant-ligatures: none; }
+
+/* ------------------------------------------------------- injected surfaces */
+
+/* The on-demand Resource Hub and its launcher are additive and reversible:
+   they never sit above the host UI unless the user opens them. */
+body[data-dsh-hf-theme] .hub-overlay { z-index: 2147483600; }
+body[data-dsh-hf-theme] .hub-fab { bottom: 58px; z-index: 2147483500; }
+body[data-dsh-hf-theme] .hub-fab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+body[data-dsh-hf-theme] .hub-overlay[hidden],
+body[data-dsh-hf-theme] .hub-fab[hidden] { display: none; }
+
+@media (max-width: 620px) {
+  body[data-dsh-hf-theme] .hub-fab { right: 10px; bottom: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-hf-theme] .hub-toast,
+  body[data-dsh-hf-theme] .hub-badge[data-status='running'] .hub-dot { animation: none; }
+}
+

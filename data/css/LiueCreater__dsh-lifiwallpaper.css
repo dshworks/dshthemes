@@ -1,0 +1,365 @@
+/* LiueCreater/dsh-lifiwallpaper — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/LiueCreater/dsh-lifiwallpaper/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+.dsap-settings { display:flex; flex-direction:column; gap:14px; padding:2px 0 28px; font-size:13px; color:var(--dsw-alias-label-primary); }
+      .dsap-settings-head { display:flex; flex-direction:column; gap:6px; }
+      .dsap-intro { margin:0; color:var(--dsw-alias-label-secondary); font-size:12px; line-height:1.6; }
+      .dsap-savebar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:12px; background:var(--dsw-alias-bg-layer-1); box-shadow:0 6px 18px rgba(0,0,0,.12); }
+      .dsap-save-state { font-size:12px; font-weight:600; color:var(--dsw-alias-label-secondary); }
+      .dsap-savebar[data-dirty='1'] .dsap-save-state { color:var(--dsw-alias-state-warn-primary); }
+      .dsap-save-hint { flex:1; min-width:120px; font-size:10px; line-height:1.4; color:var(--dsw-alias-label-secondary); }
+      .dsap-card { border:1px solid var(--dsw-alias-border-l1); border-radius:12px; padding:14px; background:var(--dsw-alias-bg-layer-1); }
+      .dsap-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+      .dsap-card-title { font-size:13px; font-weight:600; margin:0; }
+      .dsap-hint { color:var(--dsw-alias-label-secondary); font-size:11px; line-height:1.6; margin:6px 0 0; }
+      .dsap-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .dsap-row + .dsap-row { margin-top:10px; }
+      .dsap-label { font-size:11px; color:var(--dsw-alias-label-secondary); min-width:44px; }
+      .dsap-stage { position:relative; height:auto; aspect-ratio:var(--dsap-stage-ratio, 16 / 9); min-height:170px; max-height:320px; border-radius:10px; overflow:hidden; border:1px solid var(--dsw-alias-border-l2); background-color:var(--dsw-alias-bg-layer-2); cursor:grab; touch-action:none; background-repeat:no-repeat; }
+      .dsap-stage-media { position:absolute; max-width:none; pointer-events:none; user-select:none; }
+      .dsap-stage-frame { position:absolute; inset:0; background-repeat:no-repeat; pointer-events:none; }
+      .dsap-stage[data-empty='1'] { display:grid; place-items:center; color:var(--dsw-alias-label-secondary); font-size:12px; background-image:linear-gradient(135deg, var(--dsw-alias-bg-layer-2), var(--dsw-alias-bg-overlay)); }
+      .dsap-stage:active { cursor:grabbing; }
+      .dsap-stage::after { content:attr(data-hint); position:absolute; right:8px; bottom:6px; font-size:10px; color:#fff; background:rgba(0,0,0,.35); padding:2px 6px; border-radius:6px; opacity:0; transition:opacity .2s; }
+      .dsap-stage:hover::after { opacity:1; }
+      .dsap-btn { border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }
+      .dsap-btn:hover { background:var(--dsw-alias-bg-layer-2); }
+      .dsap-btn[data-primary='1'] { background:var(--dsw-alias-brand-primary); color:#fff; border-color:transparent; }
+      .dsap-btn:disabled { opacity:.5; cursor:default; }
+      .dsap-seg { display:inline-flex; border:1px solid var(--dsw-alias-border-l1); border-radius:9px; overflow:hidden; }
+      .dsap-seg button { border:0; background:transparent; color:var(--dsw-alias-label-secondary); font-size:12px; padding:6px 12px; cursor:pointer; }
+      .dsap-seg button[data-active='1'] { background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-brand-primary); font-weight:600; }
+      .dsap-range { width:100%; accent-color:var(--dsw-alias-brand-primary); }
+      .dsap-value { font-size:11px; color:var(--dsw-alias-label-secondary); min-width:38px; text-align:right; }
+      .dsap-swatches { display:flex; gap:8px; flex-wrap:wrap; }
+      .dsap-swatch { width:26px; height:26px; border-radius:8px; border:2px solid transparent; cursor:pointer; padding:0; }
+      .dsap-swatch[data-active='1'] { border-color:var(--dsw-alias-label-primary); }
+      .dsap-color { width:34px; height:26px; padding:0; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:transparent; }
+      .dsap-input { width:86px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); border-radius:7px; padding:5px 8px; font-size:12px; }
+      .dsap-input[data-size='sm'] { width:44px; }
+      .dsap-chip { font-size:10px; color:var(--dsw-alias-label-secondary); border:1px solid var(--dsw-alias-border-l1); border-radius:999px; padding:2px 8px; }
+      .dsap-toggle { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--dsw-alias-label-primary); cursor:pointer; }
+      .dsap-toggle input { accent-color:var(--dsw-alias-brand-primary); }
+      .dsap-note { font-size:11px; color:var(--dsw-alias-state-success-primary); }
+      .dsap-note[data-kind='error'] { color:var(--dsw-alias-state-error-primary); }
+      .dsap-empty { color:var(--dsw-alias-label-secondary); }
+
+      .dsap-foot { display:flex; flex-direction:column; gap:6px; width:100%; min-width:0; padding:2px 0 8px; }
+      .dsap-foot-meta { font-size:10px; line-height:1.35; color:var(--dsw-alias-label-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .dsap-foot-balance { display:block; width:100%; font-size:12px; font-weight:600; line-height:1.45; white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; color:var(--dsw-alias-label-primary); }
+      .dsap-foot-actions { display:flex; gap:6px; }
+      .dsap-icon { width:24px; height:24px; display:grid; place-items:center; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:transparent; color:var(--dsw-alias-label-secondary); cursor:pointer; padding:0; }
+      .dsap-icon:hover { background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); }
+      .dsap-icon svg { width:14px; height:14px; }
+      .dsap-foot[data-narrow='1'] { align-items:center; gap:6px; }
+      .dsap-foot[data-narrow='1'] .dsap-foot-actions { flex-direction:column; }
+
+      .dsap-modal { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:rgba(0,0,0,.38); }
+      .dsap-modal-card { width:min(380px, 90vw); border-radius:14px; padding:20px; background:var(--dsw-alias-bg-layer-1); border:1px solid var(--dsw-alias-border-l1); box-shadow:0 24px 80px rgba(0,0,0,.35); }
+      .dsap-modal-title { margin:0 0 8px; font-size:14px; font-weight:600; }
+      .dsap-modal-body { margin:0; font-size:12px; line-height:1.7; color:var(--dsw-alias-label-secondary); }
+      .dsap-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+    
+
+
+      html[data-dsh-ap-bg='1'] body { background-color: transparent; }
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-frame] { background-color: transparent !important; background-image: none !important; }
+      html[data-dsh-ap-bg='1'] #root { background-color: transparent; }
+
+      .dsap-wallpaper-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+      .dsap-image-bg, .dsap-video-bg { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: center; }
+      .dsap-image-bg { background-repeat: no-repeat; }
+      .dsap-video-bg { object-fit: fill; background: transparent; }
+
+      /* Conversation text stays readable above the composer and fades out only
+         while it passes underneath it. No solid scrim is painted over the glass. */
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-fade] {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0px, #000 var(--dsap-fade-start), transparent var(--dsap-fade-end), transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0px, #000 var(--dsap-fade-start), transparent var(--dsap-fade-end), transparent 100%);
+      }
+
+      /* Header chrome: readable text/icons on a glass pill, without a second ring. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card='chrome'] {
+        color: var(--dsw-alias-label-primary) !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-card='chrome'] svg { color: inherit !important; }
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-tabs='1'] { margin-left: -8px; margin-right: -8px; padding-left: 10px; padding-right: 10px; }
+
+      /* Sidebar section captions (e.g. "工作区") get the strong label color. */
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-section] { color: var(--dsw-alias-label-primary) !important; font-weight: 650; }
+
+      /* AI answers get an inset glass halo without changing the text layout. The
+         pseudo-element is isolated so its negative paint order stays behind the
+         answer text instead of blurring it. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card='answer'] {
+        position: relative;
+        isolation: isolate;
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0;
+      }
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card='answer']::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: -10px -14px;
+        border-radius: calc(var(--dsh-ap-radius) + 2px);
+        background-color: rgba(255,255,255,var(--dsh-ap-alpha));
+        -webkit-backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        border: 1px solid rgba(255,255,255,.30);
+        box-shadow: 0 2px 14px rgba(0,0,0,.07);
+        pointer-events: none;
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card='answer']::before {
+        background-color: rgba(18,20,26,var(--dsh-ap-alpha));
+        border-color: rgba(255,255,255,.12);
+      }
+      html[data-dsh-ap-answer='0'] [data-dsh-ap-card='answer']::before,
+      html[data-dsh-ap-region-conversation='0'] [data-dsh-ap-card='answer']::before,
+      html[data-dsh-ap-glass='none'] [data-dsh-ap-card='answer']::before {
+        display: none;
+      }
+
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-col],
+      html[data-dsh-ap-bg='1'] [data-conversation-content],
+      html[data-dsh-ap-bg='1'] [data-shell-bottom],
+      html[data-dsh-ap-bg='1'] [data-rightbar-col],
+      html[data-dsh-ap-bg='1'] [data-global-panel] { background-color: transparent; }
+
+      /* Top bars stay transparent: logo strip, window drag strip, conversation tabs/header. */
+      html[data-dsh-ap-bg='1'] header[data-window-drag],
+      html[data-dsh-ap-bg='1'] [class*='topStrip'],
+      html[data-dsh-ap-bg='1'] [class*='logoRow'],
+      html[data-dsh-ap-bg='1'] [data-conversation-header-leading],
+      html[data-dsh-ap-bg='1'] [data-conversation-header-corner],
+      html[data-dsh-ap-bg='1'] [data-shell-leading] {
+        background-color: transparent !important;
+        background-image: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+
+      /* Cards: only interactive / informational rows get a glass surface. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card]:not([data-dsh-ap-card='answer']) {
+        background-color: rgba(255,255,255,var(--dsh-ap-alpha)) !important;
+        -webkit-backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        border-radius: var(--dsh-ap-radius);
+        border: 1px solid rgba(255,255,255,.30);
+        box-shadow: 0 2px 14px rgba(0,0,0,.07);
+      }
+      /* Sidebar footer widget is not an in-app card: style its root directly. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) .dsap-foot {
+        background-color: rgba(255,255,255,var(--dsh-ap-alpha));
+        -webkit-backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        border-radius: var(--dsh-ap-radius);
+        border: 1px solid rgba(255,255,255,.30);
+        box-shadow: 0 2px 14px rgba(0,0,0,.07);
+        padding: 8px 10px;
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) .dsap-foot {
+        background-color: rgba(18,20,26,var(--dsh-ap-alpha));
+        border-color: rgba(255,255,255,.12);
+      }
+      html[data-dsh-ap-region-sidebar='0'] .dsap-foot,
+      html[data-dsh-ap-glass='none'] .dsap-foot {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      /* Usage readout switched off: only the two action buttons are glass. */
+      html[data-dsh-ap-bg='1'] .dsap-foot[data-mini='1'] {
+        width:auto;
+        align-self:flex-start;
+        align-items:flex-start;
+        gap:0;
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) .dsap-foot-actions[data-glass='1'] {
+        width:max-content;
+        padding: 4px 5px;
+        border-radius: var(--dsh-ap-radius);
+        background-color: rgba(255,255,255,var(--dsh-ap-alpha));
+        -webkit-backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.18);
+        border: 1px solid rgba(255,255,255,.30);
+        box-shadow: 0 2px 14px rgba(0,0,0,.07);
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) .dsap-foot-actions[data-glass='1'] {
+        background-color: rgba(18,20,26,var(--dsh-ap-alpha));
+        border-color: rgba(255,255,255,.12);
+      }
+      html[data-dsh-ap-region-sidebar='0'] .dsap-foot-actions[data-glass='1'],
+      html[data-dsh-ap-glass='none'] .dsap-foot-actions[data-glass='1'] {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card]:not([data-dsh-ap-card='answer']) {
+        background-color: rgba(18,20,26,var(--dsh-ap-alpha)) !important;
+        border-color: rgba(255,255,255,.12);
+      }
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass='none'] [data-dsh-ap-card] {
+        background-color: transparent !important;
+        border-color: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      /* Chrome widgets keep the same host glass as every other card. They must
+         NOT be repositioned: the sidebar opener/collapse buttons rely on their
+         own absolute placement. Only while a dropdown is open do we drop the
+         host's backdrop-filter, so the popover is not trapped in a stacking
+         context below the conversation. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-glass]:not([data-dsh-ap-glass='none']) [data-dsh-ap-card='chrome'] {
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      html[data-dsh-ap-bg='1'] [data-dsh-ap-card='chrome']:has([aria-expanded='true']) {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        z-index: 30;
+      }
+
+      /* Fullscreen right panel: hide the conversation it covers and keep a
+         near-opaque glass surface so no chat text bleeds through. The panel is
+         absolutely positioned and may overhang its grid column, so the surface
+         must be painted on the panel root as well as on the column. */
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dsh-ap-col='center'] { visibility: hidden !important; }
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dsh-ap-col='rightbar'],
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dsh-ap-col='rightbar'] > * {
+        background-color: rgba(255,255,255,.92) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(1.2);
+        backdrop-filter: blur(24px) saturate(1.2);
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dsh-ap-col='rightbar'],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dsh-ap-col='rightbar'] > * {
+        background-color: rgba(18,20,26,.92) !important;
+      }
+      /* Menus opened from the fullscreen panel can overflow past the panel
+         surface, so they need the same near-opaque glass. */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'] [role='menu'],
+      html[data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'] [role='listbox'] {
+        background-color: rgba(255,255,255,.92) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(1.2);
+        backdrop-filter: blur(24px) saturate(1.2);
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'] [role='menu'],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'] [role='listbox'] {
+        background-color: rgba(18,20,26,.92) !important;
+      }
+
+      html[data-dsh-ap-region-sidebar='0'] [data-dsh-ap-card='sidebar'],
+      html[data-dsh-ap-region-conversation='0'] [data-dsh-ap-card='conversation'] {
+        background-color: transparent !important;
+        background-image: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      /* Panels and dialogs keep whole-surface glass. */
+      html[data-dsh-ap-region-panels='1'] [data-rightbar-col],
+      html[data-dsh-ap-region-panels='1'] [data-global-panel] {
+        background-color: rgba(255,255,255,var(--dsh-ap-alpha));
+        -webkit-backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.2);
+        backdrop-filter: blur(var(--dsh-ap-blur)) saturate(1.2);
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-region-panels='1'] [data-rightbar-col],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-region-panels='1'] [data-global-panel] {
+        background-color: rgba(18,20,26,var(--dsh-ap-alpha));
+      }
+      html[data-dsh-ap-glass='none'][data-dsh-ap-region-panels='1'] [data-rightbar-col],
+      html[data-dsh-ap-glass='none'][data-dsh-ap-region-panels='1'] [data-global-panel] {
+        background-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      html[data-dsh-ap-region-dialogs='1'] [role='dialog'],
+      html[data-dsh-ap-region-dialogs='1'] [role='alertdialog'],
+      html[data-dsh-ap-region-dialogs='1'] [role='menu'] {
+        background-color: rgba(255,255,255,calc(var(--dsh-ap-alpha) + 0.12)) !important;
+        -webkit-backdrop-filter: blur(calc(var(--dsh-ap-blur) + 6px)) saturate(1.25);
+        backdrop-filter: blur(calc(var(--dsh-ap-blur) + 6px)) saturate(1.25);
+        border-radius: var(--dsh-ap-radius);
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-region-dialogs='1'] [role='dialog'],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-region-dialogs='1'] [role='alertdialog'],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-region-dialogs='1'] [role='menu'] {
+        background-color: rgba(18,20,26,calc(var(--dsh-ap-alpha) + 0.12)) !important;
+      }
+
+      /* Popovers must always sit above the conversation surface. */
+      html[data-dsh-ap-bg='1'] [role='menu'],
+      html[data-dsh-ap-bg='1'] [role='listbox'] { z-index: 2147483000 !important; }
+      /* Fullscreen right panel menus must win over the dialog glass rule above
+         (same properties, but declared later). */
+      html[data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'][data-dsh-ap-region-dialogs='1'] [role='menu'],
+      html[data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'][data-dsh-ap-region-dialogs='1'] [role='listbox'] {
+        background-color: rgba(255,255,255,.92) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(1.2) !important;
+        backdrop-filter: blur(24px) saturate(1.2) !important;
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'][data-dsh-ap-region-dialogs='1'] [role='menu'],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'][data-dsh-ap-rb-full='1'][data-dsh-ap-region-dialogs='1'] [role='listbox'] {
+        background-color: rgba(18,20,26,.92) !important;
+      }
+      /* Fullscreen right-panel dock/panel internals may overhang the column. */
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dockkit-host],
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-sidebar-right-session],
+      html[data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dockkit-empty] {
+        background-color: rgba(255,255,255,.92) !important;
+      }
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dockkit-host],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-sidebar-right-session],
+      html[data-dsh-ap-scheme='dark'][data-dsh-ap-bg='1'] [data-rightbar-fullscreen] [data-dockkit-empty] {
+        background-color: rgba(18,20,26,.92) !important;
+      }
+
+      /* Thinking / context injection / tool calls share one process card. */
+      html[data-dsh-ap-region-conversation='0'] [data-dsh-ap-card='process'] {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+
+      /* Settings: pinned tabs and light/dark editor switch. */
+      .dsap-sticky { position:sticky; top:0; z-index:6; display:flex; flex-direction:column; gap:8px; padding:6px 0 8px; background:color-mix(in srgb, var(--dsw-alias-bg-layer-1) 90%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-radius:0 0 12px 12px; }
+      .dsap-tabs { display:flex; gap:4px; padding:4px; border-radius:12px; background:var(--dsw-alias-bg-layer-1); border:1px solid var(--dsw-alias-border-l1); }
+      .dsap-tabs button { flex:1; min-width:0; appearance:none; border:0; background:transparent; color:var(--dsw-alias-label-secondary); font:inherit; font-size:12px; padding:7px 10px; border-radius:9px; cursor:pointer; }
+      .dsap-tabs button[data-active='1'] { background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); box-shadow:0 1px 4px rgba(0,0,0,.10); }
+      .dsap-scheme-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .dsap-scheme-row .dsap-label { flex:1 1 220px; font-size:11px; color:var(--dsw-alias-label-secondary); line-height:1.4; }
+      .dsap-usage-note { color:var(--dsw-alias-label-secondary); font-size:11px; opacity:.85; }
+      .dsap-dropzone { border-style:dashed; }
+      .dsap-drop-hint { color:var(--dsw-alias-label-secondary); font-size:11px; }
+      .dsap-composer-toggle { position:fixed; right:26px; bottom:176px; z-index:31; pointer-events:auto; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:50%; background-color:rgba(255,255,255,var(--dsh-ap-alpha)); color:var(--dsw-alias-label-primary); border:1px solid rgba(255,255,255,.30); box-shadow:0 2px 14px rgba(0,0,0,.07); -webkit-backdrop-filter:blur(var(--dsh-ap-blur)) saturate(1.18); backdrop-filter:blur(var(--dsh-ap-blur)) saturate(1.18); cursor:pointer; }
+      html[data-dsh-ap-scheme='dark'] .dsap-composer-toggle { background-color:rgba(18,20,26,var(--dsh-ap-alpha)); border-color:rgba(255,255,255,.12); }
+      html[data-dsh-ap-glass='none'] .dsap-composer-toggle { background-color:transparent; border-color:var(--dsw-alias-border-l1); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+      .dsap-composer-toggle svg { width:16px; height:16px; }
+      html[data-dsh-ap-composer-collapsed='1'] [data-composer-seat] {
+        --dsh-composer-text-max-height: 168px !important;
+      }
+      html[data-dsh-ap-composer-collapsed='1'] [data-composer-seat] [class*='scroll'] { max-height: 168px !important; }

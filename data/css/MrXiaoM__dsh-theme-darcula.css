@@ -1,0 +1,271 @@
+/* MrXiaoM/dsh-theme-darcula — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/MrXiaoM/dsh-theme-darcula/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* Workbench: these hooks target painted surfaces, not the drag regions,
+         grid tracks, portal anchors or responsive layout of the host. */
+      html[data-windows-titlebar] #root div:has(> [data-rightbar-col]):has(> [data-shell-bottom]) {
+        --dsh-windows-content-radius: 0px;
+      }
+
+      /* Dockkit derives this painted grip's dimensions from the panel radius.
+         A square panel still needs a visible grip and its unchanged hit area. */
+      body [data-dockkit-float-resize]::after {
+        width: 8px;
+        height: 8px;
+        border-bottom-right-radius: 0;
+      }
+
+      html body, html body * {
+        --dsw-elevation-stroke: 0 0 0 1px var(--dsw-elevation-stroke-color);
+        --dsw-elevation-panel: var(--dsw-elevation-stroke), 0 2px 5px var(--dsh-darcula-panel-shadow);
+        --dsw-elevation-prominent: var(--dsw-elevation-stroke), 0 4px 8px var(--dsh-darcula-panel-shadow);
+        --dsw-elevation-soft: var(--dsw-elevation-stroke), 0 1px 2px var(--dsh-darcula-panel-shadow);
+      }
+
+      /* Cap hard-coded capsule radii on interactive boxes. Leave artwork,
+         round status indicators, radios, spinners and image controls alone. */
+      body :where(button, [role="button"], select, textarea, input:not([type]),
+        input:is([type="button"], [type="submit"], [type="reset"], [type="text"],
+          [type="search"], [type="password"], [type="email"], [type="number"],
+          [type="url"], [type="tel"], [type="date"], [type="time"], [type="checkbox"])):where(:not(
+            [role="radio"], :has(> :is(img, picture):only-child))) {
+        border-radius: var(--dsh-darcula-control-radius) !important;
+      }
+
+      body :is(dialog, [role="dialog"], [role="menu"], [role="listbox"],
+        [data-menu-material], [data-menu-backing], [data-composer-card], [data-message-bubble],
+        [role="tab"], [role^="menuitem"], [role="option"], [data-dockkit-tab], [data-plan-card]) {
+        border-radius: 0 !important;
+      }
+
+      body :is([role="tooltip"], kbd,
+        span[data-tone]:is([data-tone="outline"], [data-tone="solid"], [data-tone="neutral"], [data-tone="quiet"],
+          [data-tone="success"], [data-tone="info"], [data-tone="warning"], [data-tone="danger"]):not([aria-hidden="true"])),
+      body [data-composer-dock] [data-composer-stat] > span,
+      body [data-composer-input] :is([data-composer-chip], [data-composer-command]) > span,
+      body button[role="switch"][aria-checked] > span:only-child:empty {
+        border-radius: 2px;
+      }
+
+      body ::-webkit-scrollbar-thumb {
+        border-radius: 2px;
+      }
+
+      /* Header strips, a tree without inset pills and full-width tab marks. */
+      body :is(header[data-window-drag]:has(> [data-conversation-header-leading]),
+        [data-sidebar-workspace-header], [data-sidebar-right-panel] [data-dockkit-strip][role="tablist"]) {
+        background-color: var(--dsh-darcula-workbench);
+        box-shadow: inset 0 -1px var(--dsh-darcula-divider);
+      }
+
+      body [data-sidebar-scrollport] {
+        --dsh-sidebar-paint-inset: 0px;
+      }
+
+      body [data-sidebar-scrollport] > nav {
+        box-shadow: inset 0 -1px var(--dsh-darcula-divider);
+      }
+
+      body [data-sidebar-scrollport] > nav > div,
+      body [data-sidebar-scrollport] > nav button,
+      body [data-sidebar-list-area] [data-row-key][role="treeitem"],
+      body [data-shortcut-modal="settings"] nav button[aria-current] {
+        border-radius: 0 !important;
+      }
+
+      body [data-conversation-tabs] [role="tab"][aria-selected="true"]::after {
+        inset-inline: 0;
+        height: 3px;
+        border-radius: 0;
+      }
+
+      /* The blank editor keeps its title and workspace chooser, but without
+         the decorative home canvas or an oversized marketing-style heading.
+         HeroShell has no semantic title hook; these two scoped names ignore the
+         CSS-module hash and simply stop matching if the host renames them. */
+      body [data-conversation-content][data-content-phase="hero"] [data-home-whale] {
+        display: none;
+      }
+
+      body [data-content-phase="hero"] [data-composer-seat] div[class$="_headline"]:has(span[class$="_previewBadge"]) {
+        justify-content: flex-start;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 4px 8px;
+        background: var(--dsh-darcula-workbench);
+        box-shadow: inset 0 -1px var(--dsh-darcula-divider);
+        font-size: 17px;
+        line-height: 24px;
+      }
+
+      body [data-content-phase="hero"] [data-composer-seat] span[class$="_previewBadge"] {
+        margin-top: 0;
+        border-radius: 2px;
+      }
+
+      /* The sticky seat also holds the task, goal, and queue cards. Leave its
+         transcript fade to DSH: only the command strip inside InputBar gets
+         its own surface, so opening a dock card cannot extend that surface. */
+      body [data-composer-card] > div:last-child {
+        background-color: var(--dsh-darcula-composer-toolbar);
+        box-shadow: inset 0 1px var(--dsh-darcula-divider);
+        padding: 5px 7px;
+        gap: 6px;
+      }
+
+      body [data-composer-card] > div:last-child > div,
+      body [data-composer-card] > div:last-child > div > div {
+        column-gap: 6px;
+      }
+
+      @media (min-width: 768px) {
+        body [data-content-phase="active"] [data-composer-dock] {
+          width: 100%;
+          justify-content: safe flex-end;
+          gap: 6px;
+        }
+      }
+
+      body [data-composer-dock] :is([data-composer-stat] > :is(span, button), button[aria-haspopup="dialog"]) {
+        font-variant-numeric: tabular-nums;
+      }
+
+      body [data-composer-dock] :is([data-composer-stat] > :is(span, button), button[aria-haspopup="dialog"]):not(:focus-visible) {
+        box-shadow: inset -1px 0 var(--dsh-darcula-divider);
+      }
+
+      body [data-code-block-banner] {
+        box-shadow: inset 0 -1px var(--dsh-darcula-divider);
+      }
+
+      @media (forced-colors: none) {
+        body ::selection {
+          color: var(--dsw-alias-label-primary);
+          background-color: var(--dsh-darcula-selection);
+        }
+
+        /* Visible separators use the existing draggable strips, not new boxes. */
+        #root div:has(> [data-rightbar-col]):has(> [data-shell-bottom]) > [data-side]:is([data-side="sidebar"], [data-side="rightbar"]) {
+          background: linear-gradient(var(--dsh-darcula-divider), var(--dsh-darcula-divider)) center / 1px 100% no-repeat;
+        }
+
+        #root div:has(> [data-rightbar-col]):has(> [data-shell-bottom]) > [data-side]:is([data-side="sidebar"], [data-side="rightbar"]):is(:hover, [data-dragging]) {
+          background-image: linear-gradient(var(--dsh-darcula-focus), var(--dsh-darcula-focus));
+        }
+
+        body :is([data-sidebar-scrollport] > nav > div:has(button[aria-current="page"]),
+          [data-sidebar-list-area] [role="treeitem"][data-row-key^="session:"][aria-selected="true"],
+          [data-shortcut-modal="settings"] nav [aria-current="true"]) {
+          background-color: var(--dsh-darcula-selection);
+          background-image: linear-gradient(var(--dsh-darcula-focus), var(--dsh-darcula-focus));
+          background-repeat: no-repeat;
+          background-position: left top;
+          background-size: 3px 100%;
+        }
+
+        body :is([data-sidebar-scrollport] > nav > div:has(button[aria-current="page"]),
+          [data-sidebar-list-area] [role="treeitem"][data-row-key^="session:"][aria-selected="true"],
+          [data-shortcut-modal="settings"] nav [aria-current="true"]):dir(rtl) {
+          background-position: right top;
+        }
+
+        /* Session view tabs are part of the workbench, not the chat canvas. */
+        body [data-conversation-tabs] > [role="tab"] {
+          background-color: var(--dsh-darcula-workbench);
+        }
+
+        @media (hover: hover) {
+          body [data-conversation-tabs] > [role="tab"][aria-selected="false"]:hover:not(:disabled, [aria-disabled="true"]) {
+            background-color: var(--dsh-darcula-control-hover);
+            color: var(--dsw-alias-label-secondary);
+          }
+        }
+
+        body [data-conversation-tabs] > [role="tab"][aria-selected="true"] {
+          background-color: var(--dsh-darcula-view-tab-active);
+          color: var(--dsw-alias-label-primary);
+        }
+
+        body [role="tab"][aria-selected="true"]:not([data-conversation-tabs] *, [data-dockkit-tab-quiet]) {
+          background-color: var(--dsh-darcula-selection);
+          background-image: linear-gradient(var(--dsh-darcula-focus), var(--dsh-darcula-focus));
+          background-repeat: no-repeat;
+          background-position: left bottom;
+          background-size: 100% 3px;
+        }
+
+        body [data-dockkit-divider]::before {
+          background-color: var(--dsh-darcula-divider);
+        }
+
+        body [data-composer-card]:has([data-composer-input][contenteditable="true"]:focus:not([data-dsh-automatic-focus])) {
+          --dsw-elevation-stroke-color: var(--dsh-darcula-focus);
+        }
+
+        /* FlatLaf-style bordered combo boxes. Don't overwrite focus shadows,
+           selected/pressed fills, or the primary Send and Stop buttons. */
+        body [data-composer-card] > div:last-child :is(button[aria-haspopup], select):not(
+          :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-invalid="true"]) {
+          background-color: var(--dsh-darcula-control);
+        }
+
+        body [data-composer-card] > div:last-child :is(button[aria-haspopup], select):not(
+          :disabled, [aria-disabled="true"], [aria-invalid="true"], :focus-visible) {
+          box-shadow: inset 0 0 0 1px var(--dsh-darcula-control-border);
+        }
+
+        @media (hover: hover) {
+          body [data-composer-card] > div:last-child :is(button[aria-haspopup], select):hover:not(
+            :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-invalid="true"]) {
+            background-color: var(--dsh-darcula-control-hover);
+          }
+        }
+
+        body [data-composer-card] > div:last-child button[aria-haspopup][aria-expanded="true"]:not(
+          :disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+          background-color: var(--dsh-darcula-selection);
+        }
+
+        body [data-message-bubble] {
+          box-shadow: inset 0 0 0 1px var(--dsh-darcula-divider);
+          border-inline-start: 2px solid var(--dsh-darcula-focus);
+        }
+
+        body [data-chat-flow-kind="turn-process"] [data-step-process-content] {
+          box-shadow: inset 2px 0 var(--dsh-darcula-divider);
+        }
+
+        /* Native fields can also belong to wrapped controls; don't paint a new
+           background on their interiors or replace their host focus outline. */
+        body :is(input:not([type]), input:is([type="text"], [type="password"], [type="email"],
+          [type="number"], [type="url"], [type="tel"], [type="date"], [type="time"], [type="search"]),
+          textarea, select):not(:focus, :disabled, [readonly], [aria-disabled="true"], [aria-invalid="true"], [role="combobox"]) {
+          border-color: var(--dsh-darcula-control-border);
+          caret-color: var(--dsh-darcula-focus);
+        }
+
+        body :is(input, select, textarea)[aria-invalid="true"] {
+          border-color: var(--dsw-alias-state-error-primary);
+        }
+
+        body :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+          accent-color: var(--dsh-darcula-action);
+        }
+
+        body button[role="switch"][aria-checked] {
+          box-shadow: inset 0 0 0 1px var(--dsh-darcula-control-border);
+        }
+
+        body button[role="switch"][aria-checked="true"] {
+          background-color: var(--dsh-darcula-action);
+        }
+
+        body button[role="switch"][aria-checked="true"] > span:only-child:empty {
+          background-color: var(--dsw-alias-label-on-color);
+        }
+
+        body :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]):focus-visible:not([aria-disabled="true"], :disabled),
+        body [role="option"][aria-selected="true"] {
+          background-color: var(--dsh-darcula-selection);
+        }
+      }

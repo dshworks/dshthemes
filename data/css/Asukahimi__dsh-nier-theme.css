@@ -1,0 +1,179 @@
+/* Asukahimi/dsh-nier-theme — src/theme.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/Asukahimi/dsh-nier-theme/main/src/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/*
+ * Nier theme — artwork layer.
+ *
+ * Only the outermost canvas is painted. Content cards keep their own fills,
+ * because body text has no fill of its own: if the artwork sat directly under
+ * running text, readability would depend on whatever happened to be behind it.
+ *
+ * The artwork is referenced as __WALLPAPER__, replaced at runtime with a blob
+ * URL (see src/client.js).
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -16px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('__WALLPAPER__');
+  background-position: 50% 18%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform: translate3d(var(--nier-parallax-x, 0px), var(--nier-parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/*
+ * Corner falloff. Serves two purposes: it keeps the eye on the content area,
+ * and it covers the publisher's watermark baked into the source artwork.
+ */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Dark appearance: the artwork is already dark, so it needs no lift. */
+body[data-ds-dark-theme]::before {
+  opacity: .66;
+  filter: blur(3px) brightness(.88);
+}
+body[data-ds-dark-theme]::after {
+  background: linear-gradient(to top left, rgba(23, 22, 43, .92) 0%, transparent 22%);
+}
+
+/* Light appearance: same hues, lifted, and a lighter falloff so the wash
+   stays clean instead of turning muddy. */
+body:not([data-ds-dark-theme])::before {
+  opacity: .80;
+  filter: blur(3px) brightness(.95);
+}
+body:not([data-ds-dark-theme])::after {
+  background: linear-gradient(to top left, rgba(247, 244, 250, .95) 0%, transparent 22%);
+}
+
+/*
+ * The shell paints its own canvas colour. Clear it so the artwork below shows
+ * through — but only the canvas, never a content card.
+ */
+html[data-nier-art],
+html[data-nier-art] body,
+html[data-nier-art] #root {
+  background-color: transparent !important;
+}
+
+/*
+ * 吉祥物：只在当前会话在跑时出现（`html[data-nier-thinking]`）。
+ * 其余时间 opacity 归零 —— 她是指示器，不是装饰，界面平时保持干净。
+ *
+ * 位置由 JS 锚定到输入框加号按钮的左侧（见 src/client.js 的 anchor()），
+ * 这里的 left/bottom 只是找不到按钮时的回落位置。
+ * `pointer-events: none` 保证她永远不拦点击和文本选择；`aria-hidden`
+ * 在节点上，不打扰读屏。
+ * 图片本体是 JS 挂上来的 blob URL，这里只管尺寸和显隐。
+ */
+#nier-mascot {
+  position: fixed;
+  left: 18px;
+  bottom: 14px;
+  width: 120px;
+  height: 120px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(.97);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  transition: opacity .26s ease, transform .26s ease;
+}
+
+html[data-nier-thinking] #nier-mascot {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { transform: none; }
+  #nier-mascot {
+    transition: opacity .2s linear;
+    transform: none;
+  }
+}
+
+/*
+ * 侧栏品牌区：鲸鱼图标换成尼娅头像，deepseek HARNESS 换成 NIER 字标。
+ * 宿主类名是 CSS Module 哈希（wtg9ga_brandMark 这种），只能认 _brandMark /
+ * _brandName 这段 role；哈希变了也不影响匹配。
+ */
+[class*="_brandIdentity"] { padding-left: 5px !important; }
+[class*="_brandMark"] svg { display: none !important; }
+[class*="_brandMark"]::after {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-image: url('__BRAND_ICON__');
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2);
+}
+[class*="_brandName"] {
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+  margin-left: 5px !important;
+}
+[class*="_brandName"] * {
+  display: none !important;
+}
+[class*="_brandName"]::after {
+  content: 'NIER';
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 3px;
+  line-height: 1;
+  background: linear-gradient(180deg, #f2e6ea 0%, #d98ba8 55%, #c9a96a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 4px rgba(192, 57, 43, .5));
+}
+
+/* 启动问候：NIER 字距拉开入场，退出时帘幕向两侧拉开 */
+#nier-splash .nier-splash-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 64px;
+  letter-spacing: 18px;
+  background: linear-gradient(180deg, #f2e6ea 0%, #d98ba8 55%, #c9a96a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(192, 57, 43, .55));
+  animation: nier-word-in .6s cubic-bezier(.2, .8, .2, 1) both;
+  transition: opacity .35s ease, transform .35s ease;
+}
+
+@keyframes nier-word-in {
+  from { opacity: 0; letter-spacing: 34px; }
+  to { opacity: 1; letter-spacing: 18px; }
+}
+
+#nier-splash.nier-splash-out .nier-splash-left { transform: translateX(-100%); }
+#nier-splash.nier-splash-out .nier-splash-right { transform: translateX(100%); }
+#nier-splash.nier-splash-out .nier-splash-word {
+  opacity: 0;
+  transform: translateY(-18px) scale(1.15);
+}
+

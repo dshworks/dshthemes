@@ -1,0 +1,495 @@
+/* shkelqiusa-hub/dsh-protocol-theme — src/theme.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/shkelqiusa-hub/dsh-protocol-theme/main/src/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ==========================================================================
+   Protocol — ein ruhiges Dark-Theme für DeepSeek Harness
+   Vorlage: „Protocol3“-Landingpage (Seidenwelle, Haarlinien, Inter, weiße CTAs)
+   Farben: DSH-Dunkelgrau + DeepSeek-Blau bleiben erhalten, nur verfeinert.
+   Alles ist unter body[data-dsh-protocol] gekapselt → Ausschalten = Originalzustand.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter Protocol";
+  src: url("__INTER_WOFF2__") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Seidenwelle (reines SVG, keine Bilder aus dem Netz) */
+:root {
+  --p-wave: url("__WAVE_SVG__");
+}
+
+/* ---------- 1. Design-Tokens des Themes ---------- */
+body[data-dsh-protocol] {
+  --p-bg: #0b0c0f;
+  --p-bg-rgb: 11 12 15;
+  --p-sidebar: #0d0e11;
+  --p-surface: #131418;
+  --p-surface-2: #1a1b20;
+  --p-glass: rgba(19, 20, 25, 0.72);
+  --p-line: rgba(255, 255, 255, 0.06);
+  --p-line-2: rgba(255, 255, 255, 0.09);
+  --p-line-3: rgba(255, 255, 255, 0.14);
+  --p-ink: #f4f6f9;
+  --p-ink-2: #c3c9d2;
+  --p-ink-3: #8d95a3;
+  --p-ink-4: #5d6573;
+  --p-bubble-a: #1a1e27;
+  --p-bubble-b: #161920;
+  --p-dialog-a: #17191e;
+  --p-dialog-b: #121317;
+  --p-blue: #5686fe;          /* DeepSeek-Blau (bleibt) */
+  --p-blue-deep: #4d6bfe;
+  --p-blue-soft: rgba(86, 134, 254, 0.14);
+  --p-blue-ring: rgba(86, 134, 254, 0.45);
+  --p-steel: #9fb4d9;         /* Farbe der Seidenwelle */
+  --p-radius: 14px;
+  --p-radius-lg: 18px;
+  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --p-grid: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 25%);
+
+  /* Inter als eingebaute Standardschrift – eine eigene Schrift aus den DSH-Einstellungen gewinnt weiterhin */
+  --dsh-font-family-text-default: "Inter Protocol", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--p-bg);
+}
+
+/* Variante „Original-Grau“: DSH-Hintergründe bleiben exakt wie im Original */
+body[data-dsh-protocol="original"] {
+  --p-bg: #151517;
+  --p-bg-rgb: 21 21 23;
+  --p-sidebar: #1b1b1c;
+  --p-surface: #232324;
+  --p-surface-2: #2c2c2e;
+  --p-glass: rgba(44, 44, 46, 0.62);
+  --p-bubble-a: #313338;
+  --p-bubble-b: #2a2b2f;
+  --p-dialog-a: #2c2c2e;
+  --p-dialog-b: #252527;
+}
+
+/* ---------- 2. Seitenleiste ---------- */
+body[data-dsh-protocol] [class*="_sidebarCol"] {
+  background: var(--p-sidebar) !important;
+  border-right: 1px solid var(--p-line) !important;
+  box-shadow: none !important;
+}
+body[data-dsh-protocol] [data-slot="sidebar"] > [class*="_root"] {
+  background: transparent !important;
+}
+/* Logo-Zeile: etwas Luft wie die Protocol-Navigationsleiste */
+body[data-dsh-protocol] [class*="_logoRow"] {
+  padding-top: 14px !important;
+  padding-bottom: 10px !important;
+}
+body[data-dsh-protocol] [class*="_brandName"] svg {
+  opacity: 0.92;
+}
+
+/* „Neue Sitzung“ – Haarlinien-Button mit sanftem Glanz statt grauem Klotz */
+body[data-dsh-protocol] [class*="_newSession"]:is(button) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02)) !important;
+  border: 1px solid var(--p-line-2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+  color: var(--p-ink) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+  transition: border-color 0.2s var(--p-ease), background 0.2s var(--p-ease), transform 0.2s var(--p-ease) !important;
+}
+body[data-dsh-protocol] [class*="_newSession"]:is(button):hover {
+  border-color: var(--p-line-3) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)) !important;
+}
+body[data-dsh-protocol] [class*="_newSession"]:is(button):active {
+  transform: translateY(1px);
+}
+
+/* Navigationszeilen (Plugins, Plugin Market, Automatisierung, Mehr) */
+body[data-dsh-protocol] [class*="_panelRow"] {
+  border-radius: 10px !important;
+  color: var(--p-ink-2) !important;
+  transition: background 0.15s var(--p-ease), color 0.15s var(--p-ease) !important;
+}
+body[data-dsh-protocol] [class*="_panelRow"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--p-ink) !important;
+}
+body[data-dsh-protocol] [class*="_panelGlyph"] {
+  color: var(--p-ink-3) !important;
+}
+body[data-dsh-protocol] [class*="_panelRow"]:hover [class*="_panelGlyph"] {
+  color: var(--p-ink) !important;
+}
+
+/* Abschnitts-Überschrift „Arbeitsbereiche“ – Versalien wie die Meta-Labels der Vorlage */
+body[data-dsh-protocol] [class*="_sectionLabel"] {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--p-ink-4) !important;
+}
+body[data-dsh-protocol] [data-sidebar-workspace-header] {
+  border-top: 1px solid var(--p-line) !important;
+  margin-top: 6px !important;
+  padding-top: 12px !important;
+}
+
+/* Sitzungen & Ordner im Baum */
+body[data-dsh-protocol] [data-slot="sidebar.workspaces"] [role="treeitem"] > :first-child,
+body[data-dsh-protocol] [class*="_sessionRow"],
+body[data-dsh-protocol] [class*="_projectRow"] {
+  border-radius: 9px !important;
+  transition: background 0.15s var(--p-ease), color 0.15s var(--p-ease) !important;
+}
+body[data-dsh-protocol] [class*="_sessionRow"] {
+  position: relative;
+  color: var(--p-ink-2) !important;
+}
+body[data-dsh-protocol] [class*="_sessionRow"]:hover {
+  background: rgba(255, 255, 255, 0.035) !important;
+  color: var(--p-ink) !important;
+}
+body[data-dsh-protocol] :is([class*="_sessionRow"], [role="treeitem"]):is([aria-selected="true"], [data-active="true"], [aria-current="page"], [class*="_active"], [class*="_selected"]) {
+  background: linear-gradient(90deg, rgba(86, 134, 254, 0.12), rgba(86, 134, 254, 0.02) 70%) !important;
+  color: var(--p-ink) !important;
+  box-shadow: inset 2px 0 0 var(--p-blue) !important;
+}
+/* Zeitstempel rechts (31min, 15h, 1d …) als feine Mono-Ziffern */
+body[data-dsh-protocol] [class*="_sessionRow"] :is([class*="_time"], [class*="_meta"], time) {
+  font-family: var(--ds-font-family-code) !important;
+  font-size: 10.5px !important;
+  color: var(--p-ink-4) !important;
+  font-variant-numeric: tabular-nums;
+}
+body[data-dsh-protocol] [class*="_footArea"] {
+  border-top: 1px solid var(--p-line) !important;
+}
+
+/* ---------- 3. Startseite (Hero) mit Seidenwelle ---------- */
+body[data-dsh-protocol] [class*="_centerCol"],
+body[data-dsh-protocol] [class*="_mainPanel"] {
+  background: var(--p-bg) !important;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-protocol] [data-slot="main.conversation"] > [data-phase] {
+    animation: none !important;
+  }
+}
+body[data-dsh-protocol] [data-slot="main.conversation"] > [data-phase] {
+  background-color: var(--p-bg) !important;
+  background-repeat: no-repeat !important;
+  transition: background-position 1.2s var(--p-ease);
+}
+body[data-dsh-protocol] [data-slot="main.conversation"] > :is([data-phase="hero"], [data-phase="settling"]) {
+  background-image:
+    radial-gradient(ellipse 55% 38% at 50% 58%, rgb(var(--p-bg-rgb) / 0.78), rgb(var(--p-bg-rgb) / 0) 70%),
+    var(--p-grid),
+    var(--p-wave) !important;
+  background-size: 100% 100%, 100% 100%, 120% auto !important;
+  /* ohne !important, sonst blockiert es die Keyframes */
+  background-position: 0 0, 0 0, 100% 0%;
+}
+/* Im Chat bleibt nur ein leiser Schimmer der Welle oben rechts */
+body[data-dsh-protocol] [data-slot="main.conversation"] > [data-phase="active"] {
+  background-image:
+    linear-gradient(180deg, rgb(var(--p-bg-rgb) / 0.45) 0%, rgb(var(--p-bg-rgb) / 0.88) 20%, var(--p-bg) 34%),
+    var(--p-wave) !important;
+  background-size: 100% 100%, 105% auto !important;
+  background-position: 0 0, right -38% top -330px;
+}
+body[data-dsh-protocol] [data-phase] :is([data-conversation-content], [data-conversation-scroll], [class*="_body"], [class*="_scrollBody"]) {
+  background: transparent !important;
+}
+body[data-dsh-protocol] [data-phase] header[data-window-drag] {
+  background: transparent !important;
+}
+body[data-dsh-protocol] [data-home-whale] {
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+/* Delfin auf Wunsch ganz ausblenden (Schalter in den Theme-Einstellungen) */
+body[data-dsh-protocol][data-dsh-protocol-whale="off"] [data-home-whale] {
+  display: none !important;
+}
+
+/* Titel „Ins Unbekannte“ – große, leichte Headline wie „Simplify your accounting“ */
+body[data-dsh-protocol] [class*="_headline"] {
+  gap: 14px !important;
+  margin-bottom: 6px !important;
+}
+body[data-dsh-protocol] [class*="_titleGroup"] > span:first-child {
+  font-size: clamp(30px, 3.1vw, 44px) !important;
+  line-height: 1.08 !important;
+  font-weight: 300 !important;
+  letter-spacing: -0.035em !important;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe6f2 55%, #9fb4d9 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+body[data-dsh-protocol] [class*="_titleGroup"] {
+  align-items: center !important;
+  gap: 12px !important;
+}
+body[data-dsh-protocol] [class*="_fish"] {
+  color: var(--p-ink) !important;
+  filter: drop-shadow(0 0 18px rgba(86, 134, 254, 0.35));
+}
+/* „Vorschau“-Badge als Haarlinien-Pille */
+body[data-dsh-protocol] [class*="_previewBadge"] {
+  background: rgba(86, 134, 254, 0.08) !important;
+  border: 1px solid rgba(86, 134, 254, 0.28) !important;
+  color: #a9c1ff !important;
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  font-family: inherit !important;
+  align-self: center !important;
+  margin-left: 4px !important;
+}
+
+/* Arbeitsbereich- und Modus-Auswahl über dem Eingabefeld */
+body[data-dsh-protocol] :is([class*="_workspace"]:is(button), [class*="_seat"]:is(button)) {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  color: var(--p-ink-2) !important;
+  padding: 4px 10px !important;
+  transition: border-color 0.15s var(--p-ease), background 0.15s var(--p-ease), color 0.15s var(--p-ease) !important;
+}
+body[data-dsh-protocol] :is([class*="_workspace"]:is(button), [class*="_seat"]:is(button)):hover {
+  border-color: var(--p-line-2) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--p-ink) !important;
+}
+
+/* ---------- 4. Eingabefeld (Composer) – Glas, Haarlinie, blauer Fokus ---------- */
+body[data-dsh-protocol] [data-composer-card] {
+  /* fast deckend: der Chattext scheint nicht mehr durch (Wunsch 30.11.2026 17:50) */
+  background: rgba(19, 20, 24, 0.94) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+  border: 1px solid var(--p-line-2) !important;
+  border-style: solid !important;
+  border-radius: var(--p-radius-lg) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 60px -24px rgba(0, 0, 0, 0.75),
+    0 0 0 0 rgba(86, 134, 254, 0) !important;
+  transition: border-color 0.2s var(--p-ease), box-shadow 0.25s var(--p-ease) !important;
+}
+/* „Arbeitsbereich wählen“-Zustand: gestrichelter Rahmen des Hosts bleibt als Hinweis, nur feiner */
+body[data-dsh-protocol] [data-composer-card][class*="WorkspaceTrigger"] {
+  border-color: transparent !important;
+}
+body[data-dsh-protocol] [data-composer-card]::after {
+  border-radius: inherit !important;
+  border-color: rgba(159, 180, 217, 0.22) !important;
+}
+body[data-dsh-protocol] [data-composer-card]:hover {
+  border-color: var(--p-line-3) !important;
+}
+body[data-dsh-protocol] [data-composer-card]:focus-within {
+  border-color: var(--p-blue-ring) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 60px -24px rgba(0, 0, 0, 0.8),
+    0 0 0 4px rgba(86, 134, 254, 0.1) !important;
+}
+body[data-dsh-protocol] [data-composer-input] {
+  caret-color: var(--p-blue) !important;
+  font-size: 15px !important;
+  letter-spacing: -0.005em;
+}
+body[data-dsh-protocol] [data-composer-placeholder] {
+  color: var(--p-ink-4) !important;
+}
+/* „+“-Knopf */
+body[data-dsh-protocol] [data-composer-card] [class*="_add"]:is(button) {
+  border: 1px solid var(--p-line-2) !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--p-ink-2) !important;
+}
+body[data-dsh-protocol] [data-composer-card] [class*="_add"]:is(button):hover {
+  border-color: var(--p-line-3) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--p-ink) !important;
+}
+/* Senden-Knopf: DeepSeek-Blau bleibt – nur mit Verlauf, Glanzkante und Glow */
+body[data-dsh-protocol] [data-composer-card] [class*="_primary"]:is(button) {
+  background: linear-gradient(180deg, #6a95ff 0%, var(--p-blue-deep) 100%) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 6px 18px -6px rgba(77, 107, 254, 0.7) !important;
+  transition: transform 0.15s var(--p-ease), box-shadow 0.2s var(--p-ease), filter 0.2s !important;
+}
+body[data-dsh-protocol] [data-composer-card] [class*="_primary"]:is(button):hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 10px 24px -6px rgba(77, 107, 254, 0.85) !important;
+}
+body[data-dsh-protocol] [data-composer-card] [class*="_primary"]:is(button):disabled,
+body[data-dsh-protocol] [data-composer-card] [class*="_primary"]:is(button)[aria-disabled="true"] {
+  background: linear-gradient(180deg, rgba(106, 149, 255, 0.42), rgba(77, 107, 254, 0.36)) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  filter: none;
+}
+/* Modell-Auswahl unten rechts („DeepSeek-V4.1-Flash Max“) */
+body[data-dsh-protocol] [data-composer-card] [class*="_standardControls"] button {
+  border-radius: 9px !important;
+  color: var(--p-ink-2) !important;
+}
+body[data-dsh-protocol] [data-composer-card] [class*="_standardControls"] button:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--p-ink) !important;
+}
+
+/* ---------- 5. Präfix-Leiste (code: recherche: text: plan: prompt: fein:) ----------
+   Greift automatisch bei typischen Klassennamen deines Präfix-Plugins.
+   Sicherster Weg: Container bekommt data-protocol-chipbar, jeder Chip data-protocol-chip
+   (aktiver Chip zusätzlich data-active="true" oder aria-pressed="true"). */
+body[data-dsh-protocol] :is([data-protocol-chipbar], [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]):not(button)) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px !important;
+  padding: 10px 12px 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+) {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  border: 1px solid var(--p-line-2) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)) !important;
+  color: var(--p-ink-2) !important;
+  font: 500 12px/1 var(--dsw-font-family) !important;
+  letter-spacing: 0;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  transition: border-color 0.15s var(--p-ease), background 0.15s var(--p-ease), color 0.15s var(--p-ease), transform 0.15s var(--p-ease) !important;
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+)::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--p-ink-4);
+  transition: background 0.15s var(--p-ease), box-shadow 0.15s var(--p-ease);
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+):hover {
+  border-color: rgba(86, 134, 254, 0.45) !important;
+  background: rgba(86, 134, 254, 0.08) !important;
+  color: var(--p-ink) !important;
+  transform: translateY(-1px);
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+):hover::before {
+  background: var(--p-blue);
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+):is([data-active="true"], [aria-pressed="true"], [aria-checked="true"], [class*="active" i], [class*="selected" i]) {
+  border-color: rgba(86, 134, 254, 0.7) !important;
+  background: rgba(86, 134, 254, 0.16) !important;
+  color: #fff !important;
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+):is([data-active="true"], [aria-pressed="true"], [aria-checked="true"], [class*="active" i], [class*="selected" i])::before {
+  background: var(--p-blue);
+  box-shadow: 0 0 8px var(--p-blue);
+}
+body[data-dsh-protocol] :is(
+  [data-protocol-chip],
+  [data-composer-card] :is([class*="praefix" i], [class*="prefix" i], [class*="chipbar" i], [class*="chips" i]) :is(button, [role="button"])
+):focus-visible {
+  outline: 2px solid var(--p-blue-ring) !important;
+  outline-offset: 2px;
+}
+
+/* ---------- 6. Chatverlauf ---------- */
+body[data-dsh-protocol] [data-message-bubble],
+body[data-dsh-protocol] [data-chat-flow-kind="user"] [class*="_bubble"] {
+  background: linear-gradient(180deg, var(--p-bubble-a), var(--p-bubble-b)) !important;
+  border: 1px solid var(--p-line-2) !important;
+  border-radius: 16px 16px 6px 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.8) !important;
+}
+body[data-dsh-protocol] [data-code-block-banner] {
+  border-bottom: 1px solid var(--p-line) !important;
+  font-family: var(--ds-font-family-code);
+  letter-spacing: 0.02em;
+}
+body[data-dsh-protocol] pre {
+  border-radius: 12px;
+}
+body[data-dsh-protocol] :not(pre) > code {
+  border: 1px solid var(--p-line);
+  border-radius: 5px;
+}
+
+/* ---------- 7. Menüs, Dialoge, Tooltips ---------- */
+body[data-dsh-protocol] [role="menu"],
+body[data-dsh-protocol] [data-menu-material],
+body[data-dsh-protocol] [data-radix-popper-content-wrapper] > * {
+  border-radius: 12px !important;
+}
+body[data-dsh-protocol] [role="dialog"] {
+  background: linear-gradient(180deg, var(--p-dialog-a), var(--p-dialog-b)) !important;
+  border: 1px solid var(--p-line-2) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 40px 120px -30px rgba(0, 0, 0, 0.9) !important;
+}
+body[data-dsh-protocol] [role="dialog"] h2 {
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* ---------- 8. Scrollbars ---------- */
+body[data-dsh-protocol] ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+}
+
+/* ---------- 9. Bewegung reduzieren ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-protocol] * {
+    transition: none !important;
+  }
+}
+

@@ -1,0 +1,2363 @@
+/* kapibalawang-max/dsh-cherry-theme — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/kapibalawang-max/dsh-cherry-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ================= 0. 令牌（把界面拆成 底部 chrome / 内容面板 两层） ================= */
+body[data-cherry-skin] {
+  --cherry-rail: 48px;
+  --cherry-tab-h: 46px;
+  /* 会话区标题行高度：header 本身、滚动区顶部让位、代码块吸顶点三处共用，别再各写一个数 */
+  --cherry-header-h: 54px;
+  --cherry-gap: 10px;
+  /* 间距阶梯：2/4/6/8/10/12/16。原来 1/3/5/7/9/14/20/21 散着写，全部归到这里；
+     6 与 10 是密集控件里的真实档位（图标栏、菜单项），不做合并。 */
+  --cherry-space-1: 2px;
+  --cherry-space-2: 4px;
+  --cherry-space-3: 6px;
+  --cherry-space-4: 8px;
+  --cherry-space-5: 10px;
+  --cherry-space-6: 12px;
+  --cherry-space-7: 16px;
+  --cherry-radius: 12px;
+  /* 圆角三档：小控件 / 行 / 面板（12 是面板、14 是浮层）。原来 5/6/8/9/10/11/12/14/18
+     散着写，全部收敛到下面这几个令牌；2px 只留给选中细条，不算档位。 */
+  --cherry-radius-xs: 8px;
+  --cherry-radius-sm: 10px;
+  --cherry-radius-lg: 14px;
+  /* 胶囊与正圆：不是「档位」，是形状语义 */
+  --cherry-radius-pill: 999px;
+  --cherry-radius-round: 50%;
+  /* 动效时长两档：微交互 / 转场。原来 120/140/160/180/200/260 混用 */
+  /* 字号四档：角标 / 次要 / 正文 / 标题。原来 10/11/12/13/14/15/16 七档混用 */
+  --cherry-fs-badge: 11px;
+  --cherry-fs-caption: 12px;
+  --cherry-fs-body: 13px;
+  --cherry-fs-title: 16px;
+  --cherry-dur-fast: 140ms;
+  --cherry-dur-base: 200ms;
+  --cherry-dur-slow: 260ms;
+  --cherry-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  /* 尺寸/位移变化用标准曲线：起步稍快、收尾极缓，和 ease-out 一样稳但没有前段拖沓 */
+  --cherry-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --cherry-chrome: #f1f1f1;
+  /* 会话区底色：纯白太刺眼、和外壳也拉不开层次；用极浅的暖灰 #fbfbfc，
+     比纯白柔和，又和外壳 #f1f1f1 有一档差，浮岛浮得起来。 */
+  --cherry-content: #fbfbfc;
+  --cherry-content-2: #f7f7f9;
+  --cherry-input: #f2f2f4;
+  --cherry-bubble: #eeeff2;
+  --cherry-tab-active: #e2e2e2;
+  --cherry-accent: #ee5a4d;
+  /* hover 色从强调色派生：换主题色（蓝/绿/粉…）时跟着变，不再固定为樱桃红。
+     color-mix 的 88% 与原 #d8402f 基本一致，肉眼同一档。 */
+  --cherry-accent-hover: color-mix(in srgb, var(--cherry-accent) 88%, #000);
+  --cherry-divider: rgba(20, 20, 25, 0.10);
+  --cherry-icon: #6b6b73;
+  --cherry-tree-line: rgba(20, 20, 25, 0.13);
+  --cherry-row-active: rgba(15, 17, 21, 0.09);
+  /* 输入卡片不画边框：靠一层比内容底稍深的填充色分区；聚焦不改变外观 */
+  --cherry-composer-fill: #f2f2f2;
+
+
+  /* ===== 液态玻璃配方 =====
+     玻璃 = 半透明底（够透，能看见后面的光）+ 强磨砂 + 饱和度提升 + 内高光 + 外柔影。
+     三层高光：顶边一道亮线、左上角一团柔光、底边一道内阴影，做出「有厚度的玻璃」。 */
+  /* 浅色底上玻璃最容易「看不见」：白玻璃压浅底 = 没有对比。
+     窗口透明后背后是桌面，玻璃要够透才能看见桌面被磨砂；靠冷色描边立住轮廓、投影压深。 */
+  /* 对比度下限：22% 白玻璃在深色壁纸后面只剩 1.6:1，正文直接读不清。
+     实测把不透明度提到 80% 后，最差壁纸（纯黑）下正文仍 ≥7:1、图标 ≥3:1，
+     同时保留磨砂与内高光，桌面移动仍能隐约透上来。 */
+  --cherry-glass: color-mix(in srgb, #ffffff 80%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 90%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.95);
+  --cherry-glass-rim: rgba(120, 132, 158, 0.30);
+  --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
+  /* 会话区顶部的玻璃反光：面板是实色（正文要清晰），只靠顶部一层很淡的白渐变
+     让它看起来像被一块玻璃压着，和外壳的玻璃连成一片。 */
+  --cherry-content-sheen: rgba(255, 255, 255, 0.52);
+  --cherry-content-edge: rgba(255, 255, 255, 0.95);
+  /* 16px 是实测出来的上限：34px 时侧栏滚动只有 45-50 帧（每三帧掉一帧），
+     16px 满 60 帧，再往上 20px 又开始掉。玻璃的质感主要来自内高光与描边，
+     模糊半径只是背后的桌面糊多少，16px 与 34px 肉眼几乎分不出，所以取 16。 */
+  --cherry-glass-blur: 16px;
+  /* 小控件（页签、选项、输入框、头像）用更小的模糊半径：视觉几乎一样，GPU 便宜很多 */
+  --cherry-glass-blur-sm: 8px;
+  /* 性能模式：开启后整块磨砂关掉、玻璃退回实色（见 data-cherry-perf 规则）。
+     只压半径没用——16px 压到 10px，肉眼和帧率都看不出来，等于开关白给。 */
+  --cherry-glass-sat: 200%;
+  /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影，外面再套一圈冷色描边 */
+  --cherry-glass-sheen:
+    inset 0 1px 0 var(--cherry-glass-edge),
+    inset 0 20px 30px -22px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 0.5px var(--cherry-glass-rim);
+  /* 阴影三档：贴地 / 浮岛 / 弹窗。原来六种写法混用 */
+  --cherry-shadow-ground: 0 1px 2px rgba(20, 20, 25, 0.10);
+  --cherry-shadow-island: 0 1px 2px rgba(20, 20, 25, 0.14), 0 14px 34px -12px rgba(20, 20, 25, 0.30);
+  --cherry-shadow-popover: 0 16px 40px -12px rgba(20, 20, 25, 0.30);
+  /* 浮岛投影：贴地一层 + 大范围柔影，浮起来才像一块玻璃板 */
+  --cherry-glass-drop: var(--cherry-shadow-island);
+  /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
+  /* 窗口本身是 macOS 原生 vibrancy（毛玻璃）：body 留透明，系统级玻璃才透得上来；
+     外壳与浮岛再叠自己的玻璃。系统「降低透明度」时由下面的回退规则改回实色。 */
+  background: transparent !important;
+}
+
+/* ===== 宿主令牌兜底值（浅色）=====
+   宿主以后改令牌名或换主题系统时，上面那些 var(--dsw-x, ...) 不会变成透明或继承色，
+   而是回落到这里的一套纯字面值（不带任何宿主变量，所以自身不会跟着塌）。 */
+body[data-cherry-skin] {
+  --cherry-fb-fg1: #0f1115;
+  --cherry-fb-fg2: #61666b;
+  --cherry-fb-fg3: #81858c;
+  --cherry-fb-line1: rgba(20, 20, 25, 0.12);
+  --cherry-fb-line2: rgba(20, 20, 25, 0.06);
+  --cherry-fb-content: #fbfbfc;
+  --cherry-fb-content2: #f7f7f9;
+  --cherry-fb-input: #f2f2f4;
+  --cherry-fb-tabactive: #e2e2e2;
+  --cherry-fb-hover: rgba(15, 17, 21, 0.09);
+  --cherry-fb-accent: #ee5a4d;
+  --cherry-fb-warn: #b25000;
+  --cherry-fb-success: #248a3d;
+  --cherry-fb-danger: #d70015;
+  --cherry-fb-info: #0a84ff;
+  --cherry-fb-shadow: rgba(15, 17, 21, 0.35);
+  --cherry-fb-icon: #6b6b73;
+  --cherry-fb-chrome: #f1f1f1;
+  --cherry-fb-bubble: #eeeff2;
+  --cherry-fb-composer: #f2f2f2;
+  --cherry-fb-radius: 12px;
+}
+
+/* ===== 宿主令牌兜底值（深色）=====
+   宿主以后改令牌名或换主题系统时，上面那些 var(--dsw-x, ...) 不会变成透明或继承色，
+   而是回落到这里的一套纯字面值（不带任何宿主变量，所以自身不会跟着塌）。 */
+body[data-cherry-skin][data-ds-dark-theme] {
+  --cherry-fb-fg1: #f9fafb;
+  --cherry-fb-fg2: #cfd3d6;
+  --cherry-fb-fg3: #a6a6ac;
+  --cherry-fb-line1: rgba(255, 255, 255, 0.16);
+  --cherry-fb-line2: rgba(255, 255, 255, 0.10);
+  --cherry-fb-content: #1f1f22;
+  --cherry-fb-content2: #232327;
+  --cherry-fb-input: #2a2a2e;
+  --cherry-fb-tabactive: #454548;
+  --cherry-fb-hover: rgba(255, 255, 255, 0.13);
+  --cherry-fb-accent: #ff5a4d;
+  --cherry-fb-warn: #ff9f0a;
+  --cherry-fb-success: #30d158;
+  --cherry-fb-danger: #ff453a;
+  --cherry-fb-info: #409cff;
+  --cherry-fb-shadow: rgba(0, 0, 0, 0.6);
+  --cherry-fb-icon: #a6a6ac;
+  --cherry-fb-chrome: #17171a;
+  --cherry-fb-bubble: #2b2b30;
+  --cherry-fb-composer: #2c2c31;
+  --cherry-fb-radius: 12px;
+}
+
+body[data-cherry-skin][data-ds-dark-theme] {
+  --cherry-chrome: #17171a;
+  /* 会话区底色：原来 #171717 太黑、和外壳几乎同色，浮岛浮不起来；
+     提到 #1f1f22，比外壳亮一档，正文长时间看也不刺眼。 */
+  --cherry-content: #1f1f22;
+  --cherry-content-2: #232327;
+  --cherry-input: #2a2a2e;
+  --cherry-bubble: #2b2b30;
+  --cherry-tab-active: #454548;
+  --cherry-accent: #ff5a4d;
+  --cherry-accent-hover: color-mix(in srgb, var(--cherry-accent) 86%, #fff);
+  --cherry-divider: rgba(255, 255, 255, 0.12);
+  --cherry-icon: #a6a6ac;
+  --cherry-tree-line: rgba(255, 255, 255, 0.16);
+  --cherry-row-active: rgba(255, 255, 255, 0.13);
+  --cherry-composer-fill: #2c2c31;
+  /* 液态玻璃（深色）：深色底要立得住——太透会让桌面亮色透上来、面板发灰、文字对比掉。
+     86% / 92% 是对比度下限：浅色壁纸下深色玻璃只有到这一档，图标才不至于掉到 1.5:1。 */
+  --cherry-glass: color-mix(in srgb, #1b1b1f 86%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 92%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.34);
+  --cherry-glass-rim: rgba(255, 255, 255, 0.18);
+  --cherry-glass-shadow: rgba(0, 0, 0, 0.7);
+  /* 深色同样只取很淡的一档：再高正文区就开始发灰。 */
+  --cherry-content-sheen: rgba(255, 255, 255, 0.115);
+  --cherry-content-edge: rgba(255, 255, 255, 0.62);
+  --cherry-glass-sheen:
+    inset 0 1px 0 var(--cherry-glass-edge),
+    inset 0 20px 30px -22px rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 0 0 0.5px var(--cherry-glass-rim);
+  --cherry-shadow-ground: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --cherry-shadow-island: 0 1px 1.5px rgba(0, 0, 0, 0.5), 0 12px 34px -10px rgba(0, 0, 0, 0.7);
+  --cherry-shadow-popover: 0 16px 44px -12px rgba(0, 0, 0, 0.75);
+  --cherry-glass-drop: var(--cherry-shadow-island);
+  /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950, var(--cherry-fb-chrome));
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875, var(--cherry-fb-chrome));
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-850, var(--cherry-fb-chrome));
+  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-800, var(--cherry-fb-content2));
+  --dsw-alias-bg-overlay: var(--dsw-static-neutral-bluish-700, var(--cherry-fb-icon));
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-50, var(--cherry-fb-fg1));
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-300, var(--cherry-fb-icon));
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-400, var(--cherry-fb-icon));
+  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-600, var(--cherry-fb-icon));
+  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-200, var(--cherry-fb-line1));
+  --dsw-alias-border-l1: #ffffff0f;
+  --dsw-alias-border-l2: #ffffff1f;
+  --dsw-alias-border-l3: #ffffff29;
+  --dsw-alias-border-l4: #fff3;
+  --dsw-alias-brand-primary: var(--dsw-static-neutral-bluish-50, var(--cherry-fb-fg1));
+  --dsw-alias-button-info-fill: var(--dsw-static-deepseek-400, var(--cherry-fb-info));
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-400, var(--cherry-fb-info));
+  --dsw-alias-interactive-bg-hover: #ffffff14;
+  --dsw-alias-card-fill: var(--dsw-static-neutral-850, var(--cherry-fb-chrome));
+  --dsw-alias-card-fill-hover: var(--dsw-static-neutral-800, var(--cherry-fb-content2));
+  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-900, var(--cherry-fb-chrome));
+  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-850, var(--cherry-fb-chrome));
+  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-800, var(--cherry-fb-content2));
+  --dsw-alias-scrollbar-bg-l1: var(--dsw-static-neutral-700, var(--cherry-fb-icon));
+  --dsw-alias-scrollbar-bg-l2: var(--dsw-static-neutral-700, var(--cherry-fb-icon));
+  --dsw-alias-scrollbar-hover-l1: var(--dsw-static-neutral-600, var(--cherry-fb-icon));
+  --dsw-alias-scrollbar-hover-l2: var(--dsw-static-neutral-600, var(--cherry-fb-icon));
+  --dsw-specific-input-major: var(--dsw-static-neutral-bluish-850, var(--cherry-fb-chrome));
+  --dsw-specific-sidebar-fill: var(--dsw-static-neutral-bluish-900, var(--cherry-fb-chrome));
+  --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850, var(--cherry-fb-chrome));
+  --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750, var(--cherry-fb-input));
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4, var(--cherry-fb-line2));
+  background: transparent !important;
+}
+
+/* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
+body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
+  box-sizing: border-box !important;
+  /* 顶部条贴窗口上沿，内容从它下面 + 一道缝开始；
+     左侧让出「左边距一道缝 + 图标栏宽度 + 图标栏与列表之间一道缝」，和顶部那道缝等宽 */
+  padding: calc(var(--cherry-tab-h) + var(--cherry-gap)) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-gap) * 2 + var(--cherry-rail)) !important;
+  /* 列间不留 gap：缝隙改由列内 padding 造，左右两侧和中间那道缝才能一样宽 */
+ gap: 0 !important;
+  /* 外框透明：缝隙里透出的就是 macOS 桌面（窗口本身是原生 vibrancy） */
+  background: transparent !important;
+  overflow: hidden !important;
+  grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
+}
+/* 彩色底光已去掉：窗口透明后，玻璃背后就是 macOS 桌面本身，
+   不需要再叠一层彩色光假装背景（那样会挡住桌面、也把玻璃染上色）。 */
+body[data-cherry-skin] { position: relative; }
+/* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
+body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
+  transition: grid-template-columns var(--cherry-dur-slow) var(--cherry-ease-standard) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) { transition: none !important; }
+}
+
+/* 系统「降低透明度 / 提高对比度」：玻璃整体退回实色，文字对比不受影响（与 Glisse 同一套原则） */
+/* ===== 性能模式（设置里可开）：整块磨砂关掉，玻璃退回实色 =====
+   原来只把半径 16px 压到 10px，肉眼分不出、合成开销也几乎没降，开关等于白给。
+   现在直接 blur 0 + 实色底：背后壁纸不再参与模糊，界面变成哑光平面板，
+   只留一圈极淡描边把层次分开，皮肤自己的过渡也一起归零。
+   壁纸是纯色时不糊东西，差别主要落在「内高光消失 + 切换不再渐变」上。 */
+body[data-cherry-skin][data-cherry-perf="on"] {
+  --cherry-glass-blur: 0px;
+  --cherry-glass-blur-sm: 0px;
+  --cherry-glass: var(--cherry-chrome);
+  --cherry-glass-strong: var(--cherry-chrome);
+  --cherry-glass-sheen: 0 0 0 0.5px var(--cherry-glass-rim);
+  --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.10);
+  /* 浮起的柔影也收掉：卡片回到同一个平面上，只留 1px 贴地影，
+     投影是大面积合成项，去掉之后整窗重绘明显变轻。 */
+  --cherry-shadow-island: var(--cherry-shadow-ground);
+  --cherry-shadow-popover: var(--cherry-shadow-ground);
+  /* 皮肤自己的过渡一并归零：展开/收起、页签切换、悬停浮起都变成瞬间到位，
+     不用再等 140-260ms，手感更利落，也少一批逐帧重绘。 */
+  --cherry-dur-fast: 0ms;
+  --cherry-dur-base: 0ms;
+  --cherry-dur-slow: 0ms;
+}
+/* 大面板直接不建 backdrop root：光把半径写 0 仍然会采样背后的图层，
+   面积一大就还是白花钱，这里干脆摘掉。 */
+body[data-cherry-skin][data-cherry-perf="on"] .cherry-tabbar,
+body[data-cherry-skin][data-cherry-perf="on"] .cherry-rail,
+body[data-cherry-skin][data-cherry-perf="on"] [data-composer-card],
+body[data-cherry-skin][data-cherry-perf="on"] [class*="sidebarCol"],
+body[data-cherry-skin][data-cherry-perf="on"] [data-rightbar-col] [data-sidebar-right-panel] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-cherry-skin] {
+    --cherry-glass: var(--cherry-chrome);
+    --cherry-glass-strong: var(--cherry-chrome);
+    --cherry-glass-edge: transparent;
+    --cherry-glass-rim: transparent;
+    --cherry-glass-sheen: none;
+    --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.12);
+    background: var(--cherry-chrome) !important;
+  }
+  body[data-cherry-skin] .cherry-tabbar,
+  body[data-cherry-skin] .cherry-rail,
+  body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"],
+  body[data-cherry-skin] .cherry-menu,
+  body[data-cherry-skin] .cherry-rail-menu,
+  body[data-cherry-skin] .cherry-moremenu,
+  body[data-cherry-skin] .cherry-update-toast,
+  body[data-cherry-skin] .cherry-tab--active,
+  body[data-cherry-skin] .cherry-viewtab.is-active,
+  body[data-cherry-skin] .cherry-set-group__body,
+  body[data-cherry-skin] .cherry-set__input,
+  body[data-cherry-skin] .cherry-set__opt.is-on {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body[data-cherry-skin]::before { display: none; }
+}
+
+/* 侧栏收起（跟随宿主 data-sidebar-collapsed / 抽屉态）：首列真正归 0，内容面板补回左圆角，不留残宽 */
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
+  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"] {
+  overflow: hidden !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) [class*="centerCol"] {
+  border-left: 0 !important;
+  border-radius: var(--cherry-radius) !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-cherry-bot]) [class*="centerCol"] {
+  border-radius: var(--cherry-radius) !important;
+}
+
+/* 窄屏抽屉浮层（宿主 <768px 时把侧栏切成 absolute 浮层 + drawerMask 遮罩）：
+   宿主负责定位（position:absolute / z-index:71 / 宽度内联）与遮罩点击关闭，皮肤只补外观——
+   玻璃底、右侧圆角、投影，并让出顶部自建标签栏的高度，避免被顶栏压住。 */
+body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [class*="sidebarCol"] {
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island) !important;
+  overflow: hidden !important;
+}
+/* 抽屉打开时遮罩层要盖住中间内容、但落在顶栏之下，避免顶栏被遮罩糊住 */
+body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sidebar-mask] {
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+}
+
+/* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
+.cherry-tabbar {
+  position: fixed;
+  /* 顶部条：横贯整窗，贴着窗口上沿（不是浮岛） */
+  left: 0; right: 0; top: 0;
+  height: var(--cherry-tab-h);
+  z-index: 26;
+  display: flex; align-items: center; justify-content: space-between;
+  /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边；
+     右侧多让出一组按钮的宽度，会话右侧那组操作键才能排在视图标签后面 */
+  padding: 0 calc(var(--cherry-space-6) + 118px) 0 84px;
+  box-sizing: border-box;
+  background: var(--cherry-glass);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  border-radius: 0;
+  box-shadow: var(--cherry-glass-sheen), 0 6px 18px -12px var(--cherry-glass-shadow);
+  -webkit-app-region: drag;
+  font-family: inherit;
+}
+.cherry-tabbar__tabs {
+  display: flex; align-items: center; gap: var(--cherry-space-4);
+  min-width: 0; height: 100%;
+  flex: 1 1 auto;
+  -webkit-app-region: drag;
+}
+.cherry-tabbar__drag {
+  flex: 1 1 auto;
+  height: 100%;
+  -webkit-app-region: drag;
+}
+/* 图标栏可拖窗口（空白处），但按钮/头像保持可点 */
+.cherry-rail__btn, .cherry-rail__avatar { -webkit-app-region: no-drag; }
+/* 顶栏内只有真正的按钮/标签不可拖，其余整条都可拖动窗口 */
+.cherry-tabbar .cherry-tabbar__btn,
+.cherry-tabbar .cherry-viewtablist,
+.cherry-tabbar .cherry-viewtab,
+.cherry-tabbar .cherry-viewtab * {
+  -webkit-app-region: no-drag;
+}
+.cherry-tab {
+  display: flex; align-items: center; gap: var(--cherry-space-2);
+  height: 28px; max-width: 240px;
+  padding: 0 var(--cherry-space-4) 0 var(--cherry-space-5);
+  border-radius: var(--cherry-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+  font-size: var(--cherry-fs-caption);
+  -webkit-app-region: drag;
+}
+.cherry-tab--active {
+  background: var(--cherry-glass-strong);
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1));
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.cherry-tab__emoji { font-size: var(--cherry-fs-title); line-height: 1; flex: 0 0 auto; display: flex; align-items: center; color: var(--cherry-icon); -webkit-app-region: drag; }
+.cherry-tab__emoji svg { display: block; -webkit-app-region: drag; }
+.cherry-tab__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-app-region: drag; }
+.cherry-tab__close {
+  width: 16px; height: 16px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border: 0; padding: 0; border-radius: var(--cherry-radius-xs);
+  background: transparent; color: inherit; opacity: 0.55; cursor: pointer;
+  font-size: var(--cherry-fs-caption); line-height: 1;
+}
+.cherry-tab__close:hover { opacity: 1; background: color-mix(in srgb, var(--cherry-icon) 18%, transparent); }
+.cherry-tab__add {
+  width: 26px; height: 26px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border: 0; padding: 0; border-radius: var(--cherry-radius-xs);
+  background: transparent; color: var(--cherry-icon);
+  font-size: var(--cherry-fs-title); line-height: 1; cursor: pointer;
+}
+.cherry-tab__add:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+.cherry-tab--brand { background: transparent !important; box-shadow: none !important; gap: var(--cherry-space-3); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); transform: translateY(1px); }
+.cherry-tab--brand { max-width: min(320px, 46vw); }
+.cherry-tab--brand .cherry-tab__label { font-weight: 700; font-size: var(--cherry-fs-body); flex: 0 1 auto; min-width: 0; }
+.cherry-tab--brand .cherry-tab__emoji { font-size: var(--cherry-fs-title); }
+.cherry-tabbar__right { display: flex; align-items: center; gap: var(--cherry-space-1); -webkit-app-region: no-drag; }
+.cherry-tabbar__btn {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 0; padding: 0; border-radius: var(--cherry-radius-xs);
+  background: transparent; color: var(--cherry-icon); cursor: pointer;
+}
+.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+/* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
+.cherry-viewtabs {
+  display: flex; align-items: center; gap: var(--cherry-space-1); justify-content: flex-end;
+  min-width: 0; flex: 0 1 auto; max-width: 60%; overflow-x: auto; overflow-y: hidden; height: 100%;
+  scrollbar-width: none;
+  -webkit-app-region: no-drag;
+  position: relative;
+}
+/* 右侧栏折叠键：放在视图标签最右边。只在右侧栏展开时出现——
+   收起态没有「要折叠的东西」，那个位置留给宿主自己的展开按钮。 */
+.cherry-tabbar__fold {
+  display: none;
+  position: fixed;
+  right: var(--cherry-space-6);
+  top: 0;
+  width: 28px; height: var(--cherry-tab-h);
+  align-items: center; justify-content: center;
+  border: 0; padding: 0; margin: 0;
+  border-radius: var(--cherry-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+  cursor: pointer; -webkit-app-region: no-drag;
+  z-index: 29;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), color var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin][data-cherry-rb-open] .cherry-tabbar__fold { display: inline-flex; }
+.cherry-tabbar__fold:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+.cherry-tabbar__fold:active { transform: scale(0.95); }
+.cherry-tabbar__fold:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .cherry-tabbar__fold { transition: none; } .cherry-tabbar__fold:active { transform: none; } }
+/* 溢出渐隐：标签超出可用宽度时，在还有内容的那一侧压一道渐隐，提示可以横向滑。
+   滚动条是隐藏的，没有这道渐隐时溢出完全看不出来。 */
+.cherry-viewtabs::before,
+.cherry-viewtabs::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22px;
+  pointer-events: none; opacity: 0; transition: opacity var(--cherry-dur-fast) var(--cherry-ease-out); z-index: 1;
+}
+.cherry-viewtabs::before {
+  left: 0;
+  background: linear-gradient(to right, var(--cherry-glass), transparent);
+}
+.cherry-viewtabs::after {
+  right: 0;
+  background: linear-gradient(to left, var(--cherry-glass), transparent);
+}
+.cherry-viewtabs[data-overflow-start="1"]::before { opacity: 1; }
+.cherry-viewtabs[data-overflow-end="1"]::after { opacity: 1; }
+.cherry-viewtab {
+  display: inline-flex; align-items: center;
+  height: 26px; padding: 0 var(--cherry-space-5); max-width: 168px;
+  border: 0; border-radius: var(--cherry-radius-xs); background: transparent;
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+  font-size: var(--cherry-fs-caption); line-height: 1; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  flex: 0 1 auto;
+}
+.cherry-viewtab:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); font-weight: 600; }
+/* 选中态靠玻璃底 + 加粗表达，不再加前置小圆点（会和未读角标叠成两个点，语义重复） */
+.cherry-badge { margin-left: var(--cherry-space-2); min-width: 16px; height: 16px; padding: 0 var(--cherry-space-2); border-radius: var(--cherry-radius-xs); background: var(--cherry-accent); color: #fff; font-size: var(--cherry-fs-badge); line-height: 16px; font-weight: 700; text-align: center; flex: 0 0 auto; }
+.cherry-viewtablist { display: flex; align-items: center; gap: var(--cherry-space-1); min-width: 0; }
+.cherry-viewtabs::-webkit-scrollbar { display: none; }
+.cherry-menu {
+  min-width: 148px; padding: var(--cherry-space-3);
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  border: 0.5px solid var(--dsw-alias-border-l2, var(--cherry-fb-line1));
+  border-radius: var(--cherry-radius);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-popover);
+  display: flex; flex-direction: column; gap: var(--cherry-space-1);
+  -webkit-app-region: no-drag;
+}
+.cherry-menu__item {
+  text-align: left; border: 0; background: transparent;
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+  font-size: var(--cherry-fs-caption); padding: 7px var(--cherry-space-5); border-radius: var(--cherry-radius-xs); cursor: pointer;
+}
+.cherry-menu__item:hover, .cherry-menu__item:focus-visible { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+/* 键盘焦点必须看得见：不再用 outline:none 抹掉，也不和悬停共用一条规则 */
+.cherry-menu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent); outline-offset: -2px; }
+.cherry-menu__item.is-active { color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); font-weight: 600; }
+.cherry-native-tabs-hidden { display: none !important; }
+/* 原生标签行的父行（宿主.titleRow 里那一条）视觉隐藏但保留测量/无障碍 */
+/* 只藏宿主 popup 的包装层（radix popper），不动页面上任何 [role=menu]：
+   之前把全应用的 role=menu/listbox 一起藏，属性挂着的那几百毫秒里别的右键菜单会整体消失。
+   且只藏还没被我们摆好的那一层，摆好后立刻撤属性。 */
+body[data-cherry-railmenu] [data-radix-popper-content-wrapper]:not([data-cherry-placed]) { visibility: hidden !important; opacity: 0 !important; }
+/* 折叠左侧会话列表 + 手动拖宽手柄：收放状态统一由 data-cherry-sb-closed 驱动（规则见文件上方） */
+.cherry-resizer {
+  position: fixed; width: 10px; z-index: 35; cursor: col-resize;
+  background: transparent; -webkit-app-region: no-drag;
+}
+/* 右侧栏：隐藏宿主左栏手柄（用自建左拖宽），右栏手柄对齐到真实边界 */
+body[data-cherry-skin]:not([data-cherry-bot]) [data-side="sidebar"] { display: none !important; }
+body[data-cherry-skin]:not([data-cherry-bot]) [data-side="rightbar"] { margin-left: -56px !important; }
+
+
+/* ===== 交互期降级（拖动窗口边缘、拖分栏、拖侧栏时）=====
+   缩放一帧要重算全窗样式，磨砂与大柔影最贵：实测 4 次缩放里样式重算 90ms、屏蔽皮肤后只有 36ms。
+   拖动期间把外壳的磨砂关掉、柔影压成贴地影，松手 240ms 后自动恢复，肉眼只在拖动瞬间少一层磨砂。 */
+body[data-cherry-skin][data-cherry-busy] .cherry-tabbar,
+body[data-cherry-skin][data-cherry-busy] .cherry-rail,
+body[data-cherry-skin][data-cherry-busy]:not([data-cherry-bot]) [class*="sidebarCol"],
+body[data-cherry-skin][data-cherry-busy] [data-composer-card],
+body[data-cherry-skin][data-cherry-busy] [class*="centerCol"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+}
+
+/* ================= 2. 两块内容面板：列表 + 对话，平铺、细分割线 ================= */
+body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
+  /* 右边留一道缝，与对话区隔开；缝宽和外壳其它缝一致 */
+  margin: 0 var(--cherry-gap) 0 0 !important;
+  /* 液态玻璃：列表面板是外壳的一部分，半透明 + 强磨砂 + 内高光，让底光透上来 */
+  background: var(--cherry-glass) !important;
+  background-image: none !important;
+  /* 侧栏占了整窗模糊面积的一半以上（实测 24.5 万 px²），但它本身已经 80% 不透明，
+     背后的磨砂肉眼几乎看不出——这一层模糊去掉，玻璃质感由底色与内高光承担。 */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  /* 浮岛：四角圆角 + 玻璃内高光 + 浮起投影 */
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
+  overflow: hidden !important;
+}
+body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] { margin: 0 !important;
+  /* 阅读面保持实色（正文要清晰），外圈仍给玻璃内高光与浮岛投影，和另外两块一致；
+     顶部再叠一层很淡的白渐变，读起来像玻璃压在面板上沿。 */
+  background: var(--cherry-content) !important;
+  border: 0 !important;
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
+  overflow: hidden !important;
+  --dsw-alias-bg-base: var(--cherry-content);
+  --dsw-radius-panel: 10px;
+}
+/* 会话区顶部那道玻璃。
+   会话面板本身是实色阅读面（正文要清晰），但它内部的会话容器还铺了一层实色，
+   把面板自己的内高光和渐变全盖住了——这就是深色下顶边看着「没上玻璃」的原因。
+   所以玻璃不做在面板背景上，改成压在内容上面的一层：顶部一条亮边 + 一段往下淡掉的白雾，
+   和左边栏顶部那块玻璃接得上。指针事件穿透，不影响点选。 */
+body[data-cherry-skin]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"] {
+  position: relative !important;
+}
+body[data-cherry-skin]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"]::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0; right: 0; top: 0;
+  height: 104px;
+  pointer-events: none !important;
+  z-index: 3;
+  border-radius: var(--cherry-radius) var(--cherry-radius) 0 0;
+  background: linear-gradient(to bottom,
+    var(--cherry-content-sheen) 0,
+    color-mix(in srgb, var(--cherry-content-sheen) 22%, transparent) 56px,
+    transparent 100%);
+  box-shadow: inset 0 1px 0 var(--cherry-content-edge);
+}
+body[data-cherry-skin] [data-rightbar-col] {
+  position: static !important;
+  width: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --dsw-alias-bg-base: var(--cherry-content);
+}
+/* 浮层右侧栏整体下移，避开自建顶栏，露出自身的「分屏 / 全屏 / 收起」按钮；
+   全屏态保持宿主原始的整窗铺满 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  /* 抽屉式右侧栏：浮岛形态（顶部条下方、四周留缝、四角圆角），从右往左滑入。
+     材质与左侧列表一致：半透明玻璃 + 强磨砂 + 内高光 + 浮岛投影。 */
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+  bottom: var(--cherry-gap) !important;
+  right: var(--cherry-gap) !important;
+  left: auto !important;
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  border: 0 !important;
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
+  overflow: hidden !important;
+  transform: translateX(calc(100% + var(--cherry-gap)));
+  transition: transform var(--cherry-dur-base) var(--cherry-ease-standard);
+  pointer-events: none;
+}
+body[data-cherry-skin][data-cherry-rb-open] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  transform: translateX(0);
+  pointer-events: auto;
+  /* 只在展开时提升为合成层（滑入动画用），收起后不再常驻占一层 */
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+    transition: none !important;
+  }
+}
+/* 右侧栏展开＝浮在所有内容之上：不挤占中间会话宽度；宽度拖拽/全屏仍走宿主原生 */
+/* 宿主内层的 dock/float 容器不再单独画边框底色，统一由上面的浮层外框承担（避免内圆外方） */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="float"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* 全屏态：铺满整窗、方角；给实底，避免因内层透明而透出底层内容。
+   顶部必须让出顶栏高度 —— 宿主全屏面板是 absolute;top:0，会从窗口最顶端开始，
+   而自建顶栏（fixed、z-index 26、不透明）正好压在它上面，把页签行连同 × 关闭按钮整个盖住，
+   表现为「全屏后点不到关闭标签」。与非全屏抽屉一样从顶栏下面起算即可。 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] {
+  top: var(--cherry-tab-h) !important;
+  /* 全屏铺满整窗：保持实色，否则玻璃会透出底下的会话内容、正文读不清 */
+  background: var(--cherry-content) !important;
+}
+/* 全屏态内层恢复实色（上面把 dock 内层清透明了，全屏要盖回来） */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane-body],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-tab-host],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-tab-host-body],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-content] {
+  background: var(--cherry-content) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
+}
+
+/* 右侧栏页签标题：可关闭页签（打开文件 / 图片后的「标题 + ×」）保留宿主自带的右侧渐隐，
+   否则长标题会一直画到页签右边缘、压住 × 关闭按钮；只有不可关闭的引导页签（「开始」）才去掉遮罩 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-quiet] [class*="tabTitle"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+/* 展开/收起用 transform 滑入滑出（见上方抽屉规则）；始终保持 flex 布局，收起时靠 translateX(100%) 移出窗口右侧 */
+/* 注意：只对「抽屉(push/dock)」形态强制 flex。窗口 <768 时宿主把右侧面板切成 fullscreen 形态，
+   收起时靠宿主 display:none 隐藏；这里若无差别 display:flex!important 会让它复活成一张铺满全窗的白板，把内容盖住 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) { display: flex !important; }
+/* 全屏形态：仅在真实展开（aria-hidden=false）时显示，收起态交回宿主隐藏，避免窄窗白屏 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }
+/* 内部面板/分栏不再各自圆角，统一由外层浮层圆角裁剪，保证只有一套圆角 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-column],
+body[data-cherry-skin] [data-dockkit-host="dock"] {
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+/* 关键：宿主给 dock 面板内层铺了不透明底色（--dsw-alias-bg-base），会把外层玻璃整个盖死，
+   表现为「右侧栏没有玻璃效果」。把这些内层底色清成透明，外层玻璃才透得出来。
+   全屏态除外（铺满整窗要实色，见下方规则）。 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane-body],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-host],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-host-body],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-content] {
+  background: transparent !important;
+}
+/* 右侧栏抽屉左缘的拖拽手柄（自由调节宽度） */
+.cherry-rb-resizer {
+  position: fixed;
+  width: 8px; margin-left: -4px;
+  z-index: 60;
+  cursor: col-resize;
+  background: transparent;
+  display: none;
+}
+/* 拖宽手柄：完全隐形，只保留可拖拽的鼠标指针，不显示任何线条/底色 */
+.cherry-rb-resizer:hover,
+.cherry-rb-resizer:focus {
+  background: transparent;
+  outline: none;
+}
+/* 键盘聚焦时给一条可见的环（鼠标点不显示），与左栏手柄一致 */
+.cherry-rb-resizer:focus-visible {
+  background: transparent;
+  outline: 2px solid var(--cherry-accent);
+  outline-offset: -2px;
+}
+/* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住。
+   不做 padding 过渡：padding 变化每帧触发整块会话区重排，代价高；抽屉本身有 transform 滑入，
+   内容同步让位视觉上几乎无差。 */
+body[data-cherry-skin] [class*="centerCol"] {
+  transition: none;
+}
+body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
+  padding-right: var(--cherry-rb-pad, 0px) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
+}
+/* 消息条目不再做任何渲染隔离。
+   content-visibility 会让屏幕外消息按估值算高度（滚动条跳、页面跳、跟底打架）；
+   contain: layout 又会把每条消息变成独立布局容器，宿主「加载更早」的翻页锚点
+   （[data-chat-paging-anchor] 量的是消息相对滚动容器的位置）因此量不准，
+   表现为某些长会话滚不到顶、上滚没反应。两条都撤掉，交回宿主原生布局。 */
+
+/* 「加载更早」按钮：宿主默认底色是 interactive-bg-hover-solid（浅色下几乎和背景同色），
+   皮肤里换成玻璃小胶囊，保证滚到顶部时看得见、点得到。 */
+body[data-cherry-skin] [data-chat-history] {
+  padding: var(--cherry-space-5) 0 var(--cherry-space-3) !important;
+}
+body[data-cherry-skin] [data-chat-history] > button {
+  background: var(--cherry-glass-strong) !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+  border: 0.5px solid var(--cherry-glass-edge) !important;
+  border-radius: var(--cherry-radius-pill) !important; padding: var(--cherry-space-2) var(--cherry-space-6) !important;
+  font-size: var(--cherry-fs-caption) !important;
+  line-height: 18px !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out) !important;
+}
+body[data-cherry-skin] [data-chat-history] > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cherry-accent) 14%, var(--cherry-glass-strong)) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground) !important;
+}
+body[data-cherry-skin] [data-chat-history] > button:disabled {
+  opacity: 0.72 !important;
+}
+/* 会话区滚动条：恢复宿主默认显示（不再隐藏）。皮肤只保留滚动行为相关的必要设定，
+   滚动条本身交回宿主，宽度、颜色、悬停加深都按宿主原样。 */
+body[data-cherry-skin] [class*="scrollBody"] {
+  /* 不要写 overscroll-behavior: contain —— 它会让触控板/滚轮滚到边界时"粘住"，
+     表现为滚不到头、到底后继续滚没反馈。宿主自己按需用 none，交给它管。 */
+  /* 不要写 scroll-behavior: smooth —— 宿主切会话时用 scrollTop 直接定位到底部，
+     平滑滚动会把这次定位变成动画，动画途中被重渲染打断就停在半路（停不到最新消息）。 */
+  scroll-behavior: auto;
+  /* 顶部让出标题行浮层的高度；用 scroll-padding 而不是 padding-top，
+     这样「滚到底」时最后一条消息不会被这段留白顶出可视区。 */
+  scroll-padding-top: var(--cherry-header-h);
+  /* 新消息追加时靠浏览器原生的滚动锚定保持视口稳定，不要关掉 */
+  overflow-anchor: auto;
+}
+/* 「深度求索中…」思考提示行：鲸鱼尾巴图标 + 文字统一改皮肤强调色 */
+body[data-cherry-skin] [data-chat-running] {
+  --dsw-alias-label-deep-diving: var(--cherry-accent) !important;
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--cherry-accent) 45%, transparent) !important;
+  color: var(--cherry-accent) !important;
+}
+body[data-cherry-skin] [data-chat-running] svg,
+body[data-cherry-skin] [data-chat-running] svg path {
+  fill: var(--cherry-accent) !important;
+  color: var(--cherry-accent) !important;
+}
+/* 把「深度求索中…」前的鲸鱼尾巴图标换成 🍑 桃子 */
+body[data-cherry-skin] [data-chat-running] [class*="runningIcon"] {
+  display: none !important;
+}
+body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
+  content: var(--cherry-run-icon, "🍑");
+  font-size: var(--cherry-fs-body);
+  line-height: 1;
+  margin-right: var(--cherry-space-3);
+  flex: none;
+}
+.cherry-set__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px; padding: 0 var(--cherry-space-4);
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  border-radius: var(--cherry-radius-xs);
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  box-shadow: var(--cherry-glass-sheen);
+  color: inherit;
+  font-size: var(--cherry-fs-body);
+  box-sizing: border-box;
+}
+/* 聚焦：柔光而不是硬描边（与输入卡片同一口径） */
+.cherry-set__input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--cherry-accent) 55%, transparent);
+  box-shadow: var(--cherry-glass-sheen), 0 0 0 1px color-mix(in srgb, var(--cherry-accent) 40%, transparent), 0 0 14px -2px color-mix(in srgb, var(--cherry-accent) 45%, transparent);
+}
+.cherry-set__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--cherry-space-4);
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+.cherry-set__input--icon {
+  flex: 0 0 44px;
+  width: 44px;
+  text-align: center;
+  padding: 0 var(--cherry-space-2);
+}
+.cherry-set__divider {
+  flex: 0 0 auto;
+  width: 0.5px;
+  height: 20px;
+  background: var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  margin: 0 var(--cherry-space-1);
+}
+.cherry-set__pair .cherry-set__input { min-width: 0; }
+.cherry-set__logo-preview {
+  flex: 0 0 28px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--cherry-radius-xs); background: var(--cherry-glass); box-shadow: var(--cherry-glass-sheen); overflow: hidden;
+}
+.cherry-set__logo-preview img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.cherry-set__logo-emoji { font-size: var(--cherry-fs-title); line-height: 1; }
+.cherry-set__logo-btn {
+  flex: 0 0 auto; height: 28px; padding: 0 var(--cherry-space-5); border-radius: var(--cherry-radius-xs); cursor: pointer;
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  background: var(--cherry-glass-strong); color: inherit; font-size: var(--cherry-fs-caption);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  box-shadow: var(--cherry-glass-sheen);
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-set__logo-btn:hover { transform: translateY(-0.5px); box-shadow: var(--cherry-glass-sheen), 0 4px 12px -4px var(--cherry-glass-shadow); }
+.cherry-set__logo-btn:active { transform: translateY(0) scale(0.98); }
+.cherry-set__file { display: none !important; }
+.cherry-set-group { display: flex; flex-direction: column; gap: var(--cherry-space-4); }
+.cherry-set-group__title { font-size: var(--cherry-fs-caption); font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, #666); padding-left: var(--cherry-space-1); }
+.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: var(--cherry-radius-lg); overflow: hidden; background: var(--cherry-glass); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)); box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island); }
+.cherry-set-group__body > .cherry-set__row { padding: 9px var(--cherry-space-6); min-height: 42px; }
+.cherry-set-group__body > .cherry-set__row + .cherry-set__row { border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.07)); }
+body[data-cherry-skin] [class*="sidebarCol"] [class*="_root"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* 插件页 / 工作台等：同样用内容底色，去掉接缝 */
+body[data-cherry-skin] [data-plugin-panel],
+body[data-cherry-skin] [data-plugin-body],
+body[data-cherry-skin] [class*="pageBar"]::before {
+  background: var(--cherry-content) !important;
+}
+
+/* ================= 3. 左侧图标栏（真正的布局骨架） ================= */
+.cherry-rail {
+  position: fixed;
+  /* 浮岛：顶部从顶部条下方起算（顶栏高度 + 一道缝），左右下各让出 gap */
+  left: var(--cherry-gap); top: calc(var(--cherry-tab-h) + var(--cherry-gap)); bottom: var(--cherry-gap);
+  width: var(--cherry-rail);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cherry-space-3);
+  /* 交通灯归顶部条了，图标栏顶部回到常规内边距 */
+ padding: var(--cherry-space-6) 0;
+  box-sizing: border-box;
+  background: var(--cherry-glass);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  border-radius: var(--cherry-radius);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop);
+  color: var(--cherry-icon);
+  -webkit-app-region: no-drag;
+  font-family: inherit;
+}
+/* 顶部条已横贯整窗可拖，图标栏这条只留一小段空白即可 */
+.cherry-rail::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  -webkit-app-region: drag;
+}
+.cherry-rail__btn {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 0; padding: 0;
+  border-radius: var(--cherry-radius-xs);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out), opacity var(--cherry-dur-fast) var(--cherry-ease-out), background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-rail__btn:hover {
+  background: var(--cherry-glass-strong);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground);
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1));
+  transform: translateY(-1px);
+}
+.cherry-rail__btn:active { transform: translateY(0) scale(0.94); }
+.cherry-rail__btn.is-active {
+  /* 当前面板：一片被点亮的玻璃，带内高光与柔影 */
+  background: var(--cherry-glass-strong);
+  box-shadow: var(--cherry-glass-sheen), 0 2px 10px -3px var(--cherry-glass-shadow);
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1));
+}
+.cherry-rail__btn svg, .cherry-rail__btn img { width: 18px; height: 18px; display: block; }
+.cherry-rail__btn > span { display: inline-flex; align-items: center; justify-content: center; }
+.cherry-rail__btn > span > svg { width: 18px; height: 18px; }
+.cherry-rail__btn--new { color: var(--cherry-icon); }
+.cherry-rail__btn--new:hover { color: var(--cherry-accent); }
+.cherry-rail__btn--empty { color: var(--cherry-icon); opacity: 0.72; }
+.cherry-rail__btn--empty:hover { color: var(--cherry-accent); opacity: 1; }
+
+.cherry-rail__sep {
+  width: 22px; height: 0.5px; margin: 3px 0 var(--cherry-space-2); flex: 0 0 auto;
+  background: color-mix(in srgb, var(--cherry-icon) 24%, transparent);
+}
+.cherry-rail__spacer { flex: 1 1 auto; }
+.cherry-rail__avatar {
+  width: 26px; height: 26px; min-width: 26px; flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--cherry-radius-pill) !important; overflow: hidden; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground);
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); font-size: var(--cherry-fs-body); font-weight: 600;
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-rail__avatar:hover { transform: translateY(-1px); }
+.cherry-rail__avatar:active { transform: translateY(0) scale(0.94); }
+.cherry-rail__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: var(--cherry-radius-pill) !important; }
+.cherry-rail__avatar:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 50%, transparent); }
+/* 图标可拖动排序：拖动中半透明，落点上方显示强调色指示线 */
+.cherry-rail__panel.is-dragging { opacity: 0.4; }
+.cherry-rail__panel.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }
+/* 右键菜单（移动排序） */
+.cherry-rail-menu {
+  /* 右键菜单压在插件更新提示条（9999）之下，两个浮层同时出现时不会互相盖住 */
+  position: fixed; z-index: 9100; min-width: 132px;
+  padding: var(--cherry-space-2); margin: 0;
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  border: 0.5px solid var(--cherry-divider);
+  border-radius: var(--cherry-radius);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-popover);
+  display: flex; flex-direction: column; gap: 1px;
+  font-family: inherit;
+}
+body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.cherry-rail-menu__item {
+  appearance: none; border: 0; background: transparent;
+  text-align: left; cursor: pointer;
+  padding: var(--cherry-space-3) var(--cherry-space-5); border-radius: var(--cherry-radius-xs);
+  font-size: var(--cherry-fs-body); line-height: 18px; color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1));
+  font-family: inherit;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-rail-menu__item:hover,
+.cherry-rail-menu__item:focus-visible { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent); outline-offset: 1px; }
+.cherry-rail-menu__item[disabled] { opacity: 0.38; cursor: default; }
+.cherry-rail-menu__item[disabled]:hover { background: transparent; }
+.cherry-rail-menu__sep { height: 1px; margin: var(--cherry-space-2) var(--cherry-space-3); background: var(--cherry-divider); }
+/* 鼠标悬停显示图标名称 */
+.cherry-rail-tip {
+  position: fixed; z-index: 10000; pointer-events: none;
+  padding: var(--cherry-space-2) var(--cherry-space-4); border-radius: var(--cherry-radius-xs);
+  background: rgba(20, 20, 25, 0.92); color: #fff;
+  font-size: var(--cherry-fs-caption); line-height: 16px; white-space: nowrap;
+  transform: translateY(-50%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+  font-family: inherit;
+}
+body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-tip { background: rgba(60, 60, 64, 0.96); }
+
+/* 侧栏底部的插件动作条：跟着账户行一起隐形。这里没有插件在用，藏了看不出影响；
+   真要有插件往 sidebar.footer.action 放按钮，会连按钮一起看不见——属于已知取舍。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] {
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] > * {
+  visibility: hidden !important; pointer-events: none !important;
+}
+/* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像）。
+   注意不能用 display:none：账户菜单的锚点在这块里面，盒子一塌，弹层就跑到左上角。
+   保留几何、只让它看不见也点不到。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="anchor"]:has([class*="avatar"]) {
+  /* 同样保留盒子：这层可能就是账户菜单的锚点（anchor-name 挂在它身上），
+     display:none 会让弹层贴到窗口左上角。 */
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="settingsArea"] {
+  /* 账户菜单的锚点是这块，display:none 会让弹层塌到左上角。
+     保留盒子（visibility:hidden 仍有几何），只让它看不见、不可点。 */
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
+}
+
+/* 侧栏里被搬到图标栏的功能区、品牌行、顶部折叠按钮：全部隐藏 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="panelList"] {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="topStrip"] {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="logoRow"] {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="newSession"] {
+  display: none !important;
+}
+/* 工作区标题上方留白 +8px */
+body[data-cherry-skin] [data-sidebar-workspace-header] {
+  margin-top: var(--cherry-space-1) !important;
+  align-items: center !important;
+}
+/* 侧栏「工作区」标题：文案改回「工作区」，不加粗；与右侧图标严格上下居中 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"] {
+  font-size: 0 !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 30px !important;
+  line-height: 30px !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::before {
+  content: var(--cherry-ws-label, "Workspaces");
+  font-size: var(--cherry-fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  /* 显式用次级正文色：此前继承宿主 sectionLabel 的偏淡灰，浅色下只有约 3.6:1，小字不达标 */
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
+  grid-template-rows: 2px max-content 2px max-content !important;
+}
+
+/* 工作区标题行右侧的搜索：收起态不显示（2026-12-03 用户要求隐藏这颗图标）。
+   展开态不能藏——那时这一格就是搜索输入框本身。 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) {
+  display: none !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"] {
+  display: flex !important;
+  align-items: center !important;
+  /* 这一格宿主只给了 flex:1 + max-width:28px + min-width:0，标题一占满它就被压成
+     1px 宽——按钮还在、AX 里能量到 1×26、屏幕上就是一个点。必须把宽度锁死、不参与收缩。 */
+  flex: 0 0 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) [class*="searchButton"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  /* 宽度必须连 flex 基准一起定死：只写 width 时它作为 flex 子项会被压到 1px，
+     按钮还在、点不到也看不见。 */
+  flex: 0 0 26px !important;
+  min-width: 26px !important;
+  width: 26px !important;
+  height: 26px !important; padding: 0 !important;
+  border-radius: var(--cherry-radius-xs) !important;
+  color: var(--cherry-icon) !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) [class*="searchButton"]:hover {
+  background: var(--dsw-alias-interactive-bg-hover, var(--cherry-fb-hover)) !important;
+  color: var(--cherry-accent) !important;
+}
+
+/* ================= 3.1 工作区列表：文件树（缩进 + 折线 + 组间距） ================= */
+body[data-cherry-skin] [class*="sidebarCol"] [role="tree"] {
+  padding: var(--cherry-space-2) 0 var(--cherry-space-6) !important;
+}
+/* 工作区组之间留一点呼吸感：组与组之间 8px，第一组不留 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] {
+  margin-top: var(--cherry-space-4) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"]:first-child { margin-top: 0 !important;
+}
+/* 工作区行当组标题：降一档字号、加粗，前面留出可点的三角 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
+  height: 34px !important;
+  padding: 0 var(--cherry-space-4) !important;
+  border-radius: var(--cherry-radius-xs) !important;
+  gap: var(--cherry-space-2) !important;
+}
+/* 不要展开三角：展开与否靠文件夹图标变强调色 + 下面的会话行是否出现 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="chevron"] {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] {
+  width: 18px !important;
+  height: 20px !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* 宿主默认在悬停时把文件夹图标换成两个行内按钮；图标留着，按钮排在后面 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*="folder"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:focus-within [class*="folder"] {
+  display: flex !important;
+}
+/* 目录图标交还宿主：皮肤不再覆盖工作区行的文件夹图标，收起/展开沿用宿主自带的那个。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
+  gap: var(--cherry-space-1) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] [class*="iconButton"] {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: var(--cherry-radius-xs) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="title"] {
+  font-size: var(--cherry-fs-body) !important;
+  font-weight: 400 !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+}
+/* 会话行缩进挂在工作区下，用半像素竖线连起来（去掉宿主那个空图标槽） */
+/* 行与行贴齐：行自身不留上下外边距，外层壳的 2px 上边距也清掉 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] > span:has(> [class*="sessionRow"]) { margin-top: 0 !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  height: 34px !important; margin: 0 !important; padding: 0 var(--cherry-space-4) 0 21px !important;
+  border-radius: var(--cherry-radius-xs) !important;
+  position: relative !important;
+}
+/* 会话槽位改成挂在竖线上的状态点：运行中转圈时就是线上的一个小圈，空闲时什么都没有 */
+/* 会话槽位：默认回到正常流（标题前），这样宿主注入的定时时钟图标能正常显示在标题前。
+   状态点不再占用槽位，改用行上的 ::after 画在树线上（见下方状态点规则）。
+   空闲时槽位里只有宿主那颗 idle 状态点，会被隐藏，等于不占位。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 var(--cherry-space-2) 0 0 !important;
+  overflow: visible !important;
+  z-index: 1 !important;
+  color: var(--dsw-alias-label-tertiary, var(--cherry-fb-fg3)) !important;
+}
+/* 含定时图标的槽位：整体绝对定位到灰色树线上（left:14px），不占标题前的位置 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-session-schedule-mark]) {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 14px !important;
+  height: 14px !important; margin: 0 !important;
+  z-index: 3 !important;
+}
+/* 有时钟的会话行：标题右移一点，别和树线上的时钟贴在一起 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-session-schedule-mark]) [class*="title"] {
+  padding-left: var(--cherry-space-3) !important;
+}
+/* 定时图标本身：14px、次级文字色，落在树线上 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] {
+  visibility: visible !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--dsw-alias-label-tertiary, var(--cherry-fb-fg3)) !important;
+  background: var(--cherry-content) !important;
+  border-radius: var(--cherry-radius-round) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark] svg,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
+}
+/* 状态点优先：同一行既有状态点又有定时图标时，树线位置让给状态点，定时图标隐藏。
+   这条必须排在时钟「可见」规则之后，否则会被 display:inline-flex !important 盖回去。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"]) [class*="slot"] [data-session-schedule-mark],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"]) [data-session-schedule-mark] {
+  display: none !important;
+}
+/* 隐藏宿主原来的状态点（转圈 svg / 圆点，含空闲态那颗），状态改由行上的 ::after 画在树线上。
+   slot 里的内容被插槽渲染器包了一层 div（display:contents），所以状态点可能在第 2 层。
+   只藏带 data-state 的元素，定时时钟图标 [data-session-schedule-mark] 不受影响。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] [data-state] {
+  display: none !important;
+}
+/* 基础点：状态点画在「会话行」上，绝对定位到灰色树线（left:14px）。
+   只有明确处于 ongoing / done / warning / error 时才画；空闲会话不画，只剩灰色细线。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  width: 6px !important;
+  height: 6px !important; margin: -3px 0 0 -3px !important;
+  border-radius: var(--cherry-radius-round) !important;
+  background: var(--cherry-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+/* 运行中：强调色 + 沿树线上下滑动 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"])::after {
+  background: var(--cherry-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
+  animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
+}
+/* 运行结束未查看：绿色，静止 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="done"])::after {
+  background: var(--dsw-alias-state-success-primary, #34c759) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34c759) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* 等待审批 / 计划确认 / 待回答：琥珀色，静止（宿主给 warning） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="warning"])::after {
+  background: var(--dsw-alias-state-warn-primary, #ff9f0a) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #ff9f0a) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* 运行失败：红色，静止 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="error"])::after {
+  background: var(--dsw-alias-state-error-primary, #ff3b30) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary, #ff3b30) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* 沿竖线上下滑动：±4px，两端稍慢，像一颗珠子在轨道上往返 */
+@keyframes cherry-run-slide {
+  0%   { transform: translateY(-4px); }
+  50%  { transform: translateY(4px); }
+  100% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+/* 灰色树线：用行背景的一条 0.5px 竖线画（不占伪元素），
+   ::before 让给「当前会话强调色细条」，::after 让给「状态点」。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  background-image: linear-gradient(to right, transparent 13.75px, var(--cherry-tree-line) 13.75px, var(--cherry-tree-line) 14.25px, transparent 14.25px) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0 !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"] {
+  font-size: var(--cherry-fs-body) !important;
+  font-weight: 400 !important;
+}
+/* 标题过长时宿主会在悬停时把它向左推着跑；这里改成直接省略号，不动文字 */
+body[data-cherry-skin] [class*="sidebarCol"] [data-marquee] {
+  text-overflow: ellipsis !important;
+  mask-image: none !important;
+  animation: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [data-marquee] > [class*="travel"] {
+  animation: none !important;
+  transform: none !important;
+  display: inline !important;
+}
+/* 会话行右侧三颗按钮（更多 / 归档 / 置顶）与右键菜单重复，不再显示；
+   但宿主是拿这三颗按钮的位置当右键菜单的锚点，直接 display:none 会让菜单飞到窗口左上角。
+   所以保留盒子（隐形、不可点、不占文字宽度），固定停在行的右缘。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  position: relative !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="rowActions"] {
+  display: flex !important;
+  position: absolute !important;
+  right: 6px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  align-items: center !important;
+  width: auto !important;
+  height: auto !important; margin: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*="rowResting"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:focus-within [class*="rowResting"] {
+  display: flex !important;
+}
+/* 会话行时间戳：默认压得很淡，悬停/选中时提亮，行内文字始终是主角 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="time"] {
+  /* 默认压淡但别压到看不清：0.78 下对比约 3.5:1，悬停/选中到 1 */
+  opacity: 0.78;
+  transition: opacity var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*="time"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"] [class*="time"] {
+  opacity: 1;
+}
+/* 会话行 / 工作区行：悬停浮起一片玻璃（半透明、透出岛面色，不贴成实心块） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out), transform var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover {
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active {
+  transform: scale(0.985);
+}
+/* 当前会话：玻璃底 + 内高光 + 左侧强调色细条（半透明，透出岛面色），不加粗。
+   细条用 ::after 画在行左缘，比整块色块轻，扫读时一眼能定位「现在在哪」。 */
+body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+}
+/* 当前会话的强调色细条：用 ::before 画（树线改由背景渐变承担，见下方树线规则）。
+   这样 ::after 留给状态点，两者不冲突。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--cherry-accent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ================= 3.2 左列表空态引导 ================= */
+/* 宿主自己有空态（[class*="emptyState"]，文案「No sessions yet」之类），
+   这里只把它排得更居中、更淡，并在上方补一个极淡的图标，别让整块纯空白。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"] { margin-top: 56px !important;
+  color: var(--dsw-alias-label-tertiary, var(--cherry-fb-fg3)) !important;
+  font-size: var(--cherry-fs-caption) !important;
+  line-height: 20px !important;
+  text-align: center;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"]::before {
+  content: "";
+  display: block;
+  width: 34px; height: 34px;
+  margin: 0 auto var(--cherry-space-2);
+  opacity: 0.32;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%205.5h16v10.5H9l-5%203.5z'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%205.5h16v10.5H9l-5%203.5z'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 34px 34px !important;
+  mask-size: 34px 34px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"] [class*="emptyAction"] {
+  /* 空态动作：强调色 + 下划线 + 加粗，单靠颜色对比不足（约 2.9:1），下划线补足识别 */
+  color: var(--cherry-accent) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  text-decoration-thickness: 1px !important;
+}
+
+/* ================= 4. 对话标题：头像 + 名字 ================= */
+body[data-cherry-skin] [class*="titleCluster"] {
+  display: flex !important;
+  align-items: center !important; gap: 0 !important;
+}
+body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] { margin: 0 !important; padding: 0 !important; gap: 0 !important;
+}
+/* 会话区顶部标题：16px / 600。
+   2026-12-01 定稿——顶栏（会话区顶端）的会话名要比左栏目录名大一号并加粗，
+   和左栏「目录名与会话标题统一 14px 常规」是两处不同的位置，别再拿左栏口径回退这里。 */
+body[data-cherry-skin] [class*="crumbCurrent"] {
+  display: inline-block !important;
+  font-weight: 600 !important;
+  font-size: var(--cherry-fs-title) !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 不能再写死视口比例：桌面宽屏下这一簇被压成内容宽，标题只拿到两百来像素就
+     被 overflow 硬切（省略号根本没机会出现），右边一大片空白。改成吃满容器宽度，
+     由 flex 决定能伸多长，超出才交给省略号。 */
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+/* 宿主 .titleCluster 的 flex:1 单独不够：外层 grid 列按内容宽算，整簇被挤成内容宽。
+   这一簇和它的面包屑容器都要显式撑开，标题才拿得到整条剩余宽度。 */
+body[data-cherry-skin] [class*="titleCluster"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+/* 顶栏会话标题前的标记：固定一枚强调色圆点，不跟角色图标走。
+   --cherry-role-icon 仍在用，只是退出这个位置——思考提示和助手署名「🍑 小桃子」照旧。 */
+body[data-cherry-skin] [class*="titleCluster"]::before {
+  content: "" !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: 8px !important;
+  height: 8px !important;
+  margin-right: 2px !important;
+  border-radius: 50% !important;
+  /* 小尺寸下光靠 border-radius 在部分像素密度上会被栅格化成圆角方块，
+     再补一层圆形裁切，保证任何缩放下都是正圆。 */
+  clip-path: circle(50% at 50% 50%) !important;
+  background: var(--cherry-accent) !important;
+}
+/* Agent 预设（标准模式/创造模式等）：会话标题右侧一枚小胶囊，不再隐藏 */
+/* display 由下面的容器查询决定：标题行够宽就显示，太窄（标题会挤成两三个字）才交给宿主收起 */
+body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [data-cherry-preset] {
+  align-items: center !important;
+  gap: var(--cherry-space-2) !important;
+  flex: 0 0 auto !important;
+  height: 20px !important;
+  max-width: 168px !important;
+  margin: 0 0 0 var(--cherry-space-4) !important; padding: 0 var(--cherry-space-4) 0 5px !important;
+  border-radius: var(--cherry-radius-pill) !important;
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
+  color: var(--cherry-icon) !important;
+  font-size: var(--cherry-fs-caption) !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.2px;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+@container (width > 400px) {
+  body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [data-cherry-preset] {
+    display: inline-flex !important;
+  }
+}
+body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [data-cherry-preset-icon] {
+  flex: 0 0 auto !important;
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--cherry-icon) !important;
+  opacity: 0.85;
+}
+/* 顶栏一条拖拽用的空白，顺带让左侧图标栏与标签栏底色连成一片 */
+body[data-cherry-skin] [class*="leadingSeat"] {
+  display: none !important;
+}
+
+/* ================= 5. 视图标签：改成小圆角胶囊，激活态樱桃红 ================= */
+body[data-cherry-skin] [data-conversation-tabs] [role="tab"] {
+  border-radius: var(--cherry-radius-xs) !important;
+  padding: var(--cherry-space-2) var(--cherry-space-5) !important; margin: 0 var(--cherry-space-1) !important;
+}
+body[data-cherry-skin] [data-conversation-tabs] [role="tab"][aria-selected="true"] {
+  background: var(--cherry-tab-active) !important;
+  color: var(--cherry-accent) !important;
+  font-weight: 600 !important;
+}
+body[data-cherry-skin] [data-conversation-tabs] [role="tab"][aria-selected="true"]::after {
+  display: none !important;
+  background: transparent !important;
+}
+
+.cherry-viewtab--more { font-weight: 500; }
+.cherry-moremenu { z-index: 60; min-width: 132px; padding: var(--cherry-space-3); border-radius: var(--cherry-radius); background: var(--cherry-glass-strong, #fff); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat, 190%)) blur(var(--cherry-glass-blur, 34px)); backdrop-filter: saturate(var(--cherry-glass-sat, 190%)) blur(var(--cherry-glass-blur, 34px)); box-shadow: var(--cherry-glass-sheen, inset 0 0.5px 0 transparent), var(--cherry-shadow-popover, 0 12px 34px -10px rgba(0,0,0,0.16)); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
+.cherry-moremenu__item { display: block; width: 100%; text-align: left; padding: var(--cherry-space-4) var(--cherry-space-5); border: 0; background: transparent; color: var(--cherry-icon, #333); font-size: var(--cherry-fs-body); border-radius: var(--cherry-radius-xs); cursor: pointer; }
+.cherry-moremenu__item:hover, .cherry-moremenu__item:focus-visible { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); }
+.cherry-moremenu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent); outline-offset: -2px; }
+.cherry-moremenu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: -2px; background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
+.cherry-moremenu__item.is-active { color: var(--cherry-accent, #ee5a4d); font-weight: 600; }
+
+/* 原生会话视图标签行已搬到顶栏显示，这里把会话头里那一条隐藏（保留 DOM 供读取/点击）。
+   注意：不能对它 display:none —— 宿主按这一行的宽度决定渲染几个标签，宽度归 0 时只剩「Chat」一个，
+   顶栏镜像就会缺项。改用 visibility:hidden + 高度收 0（宽度保留，宿主仍算成 6 个）。 */
+body[data-cherry-skin] .tabs:has(> [data-conversation-tabs]),
+body[data-cherry-skin] [class*="tabs"]:has(> [data-conversation-tabs]) {
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important; margin: 0 !important; padding: 0 !important;
+}
+
+/* 会话标题搬到顶栏：标题行浮到窗口最上方那条上，和顶栏同一水平线。
+   它还是原来那个元素，所以双击改名、会话菜单、模式胶囊、切会话跟随全都照旧。
+   - 定位：跟顶栏同高同位置，横贯整窗，但背景透明（透出顶栏自己的玻璃）
+   - 不挡操作：整行 pointer-events:none，只有标题簇本身可点
+   - 会话区不再为它留 54px：内容直接从窗口顶开始，靠 scroll-padding 让开顶栏 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: var(--cherry-tab-h) !important;
+  min-height: var(--cherry-tab-h) !important;
+  padding: 0 !important;
+  align-items: center !important;
+  align-content: center !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  z-index: 27 !important;
+  /* 不拦截点击：顶栏的品牌名、视图标签照常可点可拖 */
+  pointer-events: none !important;
+}
+/* 标题行不需要下沿渐变（顶栏本身有边界） */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::after {
+  content: none !important;
+  display: none !important;
+}
+/* 标题 + 模式胶囊作为一组整体居中：标题不再撑开，两者紧贴一起落在窗口正中。
+   左右留白对称，窗口变宽变窄仍然居中。
+   只有标题和胶囊接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+}
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
+  flex: 0 1 auto !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  pointer-events: auto !important;
+  padding: 4px 0 !important;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+/* 里层的路径条不撑满，宽度跟着内容走，外层才居中得起来 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
+  flex: 0 1 auto !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+}
+/* 右侧按钮组必须能点：整条标题行设了穿透，这几块要单独放开。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerLeading"] {
+  pointer-events: auto !important;
+}
+/* 顶栏右端那组操作键贴到窗口最右边，排在视图标签「更多」后面。
+   它们是两块独立区域（工具区 utilities ＋ 角落区 corner，折叠按钮在 corner 里），
+   宿主正常布局下角落区只跟在前一个元素后面 8px，不会自己贴右，
+   所以两块都要单独定位，按「工具区在左、折叠键在最右」的顺序错开。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"] {
+  position: fixed !important;
+  /* 紧贴最右那颗折叠键的左边（折叠键 28 宽 + 右偏 12 + 间距 6） */
+  right: 46px !important;
+  top: 0 !important;
+  height: var(--cherry-tab-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  z-index: 28 !important;
+}
+/* 折叠键：最右一个。展开态要在右侧栏里不显示（那时展开按钮本来也隐藏了），
+   收起态才出现，正好接替「展开」按钮的位置。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"] {
+  position: fixed !important;
+  right: var(--cherry-space-6) !important;
+  top: 0 !important;
+  height: var(--cherry-tab-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  z-index: 29 !important;
+}
+/* 右侧栏面板内自带的折叠键收起来：折叠入口统一放在顶栏，
+   和原来的「展开」按钮同一个位置，不再分散在面板里。
+   全屏态例外——全屏时面板铺满整窗，顶栏被盖住，必须保留面板内的折叠键。 */
+body[data-cherry-skin][data-cherry-rb-open] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-sidebar-right-toggle] {
+  display: none !important;
+}
+/* 模式胶囊（headerActions）继续留在标题旁边，不跟着跑 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
+  position: static !important;
+  flex: 0 0 auto !important;
+  margin: 0 0 0 8px !important;
+}
+/* 标题簇内容居中后，右侧的按钮组仍在最右；给整条右侧留出让视图标签的位置，
+   按钮才不会压到顶栏右上角那排标签上。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
+  /* 左右对称留白：中间那组（标题 + 模式）才能真正落在窗口正中 */
+  padding-left: 288px !important;
+  padding-right: 288px !important;
+}
+/* 窄窗：顶栏一行要放产品名 + 会话名 + 视图标签，挤不下时标题收窄并截断，
+   避免三个区块互相压字。 */
+@media (max-width: 900px) {
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
+    padding-left: 180px !important;
+    padding-right: 180px !important;
+  }
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
+    overflow: hidden !important;
+  }
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbCurrent"] {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+}
+/* 极窄：顶栏空间不够，标题直接让位（产品名和视图标签优先） */
+@media (max-width: 640px) {
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
+    display: none !important;
+  }
+}
+/* 会话区内容顶部让出顶栏高度：标题行搬到顶栏后不再占会话区位置，
+   但内容仍要避开顶栏，否则静止时第一条消息会被顶栏盖住。 */
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] {
+  padding-top: var(--cherry-tab-h) !important;
+  scroll-padding-top: var(--cherry-tab-h) !important;
+}
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind] {
+  scroll-margin-top: var(--cherry-tab-h);
+}
+/* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0：
+   吸附点下移到顶栏下沿，避免它钻进顶栏区域被盖住 */
+/* 会话面板浮层：宿主把它绝对定位在会话内容里，位置跟着内容区走。
+   但触发它的按钮已经被挪到顶栏最右，两者不再对齐，看起来像浮层漂了。
+   这里把浮层改成贴着窗口右上角、在触发按钮正下方展开。 */
+body[data-cherry-skin] [data-session-panel] {
+  position: fixed !important;
+  top: calc(var(--cherry-tab-h) + 4px) !important;
+  right: calc(var(--cherry-space-6) + 6px) !important;
+  max-height: calc(100vh - var(--cherry-tab-h) - 20px) !important;
+}
+body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
+  top: var(--cherry-tab-h) !important;
+}
+
+/* 审批弹窗（ApprovalPanel）：宿主把「命令 / 说明」用 tertiary 低对比色，看不清；提高到主/次文字色 */
+body[data-cherry-skin] [data-approval-key] [class*="_headline"] {
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+}
+body[data-cherry-skin] [data-approval-key] [class*="_command"] {
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+  opacity: 1 !important;
+}
+body[data-cherry-skin] [data-approval-key] [class*="_description"] {
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)) !important;
+}
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
+  min-height: 0 !important;
+  height: 100% !important; margin: 0 !important; padding-inline-start: 0 !important; padding-left: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* ================= 6. 输入区：贴合内容底色 + 圆角卡 + 樱桃发送键 ================= */
+body[data-cherry-skin] [data-composer-seat] {
+  /* 座位底色透明：输入卡是玻璃，背后要能看见会话内容（渐变实底会把玻璃背后的东西盖死） */
+  background: transparent !important;
+  --dsw-radius-panel: 16px;
+  --dsw-specific-input-major: var(--cherry-composer-fill);
+  --dsw-alias-button-info-fill: var(--cherry-accent);
+  --dsw-alias-button-info-hover: var(--cherry-accent-hover);
+  --dsw-alias-state-business-primary: var(--cherry-accent);
+}
+
+/* 输入卡片：液态玻璃（半透明 + 强磨砂 + 内高光 + 柔影），不画边框；聚焦不加额外效果 */
+body[data-cherry-skin] [data-composer-card] {
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  border: 0 !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island) !important;
+  transition: none !important;
+}
+
+/* ===== 输入框「加号」命令菜单（/ 命令、附件等）：液态玻璃 =====
+   它走宿主 MenuSurface，带 data-trigger-menu 标记，材质同样由内层 .material 画。
+   这里按 [data-trigger-menu] 定位，不依赖哈希类名。 */
+body[data-cherry-skin] [data-trigger-menu] > [aria-hidden="true"] {
+  /* 弹窗里是文字列表，玻璃必须够实才读得清：用 94% 内容底色，只留一点点透光 */
+  background: color-mix(in srgb, var(--cherry-content) 94%, transparent) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+}
+body[data-cherry-skin] [data-trigger-menu] {
+  border-radius: var(--cherry-radius-lg) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-popover) !important;
+}
+
+/* ===== 输入框的「权限 / 模型」选择弹窗：液态玻璃 =====
+   这两个弹窗都走宿主的 MenuSurface（[data-menu-material="translucent"]），
+   材质由内层 .material（背景 --dsw-menu-surface-fill + backdrop-filter --dsw-menu-backdrop-filter）画。
+   宿主默认给的是一层偏灰的半透明底，这里换成皮肤的玻璃令牌：更透、强磨砂、内高光。
+   只针对「从输入框触发的菜单」——用 [data-anchor-side] 区分不了来源，所以按「弹窗里含菜单项」+
+   限定在输入卡片附近弹出的菜单，用 body 上的标记类由 JS 打（见 mountComposerMenuGlass）。 */
+body[data-cherry-skin][data-cherry-composer-menu] [data-menu-material="translucent"] > [aria-hidden="true"] {
+  /* 弹窗里是文字列表，玻璃必须够实才读得清：用 94% 内容底色，只留一点点透光 */
+  background: color-mix(in srgb, var(--cherry-content) 94%, transparent) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+}
+body[data-cherry-skin][data-cherry-composer-menu] [data-menu-material="translucent"] {
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-popover) !important;
+  border-radius: var(--cherry-radius-lg) !important;
+}
+/* 输入框里的「权限选择器 / 模型选择器」触发按钮：默认透明，悬停浮起一片玻璃。
+   宿主给它们的是透明底 + 无边框（.trigger 类），这里补玻璃材质；
+   用属性选择器定位（class 名带哈希，不可依赖），并限定在输入卡片内，避免误伤别处。 */
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]) {
+  border-radius: var(--cherry-radius-sm) !important;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out), transform var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]):hover {
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground) !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+}
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]):active {
+  transform: scale(0.97);
+}
+/* 模型名这类次要读数用的是宿主给的浅灰，压在输入卡片上只有 2:1 左右，小字看不清。
+   提到「图标色压 7 成 + 主文字 3 成」，浅色深色都在 5:1 以上，仍比主文字淡一档。 */
+body[data-cherry-skin] [data-composer-card] [class*="triggerEffort"] {
+  color: color-mix(in srgb, var(--cherry-icon) 70%, var(--dsw-alias-label-primary, var(--cherry-fb-fg1))) !important;
+}
+/* 展开中（aria-expanded=true）保持玻璃底，和弹出的菜单连成一片 */
+body[data-cherry-skin] [data-composer-card] [class*="trigger"][aria-expanded="true"] {
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+}
+/* 底部状态读数：宿主给每一项的标签加了 overflow:hidden + 省略号，空间一紧就把数字
+   吃掉，只剩「缓存命中 …」这种读不懂的残句。读数本身不能被截，把这部分改成不收缩，
+   窄屏先牺牲图标和内边距，数字留全。 */
+body[data-cherry-skin] [data-composer-dock] [class*="label"] {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  min-width: max-content !important;
+}
+body[data-cherry-skin] [data-composer-dock] [class*="pill"] {
+  flex: none !important;
+}
+/* 窄屏：不再用媒体查询硬藏左列表。
+   宿主在 <1024px 自动收起侧栏（narrow），<768px 切成 absolute 抽屉浮层（drawer + drawerMask）。
+   皮肤只跟随宿主状态（data-cherry-sb-closed / data-cherry-sb-drawer）收放，不自己按宽度一刀切，
+   否则收起态点折叠按钮展开、或窄屏抽屉打开时，侧栏仍被 display:none 藏死、永远看不到。
+   收起时首列归 0 已由下方 data-cherry-sb-closed 规则统一处理。 */
+@media (max-width: 720px) {
+  body[data-cherry-skin] [data-composer-dock] [class*="pill"] svg { display: none !important; }
+  body[data-cherry-skin] [data-composer-dock] [class*="pill"] { padding: 0 var(--cherry-space-1) !important; gap: 0 !important; }
+  body[data-cherry-skin] [data-composer-dock] [class*="sep"] { margin: 0 var(--cherry-space-2) !important; }
+  /* 权限级别属于点错要出事的状态，不能只剩一个没有文字的图形。
+     窄屏保留文字，压到 11px 并限宽，宁可挤掉模型名也不让档位消失。 */
+  body[data-cherry-skin] [data-composer-card] [class*="triggerIcon"] ~ [class*="triggerLabel"] {
+    display: inline !important;
+    font-size: var(--cherry-fs-badge) !important;
+    max-width: 4.6em !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
+/* 聚焦不加任何边框或光晕：点进输入框外观不变，只有光标和文字在响应 */
+body[data-cherry-skin] [data-composer-card]:focus-within {
+  border: 0 !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island) !important;
+}
+
+/* ================= 7. 用户气泡：中性灰圆泡 ================= */
+body[data-cherry-skin] [data-message-bubble] {
+  background: var(--cherry-bubble) !important;
+  border: 0 !important;
+  border-radius: var(--cherry-radius) !important; padding: var(--cherry-space-4) var(--cherry-space-6) !important;
+  box-shadow: none !important;
+}
+
+body[data-cherry-skin] [class*="actions"][data-clock] { color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)) !important; }
+
+/* ================= 7b. 助手消息：头像 + 名字 ================= */
+/* 助手回复的「🍑 小桃子」标识：放到本轮「已完成 / 用时」这一行的前面 */
+/* 署名「🍑 小桃子」：文字用次级正文色保证对比（强调色小字在浅底上只有约 3.4:1），
+   角色图标单独用强调色，保留一点品牌色。 */
+body[data-cherry-skin] [data-cherry-done]::before {
+  content: var(--cherry-role-icon, "🍑") " " var(--cherry-role-name, "小桃子");
+  margin-right: var(--cherry-space-3);
+  font-size: inherit;
+  font-weight: inherit;
+  color: var(--dsw-alias-label-secondary, inherit);
+  letter-spacing: 0.2px;
+  white-space: pre;
+  flex: none;
+}
+
+/* ================= 7c. 用户消息：右侧强调色正圆头像 ================= */
+body[data-cherry-skin] [data-chat-flow-kind="user"] [class*="userStack"] {
+  position: relative;
+}
+body[data-cherry-skin] [data-chat-flow-kind="user"] [class*="userStack"]::after {
+  content: var(--cherry-me-label, "我");
+  position: absolute;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--cherry-radius-round);
+  -webkit-clip-path: circle(50%);
+  clip-path: circle(50%);
+  background: var(--cherry-accent);
+  color: #ffffff;
+  font-size: var(--cherry-fs-caption);
+  line-height: 26px;
+  font-weight: 600;
+  text-align: center;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+/* 消息行右侧留足头像位，避免头像被滚动容器裁成缺角 */
+body[data-cherry-skin] [data-chat-flow-kind="user"] { padding-right: 48px;
+}
+/* 「我的头像」开关关闭时：隐藏头像并收回预留位 */
+body[data-cherry-skin][data-cherry-me="off"] [data-chat-flow-kind="user"] [class*="userStack"]::after { display: none; }
+body[data-cherry-skin][data-cherry-me="off"] [data-chat-flow-kind="user"] { padding-right: 0; }
+
+/* ================= 7d. 消息气泡操作按钮（复制 / 朗读 / 分支） ================= */
+body[data-cherry-skin] .cherry-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: var(--cherry-space-3);
+  border: none;
+  border-radius: var(--cherry-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary, var(--cherry-fb-fg3));
+  cursor: pointer;
+}
+body[data-cherry-skin] .cherry-act:hover {
+  background: var(--cherry-glass-strong);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground);
+  color: var(--cherry-accent);
+}
+body[data-cherry-skin] .cherry-act svg { width: 16px; height: 16px; }
+body[data-cherry-skin] .cherry-act.is-on { color: var(--cherry-accent); }
+/* 只隐藏已经被皮肤接管的「复制 / 分支」两颗，宿主和别的插件追加的动作保持可见。
+   关键条件 sw=on：皮肤自绘的那两颗只在「消息操作按钮」开关打开时才画，开关关着的时候
+   这两条如果照样生效，就等于把宿主原生的复制与分支藏了、自绘的又不画——整排只剩别的
+   插件插进来的「朗读」，看上去就是「分支按钮消失了」。开关关掉时必须把原生还给宿主。 */
+body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="copy"]),
+body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="branch"]) { display: none !important; }
+
+/* ================= 7e. 侧栏置顶区（工作区上方） ================= */
+.cherry-pins { display: flex; flex-direction: column; padding: var(--cherry-space-3) 0 var(--cherry-space-3); }
+/* 没有置顶会话时整块不占位：空标题行既不能点也不该占 30px。 */
+.cherry-pins[data-empty="1"] { display: none; }
+.cherry-pins__head {
+  display: flex; align-items: center; gap: var(--cherry-space-3);
+  height: 28px; padding: 0 var(--cherry-space-4) 0 var(--cherry-space-6); margin: 0 0 var(--cherry-space-1);
+  border-radius: var(--cherry-radius-xs); color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+  user-select: none;
+}
+.cherry-pins__title { font-size: var(--cherry-fs-caption); line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)); display: inline-flex; align-items: center; gap: var(--cherry-space-2); }
+/* 置顶区标题前不再画强调色小点：顶部窗口标题已经有一枚，两块重复（2026-12-03 用户要求去掉）。
+   置顶区靠上方位置和计数胶囊与工作区分开。 */
+.cherry-pins__count {
+  font-size: var(--cherry-fs-badge); line-height: 1;
+  min-width: 16px; height: 16px; padding: 0 var(--cherry-space-2);
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--cherry-radius-pill);
+  background: color-mix(in srgb, var(--cherry-icon) 14%, transparent);
+  color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2));
+}
+.cherry-pins__count:empty { display: none; }
+/* flex 排布：相邻两行的上下外边距不合并，4+4 才是真正的「上下各留 4」 */
+.cherry-pins__list { display: flex; flex-direction: column; gap: 0; padding: 1px 0 0; }
+.cherry-pin {
+  position: relative; display: flex; align-items: center; gap: var(--cherry-space-4);
+  height: 34px; margin: 0; padding: 0 var(--cherry-space-4) 0 30px; border-radius: var(--cherry-radius-xs);
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); font-size: var(--cherry-fs-body); line-height: 22px;
+  cursor: pointer; outline: none;
+}
+/* 置顶项并入工作区那条竖线：红点落在线上，行结构与会话行一致 */
+.cherry-pin::before {
+  content: ""; position: absolute; left: 17px; top: 0; bottom: 0;
+  width: 0.5px; background: var(--cherry-tree-line); pointer-events: none;
+}
+.cherry-pin:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); }
+/* 当前打开的那条置顶：玻璃底 + 内高光，和普通悬停区分；不额外投影，避免像一张浮起的小卡片 */
+.cherry-pin.is-active,
+.cherry-pin[aria-current="true"] { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); }
+/* 拖动排序：被拖的那行变淡，落点那行上沿画一条强调色，和图标栏一致 */
+.cherry-pin.is-dragging { opacity: 0.4; }
+.cherry-pin.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }
+.cherry-pin.drag-over-below { box-shadow: inset 0 -2px 0 var(--cherry-accent); }
+/* 置顶当前项只靠底色区分，不加粗（与会话标题一致） */
+.cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover, var(--cherry-fb-hover)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
+.cherry-pin__dot {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 6px; height: 6px; border-radius: var(--cherry-radius-round);
+  background: var(--cherry-icon); opacity: 0.32; flex: 0 0 auto;
+  transition: opacity var(--cherry-dur-fast) var(--cherry-ease-out), background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+/* 运行中：红点在转；跑完没看过：红点常亮并带一圈光晕；跑完且出错：再深一档 */
+.cherry-pin.is-running .cherry-pin__dot { background: var(--cherry-accent); opacity: 1; }
+.cherry-pin.is-unread .cherry-pin__dot {
+  background: var(--cherry-accent); opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cherry-accent) 16%, transparent);
+}
+.cherry-pin.is-failed .cherry-pin__dot {
+  background: var(--cherry-accent);
+  opacity: 1;
+  /* 失败要一眼分得出来：实心点外面再套一圈断开感的环，比「更淡的红」醒目 */
+  box-shadow: 0 0 0 2px var(--cherry-content), 0 0 0 4px color-mix(in srgb, var(--cherry-accent) 46%, transparent);
+}
+/* 置顶条目一律不加粗（既定口径：当前项只靠底色区分）；失败态靠标题色 + 双环点区分 */
+.cherry-pin.is-failed .cherry-pin__label { color: var(--cherry-accent); }
+@keyframes cherry-pin-orbit { to { transform: rotate(360deg); } }
+.cherry-pin.is-running .cherry-pin__dot::before { content: ""; position: absolute; inset: -5px; border-radius: var(--cherry-radius-round); background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--cherry-accent) 30%, transparent) 86%, var(--cherry-accent) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); animation: cherry-pin-orbit 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cherry-pin.is-running .cherry-pin__dot::before { animation: none; } }
+.cherry-pin__label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--cherry-fs-body); }
+.cherry-pin__off {
+  flex: 0 0 auto; display: none; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; border: none; border-radius: var(--cherry-radius-xs);
+  background: transparent; color: var(--dsw-alias-label-tertiary, var(--cherry-fb-fg3)); cursor: pointer;
+}
+.cherry-pin:hover .cherry-pin__off, .cherry-pin:focus-within .cherry-pin__off { display: inline-flex; }
+.cherry-pin__off:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); color: var(--cherry-accent); }
+.cherry-pin__off svg { width: 12px; height: 12px; }
+/* 置顶区展开时，隐藏各组里重复出现的置顶行 */
+body[data-cherry-skin][data-cherry-hide-inline="on"] [class*="sidebarCol"] [role="treeitem"][data-row-key^="session:"]:has([class*="pinIndicator"]) { display: none !important; }
+
+/* ================= 8. 设置面板介绍卡 ================= */
+/* 会话列表里的文件夹图标：展开的项目用强调色 */
+body[data-cherry-skin] [class*="folderActive"],
+body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"] { color: var(--cherry-accent) !important; }
+.cherry-sec { display: flex; flex-direction: column; gap: var(--cherry-space-6); padding: var(--cherry-space-1) 0; }
+.cherry-sec__head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--cherry-space-6); }
+.cherry-sec__reset { border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); background: var(--cherry-glass); color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)); font-size: var(--cherry-fs-caption); line-height: 22px; padding: 0 var(--cherry-space-5); border-radius: var(--cherry-radius-xs); cursor: pointer; box-shadow: var(--cherry-glass-sheen); transition: transform var(--cherry-dur-fast) var(--cherry-ease-out); }
+.cherry-sec__reset:hover { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); transform: translateY(-0.5px); }
+.cherry-sec__reset:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: 1px; }
+.cherry-sec__title { margin: 0; font-size: var(--cherry-fs-title); line-height: 22px; font-weight: 600; color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)); }
+.cherry-sec__desc { margin: 0; font-size: var(--cherry-fs-body); line-height: 20px; color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)); }
+.cherry-set { display: flex; flex-direction: column; gap: var(--cherry-space-4); margin-top: var(--cherry-space-3); }
+.cherry-set__row { display: flex; align-items: center; justify-content: space-between; gap: var(--cherry-space-6); min-height: 34px; }
+.cherry-set__label { font-size: var(--cherry-fs-body); color: var(--dsw-alias-label-primary, #111); }
+.cherry-set__seg { display: inline-flex; gap: var(--cherry-space-1); background: color-mix(in srgb, var(--cherry-icon) 10%, transparent); border-radius: var(--cherry-radius-sm); padding: var(--cherry-space-1); box-shadow: inset 0 1px 2px rgba(20,20,25,0.10); }
+.cherry-set__opt { font-size: var(--cherry-fs-caption); line-height: 24px; padding: 0 var(--cherry-space-6); border: 0; border-radius: var(--cherry-radius-xs); background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out); }
+.cherry-set__row--swatch { align-items: center; }
+/* 主题色色板：一排圆点，选中项白环 + 柔光 */
+.cherry-swatches { display: flex; align-items: center; gap: var(--cherry-space-4); flex-wrap: wrap; justify-content: flex-end; }
+.cherry-swatch {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--cherry-radius-round);
+  background: var(--sw, #888); cursor: pointer; flex: 0 0 auto;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-swatch:hover { transform: scale(1.12); }
+.cherry-swatch:active { transform: scale(0.96); }
+.cherry-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--cherry-content), 0 0 0 3.5px var(--sw, #888), 0 2px 8px -2px color-mix(in srgb, var(--sw, #888) 60%, transparent);
+}
+.cherry-swatch:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cherry-swatch { transition: none; } }
+.cherry-set__opt.is-on { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, #111); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: var(--cherry-radius-pill); border: 0; background: color-mix(in srgb, var(--cherry-icon) 24%, transparent); cursor: pointer; transition: background-color var(--cherry-dur-base) var(--cherry-ease-out); padding: 0; flex: 0 0 auto; box-shadow: inset 0 1px 2px rgba(20,20,25,0.14); }
+.cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
+.cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--cherry-radius-round); background: #fff; box-shadow: 0 1px 3px rgba(20,20,25,0.28), inset 0 0.5px 0 rgba(255,255,255,0.9); transition: transform var(--cherry-dur-base) var(--cherry-ease-out); }
+.cherry-set__switch.is-on .cherry-set__knob { transform: translateX(18px); }
+body[data-cherry-skin][data-cherry-tabs="off"] .cherry-viewtabs { display: none !important; }
+body[data-cherry-skin][data-cherry-actions="off"] .cherry-act { display: none !important; }
+body[data-cherry-skin][data-cherry-tick="off"] [data-cherry-nav] { display: none !important; }
+.cherry-sec__foot { margin: 0; font-size: var(--cherry-fs-caption); line-height: 18px; color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)); }
+
+/* ===================== 9. 交互质感：过渡 / 按压 / 聚焦 / 完整显示 ===================== */
+.cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar {
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out), opacity var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+.cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active {
+  transform: scale(0.96);
+}
+.cherry-tab:focus-visible, .cherry-tab__close:focus-visible, .cherry-tab__add:focus-visible,
+.cherry-tabbar__btn:focus-visible, .cherry-viewtab:focus-visible, .cherry-act:focus-visible,
+.cherry-rail__btn:focus-visible, .cherry-rail__avatar:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent);
+  outline-offset: 2px;
+}
+.cherry-tab__label { font-weight: 600; }
+.cherry-viewtab.is-active { box-shadow: var(--cherry-glass-sheen), 0 1px 3px rgba(0, 0, 0, 0.06); }
+body[data-cherry-skin] [data-rightbar-col] { min-width: 0 !important; }
+body[data-cherry-skin] [data-rightbar-col] * { min-width: 0; }
+/* ================= 10. DS Bot 适配层 =================
+   DS Bot 会把 DSH 的左侧栏替换成它自己的 .bt-leftcol（position:fixed，自带 rail 模式），
+   并把会话区画在 [data-bt-center] 上。此时皮肤的「左图标栏 + 列表 + 对话」三段外壳会和它抢位置：
+   图标栏被压在 .bt-leftcol 下面、对话区被留出 48px 空白。所以 body 一旦带上 data-cherry-bot
+   （由脚本按 .bt-leftcol 是否出现来判定），外壳重排规则全部让位，只保留配色与质感。 */
+body[data-cherry-skin][data-cherry-bot] {
+  --bt-accent: var(--cherry-accent);
+  --bt-accent-soft: color-mix(in srgb, var(--cherry-accent) 14%, transparent);
+  --bt-main: var(--cherry-content);
+  --bt-sidebar: var(--cherry-chrome);
+  --bt-card: var(--cherry-content);
+  --bt-bubble: var(--cherry-bubble);
+  --bt-line: var(--cherry-divider);
+  --bt-font: inherit;
+}
+body[data-cherry-skin][data-cherry-bot][data-ds-dark-theme] {
+  --bt-main: var(--cherry-content);
+  --bt-sidebar: var(--cherry-chrome);
+  --bt-card: var(--cherry-content);
+  --bt-bubble: var(--cherry-bubble);
+  --bt-line: var(--cherry-divider);
+  --bt-accent-soft: color-mix(in srgb, var(--cherry-accent) 18%, transparent);
+}
+/* 外壳重排规则让位：DS Bot 自己算栅格与内边距（它按 pushed - collapsedWidth 写列外边距），
+   皮肤只把自建图标栏与顶栏留出的那 48px / 46px 让给它，其余一律交还宿主。 */
+body[data-cherry-skin][data-cherry-bot] div:has(> [data-rightbar-col]) {
+  box-sizing: border-box !important;
+  padding: var(--cherry-tab-h) var(--cherry-gap) var(--cherry-gap) var(--cherry-rail) !important; gap: 0 !important;
+  background: var(--cherry-chrome) !important;
+  overflow: hidden !important;
+  /* 栅格交回 DS Bot：它按「自己左栏宽度 - 宿主收起宽度」写 [data-bt-center] 的 margin-left，
+     皮肤只要把图标栏/顶栏的留白放在 frame 的 padding 里，它的相对算法就仍然成立。 */
+  grid-template-columns: revert !important;
+}
+body[data-cherry-skin][data-cherry-bot] [class*="sidebarCol"] { margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+body[data-cherry-skin][data-cherry-bot] [class*="centerCol"] {
+  background: var(--cherry-chrome) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-side="sidebar"],
+body[data-cherry-skin][data-cherry-bot] [data-side="rightbar"] {
+  display: revert !important; margin-left: 0 !important;
+}
+/* DS Bot 的加载遮罩（.bt-opening，z-index 30）与对话面板（.bt-pane，z-index 45）都会盖到外壳上，
+   自建图标栏与顶栏在共存模式下抬到它们之上，保证品牌位与图标始终可点。 */
+body[data-cherry-skin][data-cherry-bot] .cherry-rail,
+body[data-cherry-skin][data-cherry-bot] .cherry-tabbar { z-index: 55 !important; }
+
+/* 自建拖宽手柄与置顶区在 DS Bot 模式里没有位置（拖宽交回 DS Bot 自己的 .bt-leftcol-grip） */
+body[data-cherry-skin][data-cherry-bot] .cherry-resizer,
+body[data-cherry-skin][data-cherry-bot] .cherry-rb-resizer,
+body[data-cherry-skin][data-cherry-bot] #cherry-pins { display: none !important; }
+/* DS Bot 的两块面板：团队栏与对话区各成一张卡，正好是 Cherry 的「列表 + 对话」两栏，
+   所以整体右移 48px（让出图标栏）、下移 46px（让出顶栏），并补上皮肤圆角。 */
+body[data-cherry-skin][data-cherry-bot] .bt-leftcol {
+  left: var(--cherry-rail) !important;
+  top: var(--cherry-tab-h) !important;
+  bottom: var(--cherry-gap) !important;
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  border-right: 0.5px solid var(--cherry-divider) !important;
+  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
+  overflow: hidden !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-pane {
+  margin-left: var(--cherry-rail) !important;
+  top: var(--cherry-tab-h) !important;
+  right: var(--cherry-gap) !important;
+  bottom: var(--cherry-gap) !important;
+  background: var(--cherry-content) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
+  border-left: 0 !important;
+  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  overflow: hidden !important;
+}
+/* 会话标题行：DS Bot 的 .bt-head 就长在这条 header 里，定高会把它的内容挤没 */
+body[data-cherry-skin][data-cherry-bot] header[data-window-drag]:has([class*="titleCluster"]) {
+  height: auto !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+/* 顶栏视图标签行：DS Bot 模式下保留宿主原生行（.bt-head 依赖这一行的布局） */
+body[data-cherry-skin][data-cherry-bot] [class*="tabs"]:has(> [data-conversation-tabs]) {
+  visibility: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  margin: revert !important;
+  padding: revert !important;
+}
+/* 输入区：DS Bot 里沿用同一套「浅底分区、不画边框、聚焦无效果」的输入卡，但不再改宿主的内容宽度变量 */
+body[data-cherry-skin][data-cherry-bot] [data-composer-seat] {
+  background: transparent !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-composer-card] {
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  border: 0 !important;
+  border-radius: var(--cherry-radius-lg) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island) !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-composer-card]:focus-within {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* DS Bot 自己的聊天气泡：换成皮肤的气泡色与圆角 */
+body[data-cherry-skin][data-cherry-bot] .bt-bubble {
+  background: var(--cherry-bubble) !important;
+  border-radius: var(--cherry-radius) !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-ububble {
+  background: color-mix(in srgb, var(--cherry-accent) 12%, var(--cherry-content)) !important;
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1)) !important;
+  border-radius: var(--cherry-radius) !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-send {
+  background: var(--cherry-accent) !important;
+  color: #fff !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-send:not(:disabled):hover {
+  background: var(--cherry-accent-hover) !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-row {
+  border-radius: var(--cherry-radius-sm) !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-row:hover {
+  background: var(--cherry-row-active) !important;
+}
+
+/* 输入框文本层聚焦不画任何环（整块玻璃卡已说明这是输入区） */
+body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus-visible,
+body[data-cherry-skin] [data-composer-seat] textarea:focus-visible {
+  outline: none !important;
+}
+.cherry-resizer:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent);
+  outline-offset: 2px;
+}
+.cherry-sr-live { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 会话历史导航刻度条（TurnNavigator）从内容区左侧移到右侧 */
+body[data-cherry-skin] [data-cherry-nav] { left: auto !important; right: 12px !important; }
+body[data-cherry-skin] [data-cherry-nav] [class*="_mark"]::before {
+  left: auto !important;
+  right: 0 !important;
+  transform-origin: right center !important;
+}
+body[data-cherry-skin] [data-cherry-nav] [class*="_mark"]:focus-visible::after { inset: 0 0 0 auto !important; }
+body[data-cherry-skin] [data-cherry-nav] [class*="_preview"] {
+  left: auto !important;
+  right: calc(100% + 10px) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar { transition: none; }
+  body[data-cherry-skin] [class*="scrollBody"] { scroll-behavior: auto; }
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"],
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] { transition: none; }
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active { transform: none; }
+  .cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active { transform: none; }
+}
+/* 全屏会话宽度：纯 CSS 实现——切会话、拉窗口都即时生效，无闪跳、无逐帧脚本开销。
+   全屏时消息区、标题行内容、输入框统一左右各留 40px。 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"]:has([data-chat-flow-kind]) {
+  max-width: none !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scroll"]:not([class*="scrollBody"]):has([data-chat-flow-kind]) { padding-left: 40px !important; padding-right: 40px !important;
+}
+/* 输入框上方的消息等待区（会话滚动体）在右侧栏收起时也铺满整宽、与输入框同宽；右侧栏展开时保留宿主预留空间避免压字 */
+body[data-cherry-skin][data-cherry-conv-width="full"]:not([data-cherry-rb-open]) [class*="scrollBody"]:has([class*="composerStack"]:not([class*="Hero"])) { padding-right: 0 !important;
+}
+/* 标题行内容左边距对齐到 40px（titleCluster 原有 margin-left:-4，这里补到 36 → 净 40） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="titleCluster"] {
+  margin-left: var(--cherry-space-7) !important;
+}
+/* 输入框卡片跟随 40px 边距（仅会话内输入框；新会话首屏 composerHero 保持原生居中布局，避免目录/模式行被拉散） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [class*="_root"] { padding-left: 40px !important; padding-right: 40px !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] {
+  max-width: none !important;
+  width: 100% !important;
+}
+/* 全屏时卡片铺满整宽，底行（添加 / 权限 / 模型 / 发送）跟随卡片左右两端对齐：
+   左端是「添加 + 权限」，右端是「模型 + 发送」，两组各自内部间距统一 10px。
+   宿主默认组内间距是 12px，这里在全屏下收到 10px。
+   用后代选择器（不写直接子级）——宿主的底行可能隔着包裹层，直接子级选择器会漏。
+   同时把两组强制贴到各自端点、清掉可能存在的自动外边距，避免组内被拉开。 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] > [class*="_row"],
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] > div > [class*="_row"] {
+  justify-content: space-between !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] [class*="tools"] {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] [class*="modes"] {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  margin-left: 0 !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] [class*="trailing"] {
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-left: auto !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] [class*="standardControls"] {
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-left: 0 !important;
+}
+/* 消息排队区（QueueDock）在会话内全屏时与输入框卡片同宽（官方模式保持宿主默认的内收附着样式） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-queue-dock] {
+  width: calc(100% - 120px) !important;
+  max-width: none !important; padding-left: 0 !important; padding-right: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* 全屏时「我发的消息」气泡不再受宿主 70% 内容宽上限，按满列宽显示 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="userStack"] {
+  max-width: 100% !important;
+}
+/* 全屏时内容已铺满，隐藏宿主原生的左右宽度拖拽把手（否则中间会多出可拖的「调节」竖条） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
+  display: none !important;
+}
+/* 插件更新提示条：不强制刷新，用户点了才重新加载 */
+.cherry-update-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  z-index: 9999; border: 0.5px solid var(--dsw-alias-border-l2, var(--cherry-fb-line1));
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  color: var(--dsw-alias-label-primary, var(--cherry-fb-fg1));
+  font-size: var(--cherry-fs-body); line-height: 1; padding: var(--cherry-space-5) var(--cherry-space-7); border-radius: var(--cherry-radius-pill);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-popover); cursor: pointer;
+}
+.cherry-update-toast:hover { color: var(--cherry-accent); }
+/* ===== 深色模式整体校准 =====
+   深色下几个常见问题：①玻璃太透→面板发灰、文字对比掉（已在令牌里调实）；
+   ②分隔线/描边太淡→结构糊成一片；③代码块、引用块、表格这些正文块和底色贴太近；
+   ④滚动条在深色里几乎看不见。这里逐项补。 */
+body[data-cherry-skin][data-ds-dark-theme] {
+  /* 分隔线提亮一档，深色下结构才分得开 */
+  --cherry-divider: rgba(255, 255, 255, 0.16);
+  --cherry-tree-line: rgba(255, 255, 255, 0.20);
+  /* 悬停/选中底色提亮，深色下才有反馈 */
+  --cherry-row-active: rgba(255, 255, 255, 0.16);
+}
+/* 正文块：代码块、引用块、表格在深色里和底色拉开一档，边界清楚 */
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] pre,
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] blockquote,
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] table {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] blockquote {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+/* 行内代码：深色下给一点亮底，别和正文糊在一起 */
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] :not(pre) > code {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+/* 会话区滚动条在深色下同样隐藏（滚动能力保留） */
+/* 侧栏时间戳：深色下再提亮一点，别太淡 */
+body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #a8acb4 !important; }
+
+/* ====== 本轮修复：选中色 / 置顶行高 / 侧栏时间戳 / 窄窗会话列表开关 / 视图标签切换器 / 会话页签区分 ====== */
+body[data-cherry-skin] ::selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
+body[data-cherry-skin] ::-moz-selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
+
+/* 侧栏时间戳调深一点，别太淡 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="time"] { color: #63676f !important; }
+body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #9a9ea6 !important; }
+
+/* ===== 字体与排版美化（柔和版：只调字距 / 渲染 / 数字，不改字重） ===== */
+body[data-cherry-skin] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+/* 正文中文轻微字距，读起来更透气 */
+body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind] { letter-spacing: 0.012em; }
+/* 正文字重三档。宿主没有字重设置项：正文写死 400、加粗 600，中文字形在 400 下偏轻，
+   想要厚一点只能改皮肤。只动正文根节点的字重，标题、加粗、代码各自的口径不变。
+   必须压在 markdown 根节点上——宿主用 font 简写把 400 写死在那儿，改外层容器是无效的。 */
+body[data-cherry-skin][data-cherry-body-weight="medium"] [data-conversation-content] [class*="markdown"] { font-weight: 500 !important; }
+body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-content] [class*="markdown"] { font-weight: 600 !important; }
+/* 加粗在「较粗」档下再提一档，否则正文 600 会和加粗糊成一片，层级反而没了。 */
+body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-content] [class*="markdown"] :where(strong, b) { font-weight: 700 !important; }
+/* 代码不跟随正文：等宽字形本来就显重，跟着变粗会糊成一团。 */
+body[data-cherry-skin][data-cherry-body-weight] [data-conversation-content] [class*="markdown"] :where(pre, pre code) { font-weight: 400 !important; }
+/* 左栏目录名 / 会话标题 / 置顶条目：字重跟随「正文字重」设置，和会话区保持一致。
+   默认（normal）仍是 400；medium 跟到 500，bold 跟到 600。 */
+body[data-cherry-skin][data-cherry-body-weight="medium"] [class*="sidebarCol"] [class*="projectRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="medium"] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="medium"] .cherry-pin__label { font-weight: 500 !important; }
+body[data-cherry-skin][data-cherry-body-weight="bold"] [class*="sidebarCol"] [class*="projectRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="bold"] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="bold"] .cherry-pin__label { font-weight: 600 !important; }
+/* 时间 / 计数 / 角标 / 表格数字用等宽数字，纵向对齐更齐整 */
+body[data-cherry-skin] [class*="time"],
+body[data-cherry-skin] .cherry-pins__count,
+body[data-cherry-skin] .cherry-badge,
+body[data-cherry-skin] table td,
+body[data-cherry-skin] table th { font-variant-numeric: tabular-nums; }
+/* 导航 / 标题只做轻微字距微调，不加重字重 */
+body[data-cherry-skin] [role="treeitem"][data-row-key^="session:"] [class*="title"] { letter-spacing: 0.01em; }
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::before { letter-spacing: 0.03em; }
+body[data-cherry-skin] .cherry-pins__title { letter-spacing: 0.02em; }
+body[data-cherry-skin] .cherry-menu__item,
+body[data-cherry-skin] .cherry-moremenu__item { letter-spacing: 0.01em; }
+body[data-cherry-skin] .cherry-sec__title { letter-spacing: 0.01em; }
+/* 代码 / 行内代码统一等宽字形 */
+body[data-cherry-skin] code,
+body[data-cherry-skin] pre,
+body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }

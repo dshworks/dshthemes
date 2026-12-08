@@ -1,0 +1,498 @@
+/* sonruozimu/mbcc-console-wallpaper — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/sonruozimu/mbcc-console-wallpaper/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ---------- 壁纸层：直接改写聊天区的装饰底图 ---------- */
+html[data-mbcc-wall='on'] body[data-mbcc-console='on'] [class*='_centerCol'] [data-phase='active'],
+html[data-mbcc-wall='on'] body[data-mbcc-console='on'] [class*='_centerCol'] [data-phase='hero'] {
+  background-image:
+    linear-gradient(var(--mbcc-wall-veil, rgba(8, 8, 10, 0.18)), var(--mbcc-wall-veil, rgba(8, 8, 10, 0.18))),
+    var(--mbcc-wall-img) !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: var(--mbcc-wall-fit, cover) !important;
+  background-attachment: scroll !important;
+}
+html[data-mbcc-wall='on'] body[data-mbcc-console='on'] [class*='_centerCol'] [data-phase='active']::before,
+html[data-mbcc-wall='on'] body[data-mbcc-console='on'] [class*='_centerCol'] [data-phase='hero']::before {
+  opacity: 0.35;
+}
+
+/* ---------- 侧栏入口按钮（slot: sidebar.footer.action） ---------- */
+.mbcc-wall-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--dsw-alias-label-secondary, #8b93a0);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+.mbcc-wall-entry:hover {
+  color: var(--dsw-alias-label-primary, #e8e0d4);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #a32a22) 60%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #a32a22) 12%, transparent);
+}
+.mbcc-wall-entry.is-wide { justify-content: flex-start; }
+.mbcc-wall-entry svg { flex: none; opacity: 0.9; }
+.mbcc-wall-entry-label { white-space: nowrap; }
+
+/* ---------- 分节标题 ---------- */
+.mw-sec { padding: 18px 22px 4px; }
+.mw-sec-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8b93a0;
+}
+.mw-sec-h b { color: var(--dsw-alias-brand-primary, #a32a22); font-weight: 600; }
+.mw-sec-h i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232, 224, 212, 0.16), transparent); }
+
+/* ---------- 面板骨架 ---------- */
+#mbcc-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483190;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+#mbcc-wall.is-open { opacity: 1; pointer-events: auto; }
+#mbcc-wall .mw-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 8, 0.52);
+  backdrop-filter: blur(2px) saturate(0.85);
+}
+#mbcc-wall .mw-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 94vw);
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(15, 15, 19, 0.985), rgba(8, 8, 11, 0.995));
+  border-left: 1px solid rgba(163, 42, 34, 0.55);
+  box-shadow: -28px 0 70px rgba(0, 0, 0, 0.62);
+  transform: translateX(20px);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #d9d3c7;
+}
+#mbcc-wall.is-open .mw-panel { transform: none; }
+#mbcc-wall .mw-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 120px;
+  background: linear-gradient(180deg, #e04b3a, transparent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+#mbcc-wall .mw-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 22px 16px;
+  border-bottom: 1px solid rgba(232, 224, 212, 0.1);
+  background: linear-gradient(180deg, rgba(163, 42, 34, 0.07), transparent);
+}
+#mbcc-wall .mw-title {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 19px;
+  letter-spacing: 0.1em;
+  color: #e8e0d4;
+}
+#mbcc-wall .mw-title em {
+  display: block;
+  margin-top: 5px;
+  font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: #6e8296;
+}
+#mbcc-wall .mw-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 26px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 42, 34, 0.55) transparent;
+}
+#mbcc-wall .mw-body::-webkit-scrollbar { width: 6px; }
+#mbcc-wall .mw-body::-webkit-scrollbar-thumb { background: rgba(163, 42, 34, 0.5); }
+
+/* ---------- 按钮 ---------- */
+#mbcc-wall button { font-family: inherit; }
+#mbcc-wall .mw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: transparent;
+  border: 1px solid rgba(169, 199, 180, 0.26);
+  border-radius: 1px;
+  color: #a9c7b4;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+#mbcc-wall .mw-btn:hover {
+  color: #e8e0d4;
+  border-color: rgba(224, 75, 58, 0.7);
+  background: rgba(224, 75, 58, 0.1);
+}
+#mbcc-wall .mw-btn.is-primary {
+  border-color: rgba(224, 75, 58, 0.75);
+  color: #f0e7db;
+  background: linear-gradient(180deg, rgba(163, 42, 34, 0.32), rgba(163, 42, 34, 0.14));
+}
+#mbcc-wall .mw-btn.is-primary:hover { background: rgba(224, 75, 58, 0.28); }
+
+/* ---------- 主题卡 ---------- */
+#mbcc-wall .mw-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#mbcc-wall .mw-theme {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 1px solid rgba(232, 224, 212, 0.13);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+#mbcc-wall .mw-theme:hover { border-color: rgba(224, 75, 58, 0.55); }
+#mbcc-wall .mw-theme.is-on { border-color: rgba(224, 75, 58, 0.9); }
+#mbcc-wall .mw-theme.is-on::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 16px 16px 0;
+  border-color: transparent #e04b3a transparent transparent;
+}
+#mbcc-wall .mw-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #121216;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(0.96);
+}
+#mbcc-wall .mw-thumb.is-none {
+  background-image:
+    linear-gradient(135deg, rgba(163, 42, 34, 0.16), transparent 60%),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 9px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: #6e8296;
+}
+#mbcc-wall .mw-theme-name {
+  display: block;
+  padding: 7px 9px 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #cfc9bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mbcc-wall .mw-theme.is-on .mw-theme-name { color: #f0e7db; }
+#mbcc-wall .mw-del {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background: rgba(8, 8, 11, 0.72);
+  color: #e0a89f;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+#mbcc-wall .mw-theme:hover .mw-del { opacity: 1; }
+#mbcc-wall .mw-del:hover { color: #fff; border-color: #e04b3a; background: rgba(163, 42, 34, 0.85); }
+#mbcc-wall .mw-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed rgba(169, 199, 180, 0.28);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.015);
+  color: #8fa9b8;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+#mbcc-wall .mw-add:hover {
+  border-color: rgba(224, 75, 58, 0.75);
+  color: #f0e7db;
+  background: rgba(224, 75, 58, 0.08);
+}
+#mbcc-wall .mw-add span.plus { font-size: 22px; line-height: 1; font-weight: 300; }
+#mbcc-wall input[type='file'] { display: none; }
+
+/* ---------- 行控件 ---------- */
+#mbcc-wall .mw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 38px;
+  padding: 0 22px;
+  font-size: 12.5px;
+  color: #cfc9bd;
+}
+#mbcc-wall .mw-row + .mw-row { border-top: 1px solid rgba(232, 224, 212, 0.07); }
+#mbcc-wall .mw-row .mw-hint {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #6e8296;
+}
+#mbcc-wall .mw-slide { padding: 4px 22px 14px; }
+#mbcc-wall input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+#mbcc-wall input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #a32a22 var(--fill, 50%), rgba(232, 224, 212, 0.16) var(--fill, 50%));
+}
+#mbcc-wall input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -3.5px;
+  background: #e04b3a;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(224, 75, 58, 0.16);
+}
+#mbcc-wall .mw-seg { display: inline-flex; border: 1px solid rgba(169, 199, 180, 0.22); }
+#mbcc-wall .mw-seg button {
+  padding: 4px 11px;
+  background: transparent;
+  border: 0;
+  color: #8fa9b8;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+#mbcc-wall .mw-seg button + button { border-left: 1px solid rgba(169, 199, 180, 0.18); }
+#mbcc-wall .mw-seg button.is-on { background: rgba(163, 42, 34, 0.32); color: #f0e7db; }
+#mbcc-wall .mw-switch {
+  position: relative;
+  width: 32px;
+  height: 16px;
+  flex: none;
+  border: 1px solid rgba(169, 199, 180, 0.3);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+#mbcc-wall .mw-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7d8794;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+#mbcc-wall .mw-switch[aria-pressed='true'] { background: rgba(163, 42, 34, 0.45); border-color: #e04b3a; }
+#mbcc-wall .mw-switch[aria-pressed='true']::after { transform: translateX(16px); background: #f0e7db; }
+#mbcc-wall .mw-swatches { display: inline-flex; gap: 7px; }
+#mbcc-wall .mw-swatch {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--c);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+#mbcc-wall .mw-swatch.is-on { outline: 1px solid #e8e0d4; outline-offset: 2px; }
+#mbcc-wall .mw-foot {
+  display: flex;
+  gap: 8px;
+  padding: 16px 22px 0;
+  border-top: 1px solid rgba(232, 224, 212, 0.1);
+  margin-top: 16px;
+}
+#mbcc-wall .mw-note {
+  padding: 10px 22px 0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 9.5px;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: #5f6b77;
+}
+
+/* ---------- 视频开屏 ---------- */
+#mbcc-boot .boot-video { position: absolute; inset: 0; background: #000; overflow: hidden; }
+#mbcc-boot .boot-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.04);
+}
+#mbcc-boot .boot-media-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px);
+}
+#mbcc-boot .boot-media-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(224, 75, 58, 0.07), transparent);
+  animation: mbcc-scan 7s linear infinite;
+}
+@keyframes mbcc-scan {
+  0% { top: -22%; }
+  100% { top: 100%; }
+}
+#mbcc-boot .boot-media-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0 34px, transparent 34px calc(100% - 34px), rgba(0, 0, 0, 0.92) calc(100% - 34px)),
+    radial-gradient(90% 70% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.62) 100%);
+}
+#mbcc-boot .boot-hud {
+  position: absolute;
+  inset: 44px 34px;
+  pointer-events: none;
+  color: #cfd8d2;
+  font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+#mbcc-boot .hud-tl { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 10px; }
+#mbcc-boot .hud-tl img { width: 34px; height: 34px; opacity: 0.92; }
+#mbcc-boot .hud-tl b { display: block; font-size: 12px; letter-spacing: 0.32em; color: #e8e0d4; font-weight: 500; }
+#mbcc-boot .hud-tl span { display: block; margin-top: 3px; font-size: 8.5px; color: #6e8296; }
+#mbcc-boot .hud-tr {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e05a4e;
+}
+#mbcc-boot .hud-tr .rec {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e04b3a;
+  animation: mbcc-rec 1.4s steps(1, end) infinite;
+}
+@keyframes mbcc-rec { 50% { opacity: 0.15; } }
+#mbcc-boot .hud-tr .tc { color: #a9c7b4; letter-spacing: 0.18em; }
+#mbcc-boot .hud-bl {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: #8fa9b8;
+}
+#mbcc-boot .hud-br {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+#mbcc-boot .hud-br button {
+  padding: 5px 10px;
+  background: rgba(8, 8, 11, 0.55);
+  border: 1px solid rgba(169, 199, 180, 0.3);
+  color: #a9c7b4;
+  font-family: inherit;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+#mbcc-boot .hud-br button:hover { color: #f0e7db; border-color: #e04b3a; }
+#mbcc-boot .boot-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(232, 224, 212, 0.08);
+}
+#mbcc-boot .boot-progress i {
+  display: block;
+  height: 100%;
+  width: var(--vp, 0%);
+  background: linear-gradient(90deg, #a32a22, #e04b3a);
+  box-shadow: 0 0 12px rgba(224, 75, 58, 0.5);
+  transition: width 220ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  #mbcc-boot .boot-media-scan { display: none; }
+}

@@ -1,0 +1,157 @@
+/* sleeping112/dsh-spend-wallpaper — lib/client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/sleeping112/dsh-spend-wallpaper/main/lib/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+html[data-dswp] { overflow: hidden; }
+html[data-dswp] body { background-color: transparent !important; }
+  position: fixed; inset: 0; z-index: -1;
+  pointer-events: none; user-select: none;
+  overflow: hidden; contain: strict;
+  transition: opacity var(--dswp-fade, 600ms) ease;
+} opacity: 0; }
+  position: absolute; inset: 0; overflow: hidden;
+  filter: blur(var(--dswp-blur, 0px)) saturate(1.18) contrast(1.04);
+  transform: scale(var(--dswp-scale, 1.02));
+  transform-origin: center;
+}
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  opacity: 0; transition: opacity var(--dswp-fade, 600ms) ease;
+  will-change: opacity;
+} opacity: 1; }
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, transparent 40%, var(--dswp-scrim-2, rgba(0,0,0,.18)) 100%),
+    linear-gradient(180deg, transparent 0%, var(--dswp-scrim, rgba(0,0,0,.28)) 100%);
+  filter: blur(var(--dswp-scrim-blur, 0px));
+}
+html[data-dswp-mode="full"] body {
+  background-color: transparent !important;
+  background-image: none !important;
+  --dsw-alias-bg-base: var(--dswp-surface, rgba(9, 13, 22, .55)) !important;
+  --dsw-specific-sidebar-fill: var(--dswp-sidebar, rgba(9, 13, 22, .75)) !important;
+  /* Chat composer + attachment/file cards. */
+  --dsw-specific-input-major: var(--dswp-composer, rgba(9, 13, 22, .6)) !important;
+  /* File-edit / result cards and layered panels. */
+  --dsw-alias-bg-layer-1: var(--dswp-card, rgba(9, 13, 22, .66)) !important;
+  --dsw-alias-bg-layer-2: var(--dswp-card, rgba(9, 13, 22, .66)) !important;
+  /* Code blocks and the file/document edit viewer. */
+  --dsw-alias-markdown-code-block: var(--dswp-code, rgba(9, 13, 22, .6)) !important;
+  --dsw-alias-bg-document-preview: var(--dswp-document, rgba(9, 13, 22, .7)) !important;
+  --dsw-alias-bg-module-platform: var(--dswp-card, rgba(9, 13, 22, .66)) !important;
+}
+
+/* The Windows desktop preload measures a hidden probe element to paint the
+   native caption (min/max/close) overlay. Making that probe transparent makes
+   the native buttons sit directly on the wallpaper; the in-app titlebar strip
+   is also made transparent so it does not put an opaque band under them. */
+body > span[style*="--dsw-specific-sidebar-fill"] {
+  background-color: transparent !important;
+}
+html[data-dswp-mode="full"][data-windows-titlebar] body > div [class*="_frame"]:before {
+  background: transparent !important;
+}
+html[data-dswp-mode="full"][data-windows-titlebar] [class*="_frame"]:has(> [class*="_sidebarCol"]) {
+  background: transparent !important;
+}
+
+#dswp-quick {
+  position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(20, 26, 40, .72);
+  color: #fff; font-size: 21px; line-height: 1;
+  cursor: grab; touch-action: none; user-select: none;
+  pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(10px);
+  transition: transform .15s ease, background .15s ease;
+}
+#dswp-quick:hover { transform: translateY(-1px) scale(1.05); background: rgba(36, 46, 70, .82); }
+#dswp-quick.dswp-dragging { cursor: grabbing; transform: none; transition: none; }
+#dswp-panel {
+  position: fixed; right: 18px; bottom: 70px; z-index: 2147483000;
+  width: 304px; max-height: calc(100vh - 120px); overflow: auto;
+  max-width: calc(100vw - 36px);
+  padding: 14px 14px 12px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(18, 23, 36, .9);
+  color: #eef2fb; pointer-events: auto;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .4);
+  backdrop-filter: blur(18px);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+#dswp-panel[hidden] { display: none; }
+#dswp-panel .dswp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#dswp-panel .dswp-title { font-weight: 600; font-size: 14px; }
+#dswp-panel .dswp-close {
+  background: transparent; border: none; color: #aab6cc; font-size: 16px;
+  cursor: pointer; padding: 0 2px; line-height: 1;
+}
+#dswp-panel .dswp-meta { color: #9fabc2; font-size: 12px; margin-bottom: 10px; }
+#dswp-panel .dswp-section { margin: 10px 0; }
+#dswp-panel .dswp-label { color: #8e9bb2; font-size: 11px; letter-spacing: .04em; margin-bottom: 5px; }
+#dswp-panel .dswp-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#dswp-panel .dswp-chip {
+  flex: 1 1 auto; min-width: 64px; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+  color: #e7edfa; cursor: pointer; font-size: 12px;
+}
+#dswp-panel .dswp-chip[data-active="1"] {
+  background: rgba(106, 158, 255, .32);
+  border-color: rgba(140, 180, 255, .7);
+  color: #fff;
+}
+#dswp-panel .dswp-chip:disabled { opacity: .45; cursor: default; }
+#dswp-panel .dswp-actions { display: flex; gap: 6px; margin-top: 12px; }
+#dswp-panel .dswp-action {
+  flex: 1; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+#dswp-panel .dswp-action.primary { background: #4d7ef0; border-color: #4d7ef0; }
+#dswp-panel .dswp-status { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); color: #9fabc2; font-size: 12px; }
+#dswp-panel .dswp-slider { margin: 7px 0; }
+#dswp-panel .dswp-threshold-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+#dswp-panel .dswp-threshold {
+  width: 92px; padding: 4px 6px; border-radius: 6px; font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #fff;
+}
+#dswp-panel .dswp-scene-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; }
+#dswp-panel .dswp-scene-name {
+  flex: 1 1 auto; min-width: 0; padding: 4px 6px; border-radius: 6px; font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: #eef2fb;
+}
+#dswp-panel .dswp-scene-name::placeholder { color: #7f8ca6; }
+#dswp-panel .dswp-param {
+  width: 112px; padding: 4px 6px; border-radius: 6px; font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #fff;
+}
+#dswp-panel .dswp-scene-label { font-size: 12px; color: #dfe7f8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dswp-panel .dswp-scene-actions { display: flex; gap: 5px; flex: 0 0 auto; }
+#dswp-panel .dswp-scene-display {
+  margin: 2px 0 8px; padding: 6px 8px 8px; border-radius: 8px;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+}
+#dswp-panel .dswp-scene-actions .dswp-action { flex: 0 0 auto; padding: 4px 8px; }
+#dswp-panel .dswp-slider-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+#dswp-panel .dswp-value { color: #cfdaf2; font-size: 11px; font-variant-numeric: tabular-nums; }
+#dswp-panel .dswp-range {
+  width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+  border-radius: 2px; background: rgba(255, 255, 255, .18); outline: none; cursor: pointer;
+}
+#dswp-panel .dswp-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+  background: #7aa2ff; border: 1px solid rgba(255, 255, 255, .7);
+}
+#dswp-panel .dswp-range::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%; background: #7aa2ff;
+  border: 1px solid rgba(255, 255, 255, .7);
+}
+@media (prefers-reduced-motion: reduce) {
+  #dswp-quick { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) { transition: none !important; }
+}
+@media (prefers-contrast: more) { background: rgba(0, 0, 0, .72); }
+}

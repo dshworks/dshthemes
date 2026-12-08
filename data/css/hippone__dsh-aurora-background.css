@@ -1,0 +1,459 @@
+/* hippone/dsh-aurora-background — client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/hippone/dsh-aurora-background/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ============================================================
+   Aurora background — plugin-owned global artwork and row chrome
+   ============================================================ */
+
+html[data-dsh-aurora] {
+  background-color: transparent;
+  --aurora-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.16'/%3E%3C/svg%3E");
+  --aurora-star-opacity: 0.24;
+}
+
+html[data-dsh-aurora] body {
+  isolation: isolate;
+  background-color: transparent;
+}
+
+/* Open the Conversation to the artwork: the column keeps its own veil while
+   the conversation shell stops painting a second one, so the aurora reads
+   behind the transcript, the blank home, and the composer. The data-phase
+   attribute is the Conversation root's own contract, present in every phase. */
+html[data-dsh-aurora] [data-phase='hero'],
+html[data-dsh-aurora] [data-phase='settling'],
+html[data-dsh-aurora] [data-phase='active'] {
+  background-color: transparent;
+}
+
+html[data-dsh-aurora]::before,
+html[data-dsh-aurora]::after,
+html[data-dsh-aurora] body::before,
+html[data-dsh-aurora] body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+/* Ground: palette wash, vignette relief, and a whisper of film grain. */
+html[data-dsh-aurora]::before {
+  inset: 0;
+  background-image: var(--aurora-base), var(--aurora-grain);
+  background-repeat: no-repeat, repeat;
+  background-size: cover, 180px 180px;
+  background-blend-mode: normal, soft-light;
+}
+
+/* Star field: sits behind the ribbons, so the aurora reads in front of it. */
+html[data-dsh-aurora]::after {
+  inset: 0;
+  background-image: var(--aurora-stars);
+  background-size: 340px 300px;
+  opacity: var(--aurora-star-opacity);
+  animation: dsh-aurora-twinkle 7s ease-in-out infinite;
+}
+
+/* Curtain A: big soft ribbons swinging across the window. */
+html[data-dsh-aurora] body::before {
+  inset: -16vmax;
+  background-image: var(--aurora-blobs-a);
+  background-size: 100% 100%;
+  animation: dsh-aurora-drift-a 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Curtain B: a slow orbit carrying the bright nuclei and the sweep. */
+html[data-dsh-aurora] body::after {
+  inset: -24vmax;
+  background-image: var(--aurora-sweep), var(--aurora-blobs-b);
+  background-size: 100% 100%, 100% 100%;
+  animation: dsh-aurora-orbit-b 120s linear infinite;
+  will-change: transform;
+}
+
+html[data-dsh-aurora][data-dsh-aurora-scheme='dark'] body::after {
+  mix-blend-mode: screen;
+}
+
+html[data-dsh-aurora][data-dsh-aurora-motion='off']::after,
+html[data-dsh-aurora][data-dsh-aurora-motion='off'] body::before,
+html[data-dsh-aurora][data-dsh-aurora-motion='off'] body::after {
+  animation: none;
+  will-change: auto;
+}
+
+/* ---------- Aurora (teal / violet / rose) ---------- */
+
+html[data-dsh-aurora='aurora'] {
+  --aurora-base:
+    radial-gradient(120% 100% at 8% -18%, #dbeafe 0%, rgba(250, 248, 243, 0) 58%),
+    radial-gradient(100% 90% at 96% -6%, #ede9fe 0%, rgba(250, 248, 243, 0) 54%),
+    radial-gradient(130% 110% at 50% 116%, #ccfbf1 0%, rgba(250, 248, 243, 0) 60%),
+    radial-gradient(140% 120% at 50% 45%, rgba(250, 248, 243, 0) 45%, rgba(78, 68, 58, 0.07) 100%),
+    linear-gradient(175deg, #faf8f3 0%, #f4f1ea 55%, #fbf9f5 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 18% 26%, rgba(45, 212, 191, 0.44) 0%, rgba(45, 212, 191, 0) 100%),
+    radial-gradient(50% 46% at 78% 44%, rgba(139, 92, 246, 0.38) 0%, rgba(139, 92, 246, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 60% 24%, rgba(244, 114, 182, 0.32) 0%, rgba(244, 114, 182, 0) 100%),
+    radial-gradient(44% 42% at 26% 74%, rgba(56, 189, 248, 0.34) 0%, rgba(56, 189, 248, 0) 100%),
+    radial-gradient(12% 11% at 30% 30%, rgba(45, 212, 191, 0.34) 0%, rgba(45, 212, 191, 0) 100%),
+    radial-gradient(10% 9% at 72% 68%, rgba(139, 92, 246, 0.3) 0%, rgba(139, 92, 246, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(45, 212, 191, 0.16) 24deg,
+      rgba(124, 92, 255, 0.15) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(236, 72, 153, 0.12) 222deg,
+      rgba(56, 189, 248, 0.14) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+html[data-dsh-aurora='aurora'][data-dsh-aurora-scheme='dark'] {
+  --aurora-star-opacity: 0.8;
+  --aurora-base:
+    radial-gradient(120% 100% at 8% -18%, #172554 0%, rgba(7, 8, 16, 0) 56%),
+    radial-gradient(100% 90% at 96% -6%, #3b0764 0%, rgba(7, 8, 16, 0) 52%),
+    radial-gradient(130% 110% at 50% 118%, #042f2e 0%, rgba(7, 8, 16, 0) 58%),
+    radial-gradient(150% 130% at 50% 42%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.45) 100%),
+    linear-gradient(175deg, #05060c 0%, #070812 52%, #05060b 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 18% 26%, rgba(45, 212, 191, 0.62) 0%, rgba(45, 212, 191, 0) 100%),
+    radial-gradient(50% 46% at 78% 44%, rgba(124, 92, 255, 0.58) 0%, rgba(124, 92, 255, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 60% 24%, rgba(236, 72, 153, 0.44) 0%, rgba(236, 72, 153, 0) 100%),
+    radial-gradient(44% 42% at 26% 74%, rgba(56, 189, 248, 0.44) 0%, rgba(56, 189, 248, 0) 100%),
+    radial-gradient(12% 11% at 30% 30%, rgba(140, 255, 236, 0.55) 0%, rgba(140, 255, 236, 0) 100%),
+    radial-gradient(10% 9% at 72% 68%, rgba(196, 181, 253, 0.45) 0%, rgba(196, 181, 253, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(45, 212, 191, 0.26) 24deg,
+      rgba(124, 92, 255, 0.24) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(236, 72, 153, 0.18) 222deg,
+      rgba(56, 189, 248, 0.2) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+/* ---------- Nebula (indigo / magenta / amber) ---------- */
+
+html[data-dsh-aurora='nebula'] {
+  --aurora-base:
+    radial-gradient(120% 100% at 6% -16%, #e9e2ff 0%, rgba(250, 248, 246, 0) 58%),
+    radial-gradient(100% 90% at 98% -6%, #ffe4f1 0%, rgba(250, 248, 246, 0) 54%),
+    radial-gradient(130% 110% at 50% 118%, #ffe9c9 0%, rgba(250, 248, 246, 0) 58%),
+    radial-gradient(140% 120% at 50% 45%, rgba(250, 248, 246, 0) 45%, rgba(70, 60, 78, 0.07) 100%),
+    linear-gradient(175deg, #faf9f6 0%, #f4f1f6 55%, #fbf9f6 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 20% 28%, rgba(139, 92, 246, 0.44) 0%, rgba(139, 92, 246, 0) 100%),
+    radial-gradient(50% 46% at 76% 42%, rgba(217, 70, 239, 0.36) 0%, rgba(217, 70, 239, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 58% 26%, rgba(245, 158, 11, 0.3) 0%, rgba(245, 158, 11, 0) 100%),
+    radial-gradient(44% 42% at 24% 74%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 100%),
+    radial-gradient(12% 11% at 32% 30%, rgba(139, 92, 246, 0.32) 0%, rgba(139, 92, 246, 0) 100%),
+    radial-gradient(10% 9% at 70% 68%, rgba(217, 70, 239, 0.28) 0%, rgba(217, 70, 239, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(139, 92, 246, 0.17) 24deg,
+      rgba(217, 70, 239, 0.14) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(245, 158, 11, 0.1) 222deg,
+      rgba(56, 189, 248, 0.1) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+html[data-dsh-aurora='nebula'][data-dsh-aurora-scheme='dark'] {
+  --aurora-star-opacity: 0.88;
+  --aurora-base:
+    radial-gradient(120% 100% at 6% -16%, #2e1065 0%, rgba(5, 4, 12, 0) 56%),
+    radial-gradient(100% 90% at 98% -6%, #4a044e 0%, rgba(5, 4, 12, 0) 52%),
+    radial-gradient(130% 110% at 50% 118%, #0e7490 0%, rgba(5, 4, 12, 0) 56%),
+    radial-gradient(150% 130% at 50% 42%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(175deg, #05040c 0%, #070610 52%, #05040b 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 20% 28%, rgba(217, 70, 239, 0.5) 0%, rgba(217, 70, 239, 0) 100%),
+    radial-gradient(52% 48% at 76% 44%, rgba(99, 102, 241, 0.62) 0%, rgba(99, 102, 241, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 58% 26%, rgba(245, 158, 11, 0.36) 0%, rgba(245, 158, 11, 0) 100%),
+    radial-gradient(44% 42% at 24% 74%, rgba(34, 211, 238, 0.42) 0%, rgba(34, 211, 238, 0) 100%),
+    radial-gradient(12% 11% at 32% 30%, rgba(240, 171, 252, 0.5) 0%, rgba(240, 171, 252, 0) 100%),
+    radial-gradient(10% 9% at 70% 68%, rgba(99, 102, 241, 0.45) 0%, rgba(99, 102, 241, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(217, 70, 239, 0.24) 24deg,
+      rgba(99, 102, 241, 0.26) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(245, 158, 11, 0.14) 222deg,
+      rgba(34, 211, 238, 0.16) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+/* ---------- Sakura (rose / peach / lilac) ---------- */
+
+html[data-dsh-aurora='sakura'] {
+  --aurora-base:
+    radial-gradient(120% 100% at 8% -16%, #ffe4e6 0%, rgba(255, 249, 246, 0) 58%),
+    radial-gradient(100% 90% at 96% -6%, #ffe8d6 0%, rgba(255, 249, 246, 0) 54%),
+    radial-gradient(130% 110% at 50% 118%, #e0f2f1 0%, rgba(255, 249, 246, 0) 58%),
+    radial-gradient(140% 120% at 50% 45%, rgba(255, 249, 246, 0) 45%, rgba(90, 66, 72, 0.07) 100%),
+    linear-gradient(175deg, #fff9f6 0%, #fbf1ee 55%, #fffaf7 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 18% 26%, rgba(244, 114, 182, 0.4) 0%, rgba(244, 114, 182, 0) 100%),
+    radial-gradient(50% 46% at 76% 44%, rgba(251, 146, 60, 0.34) 0%, rgba(251, 146, 60, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 60% 24%, rgba(167, 139, 250, 0.3) 0%, rgba(167, 139, 250, 0) 100%),
+    radial-gradient(44% 42% at 24% 74%, rgba(45, 212, 191, 0.26) 0%, rgba(45, 212, 191, 0) 100%),
+    radial-gradient(12% 11% at 30% 30%, rgba(244, 114, 182, 0.32) 0%, rgba(244, 114, 182, 0) 100%),
+    radial-gradient(10% 9% at 72% 68%, rgba(251, 146, 60, 0.26) 0%, rgba(251, 146, 60, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(244, 114, 182, 0.16) 24deg,
+      rgba(251, 146, 60, 0.12) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(167, 139, 250, 0.12) 222deg,
+      rgba(45, 212, 191, 0.1) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+html[data-dsh-aurora='sakura'][data-dsh-aurora-scheme='dark'] {
+  --aurora-star-opacity: 0.72;
+  --aurora-base:
+    radial-gradient(120% 100% at 8% -16%, #4c0519 0%, rgba(12, 7, 16, 0) 56%),
+    radial-gradient(100% 90% at 96% -6%, #1e1b4b 0%, rgba(12, 7, 16, 0) 52%),
+    radial-gradient(130% 110% at 50% 118%, #164e63 0%, rgba(12, 7, 16, 0) 56%),
+    radial-gradient(150% 130% at 50% 42%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.46) 100%),
+    linear-gradient(175deg, #0c0710 0%, #100a14 52%, #0b0710 100%);
+  --aurora-blobs-a:
+    radial-gradient(46% 44% at 18% 26%, rgba(244, 114, 182, 0.6) 0%, rgba(244, 114, 182, 0) 100%),
+    radial-gradient(50% 46% at 76% 44%, rgba(251, 146, 60, 0.4) 0%, rgba(251, 146, 60, 0) 100%);
+  --aurora-blobs-b:
+    radial-gradient(42% 40% at 60% 24%, rgba(167, 139, 250, 0.44) 0%, rgba(167, 139, 250, 0) 100%),
+    radial-gradient(44% 42% at 24% 74%, rgba(45, 212, 191, 0.32) 0%, rgba(45, 212, 191, 0) 100%),
+    radial-gradient(12% 11% at 30% 30%, rgba(249, 168, 212, 0.52) 0%, rgba(249, 168, 212, 0) 100%),
+    radial-gradient(10% 9% at 72% 68%, rgba(196, 181, 253, 0.4) 0%, rgba(196, 181, 253, 0) 100%);
+  --aurora-sweep:
+    conic-gradient(from 0deg at 52% 48%,
+      rgba(0, 0, 0, 0) 0deg,
+      rgba(244, 114, 182, 0.26) 24deg,
+      rgba(251, 146, 60, 0.16) 52deg,
+      rgba(0, 0, 0, 0) 86deg,
+      rgba(0, 0, 0, 0) 190deg,
+      rgba(167, 139, 250, 0.2) 222deg,
+      rgba(45, 212, 191, 0.14) 254deg,
+      rgba(0, 0, 0, 0) 288deg);
+}
+
+/* Star field: light schemes keep only a faint dusting. */
+html[data-dsh-aurora] {
+  --aurora-stars:
+    radial-gradient(1.5px 1.5px at 28px 42px, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.1px 1.1px at 118px 24px, rgba(200, 225, 255, 0.8), rgba(200, 225, 255, 0) 100%),
+    radial-gradient(1.2px 1.2px at 206px 96px, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 300px 58px, rgba(190, 215, 255, 0.65), rgba(190, 215, 255, 0) 100%),
+    radial-gradient(1.4px 1.4px at 62px 168px, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 158px 208px, rgba(215, 230, 255, 0.7), rgba(215, 230, 255, 0) 100%),
+    radial-gradient(1.3px 1.3px at 262px 178px, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 330px 236px, rgba(200, 220, 255, 0.6), rgba(200, 220, 255, 0) 100%),
+    radial-gradient(1.2px 1.2px at 96px 268px, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 18px 220px, rgba(205, 225, 255, 0.6), rgba(205, 225, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 178px 130px, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 244px 262px, rgba(220, 235, 255, 0.6), rgba(220, 235, 255, 0) 100%);
+}
+
+@keyframes dsh-aurora-drift-a {
+  0%, 100% { transform: translate3d(-6%, -2%, 0) rotate(-5deg) scale(1.02); }
+  50% { transform: translate3d(6%, 3%, 0) rotate(7deg) scale(1.16); }
+}
+
+@keyframes dsh-aurora-orbit-b {
+  from { transform: rotate(0deg) scale(1.07); }
+  to { transform: rotate(360deg) scale(1.07); }
+}
+
+@keyframes dsh-aurora-twinkle {
+  0%, 100% { opacity: calc(var(--aurora-star-opacity) * 0.45); }
+  50% { opacity: var(--aurora-star-opacity); }
+}
+
+/* ---------- Hero whale: an occasional leap ---------- */
+
+/* Independent transform properties on purpose: the host's hover swim animates
+   transform on the same mark, so a leap composes with a swim instead of
+   replacing it. The hitbox stays put, keeping hover detection stationary. */
+@keyframes dsh-whale-leap {
+  0%, 36% { translate: 0 0; rotate: 0deg; scale: 1; }
+  38% { translate: 0 2px; rotate: 0deg; scale: 1.04 0.9; }
+  42% { translate: -2px -30px; rotate: -14deg; scale: 0.98 1.05; }
+  46% { translate: -6px -36px; rotate: -2deg; scale: 1; }
+  50% { translate: 2px -18px; rotate: 12deg; scale: 1; }
+  53% { translate: 4px 0; rotate: 0deg; scale: 1.04 0.9; }
+  56%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+html[data-dsh-aurora] [data-slot='conversation.hero.brand.mark'] > svg {
+  animation: dsh-whale-leap var(--dsh-whale-cycle, 17s) cubic-bezier(0.36, 0.07, 0.19, 0.97) var(--dsh-whale-delay, 0s) infinite;
+  will-change: translate, rotate, scale;
+}
+
+html[data-dsh-aurora][data-dsh-aurora-motion='off'] [data-slot='conversation.hero.brand.mark'] > svg {
+  animation: none;
+  will-change: auto;
+}
+
+/* ---------- General Settings row ---------- */
+
+.dsh-aurora {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.dsh-aurora-title {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.dsh-aurora-description {
+  margin-top: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dsh-aurora-options {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dsh-aurora-chip {
+  box-sizing: border-box;
+  flex: 1 1 108px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .dsh-aurora-chip:hover:not(.dsh-aurora-chip-selected) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.dsh-aurora-chip-selected {
+  border-color: var(--dsw-alias-border-selected);
+  background: var(--dsw-alias-bg-module-platform);
+}
+
+.dsh-aurora-chip-art {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--dsw-radius-sm);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+
+.dsh-aurora-chip-art[data-variant='aurora'] {
+  background-image: linear-gradient(135deg, #0b1b2e 0%, #12796f 42%, #6d4bff 76%, #ff5ca8 100%);
+}
+
+.dsh-aurora-chip-art[data-variant='nebula'] {
+  background-image: linear-gradient(135deg, #0a0618 0%, #3b1e8f 42%, #c026d3 78%, #f59e0b 100%);
+}
+
+.dsh-aurora-chip-art[data-variant='sakura'] {
+  background-image: linear-gradient(135deg, #2a0f1a 0%, #c2476b 44%, #f7a8b8 78%, #ffd9c2 100%);
+}
+
+.dsh-aurora-chip-art[data-variant='off'] {
+  background-image: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+}
+
+.dsh-aurora-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-aurora-motion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dsh-aurora-switch {
+  position: relative;
+  flex: none;
+  box-sizing: content-box;
+  width: 32px;
+  height: 16px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dsw-alias-border-l3);
+  cursor: pointer;
+  transition: background var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.dsh-aurora-switch:focus-visible {
+  outline-offset: 2px;
+}
+
+.dsh-aurora-switch[aria-checked='true'] {
+  background: var(--dsw-alias-brand-primary);
+}
+
+.dsh-aurora-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-switch-thumb);
+  transition: transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.dsh-aurora-switch[aria-checked='true'] .dsh-aurora-knob {
+  transform: translateX(16px);
+}
+
+@media (max-width: 767px) {
+  .dsh-aurora-chip {
+    flex: 1 1 0;
+    padding: 8px 6px;
+    gap: 6px;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,607 @@
+/* bin9317/dsh-theme-mac-platinum — theme.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/bin9317/dsh-theme-mac-platinum/main/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+html[data-dsh-platinum] body {
+  --platinum-paper: #f8f7f3;
+  --platinum-panel: #c9c8c6;
+  --platinum-raised: #e0dfdc;
+  --platinum-composer: #fff;
+  --platinum-rule: #aaa9a6;
+  --platinum-edge: #767474;
+  --platinum-glint: #fff;
+  --platinum-ink: #27272e;
+  --platinum-muted: #565661;
+  --platinum-accent: #524777;
+  --platinum-action: #5a4e81;
+  --platinum-button: #5a4e81;
+  --platinum-accent-hover: #493d70;
+  --platinum-selection: #cfc3e8;
+  --platinum-hover: #dfd9ea;
+  --platinum-on-accent: #fff;
+  --platinum-groove: repeating-linear-gradient(to bottom,
+    var(--platinum-edge) 0 1px, var(--platinum-glint) 1px 2px, transparent 2px 3px);
+  --platinum-face: linear-gradient(180deg, var(--platinum-raised), var(--platinum-panel));
+  --platinum-bevel: inset 1px 1px var(--platinum-glint), inset -1px -1px var(--platinum-rule);
+  --dsh-scrollbar-width: 12px;
+}
+
+html[data-dsh-platinum] body[data-ds-dark-theme] {
+  --platinum-paper: #252528;
+  --platinum-panel: #333338;
+  --platinum-raised: #434349;
+  --platinum-composer: #292b30;
+  --platinum-rule: #505059;
+  --platinum-edge: #72717b;
+  --platinum-glint: #595963;
+  --platinum-ink: #eeedf0;
+  --platinum-muted: #babac6;
+  --platinum-accent: #c1b5e2;
+  --platinum-action: #a598c5;
+  --platinum-button: #675686;
+  --platinum-accent-hover: #746298;
+  --platinum-selection: #514364;
+  --platinum-hover: #36333f;
+}
+
+html[data-dsh-platinum] {
+  & header[data-window-drag]:has([data-conversation-header-leading]),
+  & [data-window-drag]:has(> [data-sidebar-toggle]) {
+    background: var(--platinum-panel);
+    border-bottom: 1px solid var(--platinum-edge);
+    box-shadow: inset 0 1px var(--platinum-glint);
+  }
+
+  /* Both macOS desktop and web sidebars share a 52px title baseline,
+     extending to match the conversation tab bar height when present. */
+  & header[data-window-drag]:has([data-conversation-header-leading]) {
+    min-height: 52px;
+    align-content: start;
+  }
+
+  /* Extend the macOS strip to the tab baseline and keep its toggle at title-row height. */
+  &[data-platform="darwin"]:has([data-conversation-tabs]) [data-window-drag]:has(> [data-sidebar-toggle]) {
+    --platinum-sidebar-strip-extra: max(0px, calc(var(--platinum-conversation-header-height, 52px) - 52px));
+    height: calc(52px + var(--platinum-sidebar-strip-extra));
+    padding-bottom: calc(2px + var(--platinum-sidebar-strip-extra));
+
+    & + [data-window-drag] {
+      margin-top: 0;
+    }
+  }
+
+  &:not([data-platform="darwin"]) [data-window-drag]:has(> [data-sidebar-toggle]) {
+    box-sizing: border-box;
+    height: var(--platinum-conversation-header-height, 52px);
+    margin: -6px calc(-1 * var(--dsh-sidebar-inline-padding, 8px)) 12px;
+    padding: 0 calc(var(--dsh-sidebar-inline-padding, 8px) + 6px);
+    align-items: center;
+  }
+
+  &:not([data-platform="darwin"]) [class*="collapsed"] [data-window-drag]:has(> [data-sidebar-toggle]) {
+    margin: -18px -10px 10px;
+    padding: 8px 0 0;
+    align-items: start;
+    justify-content: center;
+  }
+
+  /* The flexible title group has room for the ridges after its real controls,
+     including blank conversations before the breadcrumb nav mounts. */
+  & header[data-window-drag] :is(
+    :has(> nav[aria-label]):has(+ * + [data-conversation-header-corner]),
+    [data-conversation-header-leading] + :not([data-conversation-header-corner]):has(+ [data-conversation-header-corner], + * + [data-conversation-header-corner]),
+    [data-conversation-header-leading]:has(+ [data-conversation-header-corner])
+  ) {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+
+    & > nav {
+      font-family: Geneva, Chicago, Tahoma, sans-serif;
+      font-weight: 700;
+    }
+
+    &::after {
+      content: '';
+      flex: 1 1 0;
+      min-width: 0;
+      height: 10px;
+      margin-inline: 4px 12px;
+      background: var(--platinum-groove);
+      pointer-events: none;
+    }
+  }
+
+  & [data-conversation-tabs] {
+    gap: 3px;
+
+    & [role="tab"] {
+      margin: 0;
+      min-height: 25px;
+      padding: 3px 11px 4px;
+      border: 1px solid var(--platinum-edge);
+      border-bottom: 0;
+      border-radius: 4px 4px 0 0;
+      background: var(--platinum-face);
+      box-shadow: var(--platinum-bevel);
+      color: var(--platinum-ink);
+      font-weight: 600;
+    }
+
+    & [role="tab"][aria-selected="true"] {
+      background: var(--platinum-paper);
+      box-shadow: inset 1px 1px var(--platinum-glint), 0 1px var(--platinum-paper);
+      color: var(--platinum-accent);
+    }
+
+    & [role="tab"]::after {
+      content: none;
+    }
+  }
+
+  & [data-sidebar-scrollport] {
+    & > nav {
+      margin-inline: 4px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--platinum-rule);
+      box-shadow: 0 1px var(--platinum-glint);
+    }
+
+    & [data-sidebar-workspace-header] {
+      margin-inline: 4px;
+      /* The native workspace toolbar otherwise extends into the sidebar gutter. */
+      margin-inline-end: 4px !important;
+      border: 1px solid var(--platinum-edge);
+      border-radius: 3px 3px 0 0;
+      box-shadow: var(--platinum-bevel);
+    }
+
+    & [data-sidebar-list-area] {
+      --dsh-scrollbar-width: 10px;
+      margin-right: 4px;
+      padding-right: 0;
+      scrollbar-gutter: auto;
+    }
+
+    & [role="tree"] {
+      --dsh-sidebar-paint-inset: 0px;
+      margin-inline: 4px 0;
+      background: var(--platinum-paper);
+      border: 1px solid var(--platinum-edge);
+      border-top: 0;
+      padding-block-end: 3px;
+    }
+
+    & [role="treeitem"] {
+      border-radius: 0;
+      padding-inline-end: 11px;
+    }
+  }
+
+  & [data-sidebar-scrollport] :is([aria-current="page"], [aria-selected="true"]) {
+    background: var(--platinum-selection);
+    border-radius: 0;
+    box-shadow: inset 0 1px var(--platinum-action), inset 0 -1px var(--platinum-action);
+  }
+
+  & [data-sidebar-workspace-header],
+  & [data-sidebar-toggle],
+  & [data-sidebar-opener],
+  & [data-slot="sidebar.session.action"] button[aria-label],
+  & [data-composer-card] > :last-child button:not([role="menuitem"]) {
+    background: var(--platinum-face);
+    color: var(--platinum-ink);
+    border-radius: 3px;
+    corner-shape: round;
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+  }
+
+  & :is([data-sidebar-toggle], [data-sidebar-opener], [data-slot="sidebar.session.action"] button[aria-label], [data-composer-card] > :last-child button):active:not(:disabled) {
+    background: var(--platinum-selection);
+    box-shadow: inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint);
+  }
+
+  /* Classic Platinum default-button recessed outer ring for the primary send action. */
+  & [data-composer-card] > :last-child > :is(button:last-child, :last-child > button:last-child, :last-child > :last-child > button:last-child):not([role="menuitem"]) {
+    box-shadow: 0 0 0 1px var(--platinum-edge), 0 0 0 2px var(--platinum-panel),
+      0 0 0 3px var(--platinum-rule), 1px 1px 0 3px var(--platinum-glint), var(--platinum-bevel);
+
+    &:not(:disabled) {
+      color: var(--platinum-accent);
+      box-shadow: 0 0 0 1px var(--platinum-action), 0 0 0 2px var(--platinum-panel),
+        0 0 0 3px var(--platinum-edge), 1px 1px 0 3px var(--platinum-glint), var(--platinum-bevel);
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--platinum-selection);
+      box-shadow: 0 0 0 1px var(--platinum-action), 0 0 0 2px var(--platinum-panel),
+        0 0 0 3px var(--platinum-edge), 1px 1px 0 3px var(--platinum-glint),
+        inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint);
+    }
+  }
+
+  & [data-composer-card] {
+    background: var(--platinum-panel);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+    gap: 9px;
+
+    & > [data-input-scroll] {
+      margin-inline: 8px;
+      background: var(--platinum-composer);
+      border-radius: 1px;
+      box-shadow: 0 0 0 1px var(--platinum-edge), inset 1px 1px var(--platinum-rule),
+        inset -1px -1px var(--platinum-glint);
+    }
+
+    & > [data-input-scroll]:focus-within {
+      outline: 1px solid var(--platinum-accent);
+    }
+
+    & [data-composer-placeholder] {
+      color: var(--platinum-muted);
+    }
+  }
+
+  & [data-composer-dock]:not(:empty) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--dsh-composer-card-max-width, 100%);
+    border: 1px solid var(--platinum-rule);
+    border-top: 0;
+    background: var(--platinum-raised);
+    box-shadow: inset 0 1px var(--platinum-glint);
+  }
+
+  & :is([role="dialog"], [role="menu"], [role="listbox"]):not([data-shortcut-modal="sidebar"]) {
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel), 2px 2px rgb(0 0 0 / 24%);
+  }
+
+  & :is(button[class*="_outline_"], button[class*="secondaryButton"]):not([role="switch"], [role="tab"], [role="menuitem"]) {
+    border: none;
+    border-radius: 3px;
+    background: var(--platinum-face);
+    color: var(--platinum-ink);
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--platinum-selection);
+      box-shadow: 0 0 0 1px var(--platinum-edge), inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint);
+    }
+  }
+
+  & :is(button[class*="_primary_"], button[class*="primaryButton"]):not([class*="dangerButton"], [role="switch"], [role="tab"], [role="menuitem"]) {
+    border: none;
+    border-radius: 3px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--platinum-button) 88%, #fff), var(--platinum-button));
+    color: var(--platinum-on-accent);
+    box-shadow: 0 0 0 1px var(--platinum-action), 0 0 0 2px var(--platinum-panel),
+      0 0 0 3px var(--platinum-edge), 1px 1px 0 3px var(--platinum-glint),
+      inset 1px 1px rgb(255 255 255 / 26%), inset -1px -1px rgb(0 0 0 / 24%);
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-accent-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--platinum-accent-hover);
+      box-shadow: 0 0 0 1px var(--platinum-action), 0 0 0 2px var(--platinum-panel),
+        0 0 0 3px var(--platinum-edge), inset 1px 1px rgb(0 0 0 / 35%), inset -1px -1px rgb(255 255 255 / 18%);
+    }
+  }
+}
+
+html[data-dsh-platinum] [data-shortcut-modal="settings"] {
+  --dsw-alias-settings-card-fill: var(--platinum-raised);
+  --dsw-alias-settings-card-stroke: var(--platinum-edge);
+  --dsw-radius-md: 3px;
+  --dsw-radius-xl: 3px;
+
+  & > [id]:first-child,
+  & > nav + div {
+    background: var(--platinum-face);
+    border-bottom: 1px solid var(--platinum-edge);
+    box-shadow: inset 0 1px var(--platinum-glint);
+  }
+
+  & > [id]:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 7px 12px;
+    font-weight: 700;
+
+    &::after {
+      content: '';
+      flex: 1 1 auto;
+      height: 10px;
+      background: var(--platinum-groove);
+      pointer-events: none;
+    }
+  }
+
+  & > nav + div {
+    height: auto;
+    align-items: center;
+    padding: 5px 9px;
+  }
+
+  & > nav + div button,
+  & section:has([data-avatar-status]) a {
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+  }
+
+  & > nav + div button {
+    background: var(--platinum-face);
+  }
+
+  & > nav {
+    margin: 9px 5px 11px 10px;
+    padding: 2px;
+    border: 1px solid var(--platinum-edge);
+    background: var(--platinum-paper);
+    box-shadow: inset 1px 1px var(--platinum-rule);
+  }
+
+  & > nav > div {
+    gap: 0;
+  }
+
+  & > nav button {
+    min-height: 31px;
+    height: auto;
+    padding-block: 4px;
+    border-radius: 0;
+  }
+
+  & > nav button[aria-current="true"] {
+    background: var(--platinum-selection);
+    box-shadow: inset 0 1px var(--platinum-action), inset 0 -1px var(--platinum-action);
+    font-weight: 600;
+  }
+
+  & > :last-child {
+    margin: 9px 10px 11px 5px;
+    padding: 12px;
+    border: 1px solid var(--platinum-edge);
+    background: var(--platinum-paper);
+    box-shadow: inset 1px 1px var(--platinum-rule);
+  }
+
+  & section:has([data-avatar-status]) > div:where(:first-child, :last-child) {
+    border-radius: 3px;
+    box-shadow: var(--platinum-bevel);
+  }
+
+  & section:has([data-avatar-status]) a {
+    padding-inline: 10px;
+  }
+
+  & section:has([data-avatar-status]) a:only-of-type,
+  & section:has([data-avatar-status]) a:has(+ a) {
+    background: var(--platinum-face);
+  }
+
+  & section:has([data-avatar-status]) a:only-of-type {
+    padding-block: 4px;
+  }
+
+  & section:has([data-avatar-status]) a + a {
+    color: var(--platinum-on-accent);
+  }
+
+  & button[class*="addButton"] {
+    border: 1px dashed var(--platinum-edge);
+    border-radius: 3px;
+    background: var(--platinum-paper);
+    box-shadow: inset 1px 1px var(--platinum-rule);
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+  }
+
+  & button[class*="_selector"],
+  & > :last-child button[class*="_button"] {
+    border: none;
+    border-radius: 3px;
+    background: var(--platinum-face);
+    color: var(--platinum-ink);
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+
+    &:is(:active, [aria-expanded="true"]):not(:disabled) {
+      background: var(--platinum-selection);
+      box-shadow: 0 0 0 1px var(--platinum-edge), inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint);
+    }
+  }
+
+  & [class*="_stepper"] {
+    border-radius: 2px;
+    background: var(--platinum-composer);
+    box-shadow: inset 1px 1px var(--platinum-rule), 0 0 0 1px var(--platinum-edge);
+  }
+
+  & button[class*="_arrow"] {
+    border-radius: 2px;
+    background: var(--platinum-face);
+    box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+  }
+
+  & button[class*="_expander"] {
+    border-radius: 3px;
+
+    &:hover:not(:disabled) {
+      background: var(--platinum-hover);
+    }
+  }
+}
+
+html[data-dsh-platinum] {
+  & [data-sidebar-right-panel] {
+    & [data-dockkit-strip] {
+      background: var(--platinum-panel);
+      border-bottom: 1px solid var(--platinum-edge);
+      box-shadow: inset 0 1px var(--platinum-glint);
+    }
+
+    & [data-dockkit-tab] {
+      background: var(--platinum-face);
+      border-radius: 4px 4px 0 0;
+      box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+    }
+
+    & [data-dockkit-tab][aria-selected="true"] {
+      background: var(--platinum-paper);
+      color: var(--platinum-accent);
+    }
+
+    & :is([data-dockkit-add-tab], [data-dockkit-split-button], [data-sidebar-right-mode], [data-sidebar-right-toggle]) {
+      background: var(--platinum-face);
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+    }
+  }
+
+  & [data-sidebar-right-guide] :is(button, [role="button"]):not([role="menuitem"]) {
+    background: var(--platinum-face);
+    border-radius: 3px;
+    box-shadow: var(--platinum-bevel);
+
+    &:hover { background: var(--platinum-hover); }
+    &:active { box-shadow: inset 1px 1px var(--platinum-edge); }
+  }
+
+  & :is([data-files-page], [data-files-root]) {
+    & > :has(> :is([data-files-path], [data-files-reload])) {
+      background: var(--platinum-raised);
+      box-shadow: inset 0 -1px var(--platinum-rule);
+    }
+
+    & :is([data-files-reload], [data-files-auto-refresh], [data-files-search-toggle]) {
+      background: var(--platinum-face);
+      border-radius: 3px;
+      box-shadow: var(--platinum-bevel);
+    }
+
+    & :has(> [data-files-search]) {
+      background: var(--platinum-composer);
+      border-radius: 2px;
+      box-shadow: inset 1px 1px var(--platinum-rule), 0 0 0 1px var(--platinum-edge);
+    }
+
+    & :is([data-files-search], input[type="search"])::placeholder { color: var(--platinum-muted); }
+
+    & input[type="search"]:not([data-files-search]) {
+      color: var(--platinum-ink);
+      background: var(--platinum-composer);
+      border-radius: 2px;
+      box-shadow: inset 1px 1px var(--platinum-rule), 0 0 0 1px var(--platinum-edge);
+    }
+
+    & [data-files-entry] > :first-child { border-radius: 0; }
+  }
+
+  & :is([data-plugin-header-part="tabs"] [role="tablist"], [data-testid="task-manager-page"] [role="group"]:has(> button[aria-pressed])) {
+    border-radius: 3px;
+    background: var(--platinum-panel);
+    box-shadow: inset 1px 1px var(--platinum-rule), 0 0 0 1px var(--platinum-edge);
+
+    & > button {
+      border-radius: 2px;
+
+      &[aria-pressed="true"], &[aria-selected="true"] {
+        background: var(--platinum-face);
+        color: var(--platinum-ink);
+        box-shadow: 0 0 0 1px var(--platinum-edge), var(--platinum-bevel);
+      }
+    }
+  }
+
+  & :is(input, textarea)::placeholder {
+    color: var(--platinum-muted);
+    opacity: 1;
+  }
+
+  & button[role="switch"][aria-checked] {
+    border-radius: 3px;
+    box-shadow: inset 1px 1px var(--platinum-edge);
+
+    & > span {
+      border-radius: 2px;
+      background: var(--platinum-face);
+      box-shadow: var(--platinum-bevel);
+    }
+  }
+
+  & ::-webkit-scrollbar {
+    width: var(--dsh-scrollbar-width, 12px);
+    height: var(--dsh-scrollbar-width, 12px);
+  }
+
+  & ::-webkit-scrollbar-track {
+    background: var(--platinum-panel);
+    box-shadow: inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint),
+      inset 0 0 0 1px var(--platinum-rule);
+  }
+
+  & ::-webkit-scrollbar-thumb {
+    min-height: 24px;
+    min-width: 24px;
+    border: 1px solid var(--platinum-edge);
+    border-radius: 0;
+    background: var(--platinum-groove) center / 4px 7px no-repeat, var(--platinum-face);
+    box-shadow: var(--platinum-bevel);
+
+    &:horizontal {
+      background: linear-gradient(90deg, var(--platinum-raised), var(--platinum-panel));
+    }
+
+    &:hover {
+      background: var(--platinum-groove) center / 4px 7px no-repeat, var(--platinum-hover);
+
+      &:horizontal {
+        background: var(--platinum-hover);
+      }
+    }
+
+    &:active {
+      background: var(--platinum-groove) center / 4px 7px no-repeat, var(--platinum-selection);
+      box-shadow: inset 1px 1px var(--platinum-edge), inset -1px -1px var(--platinum-glint);
+
+      &:horizontal {
+        background: var(--platinum-selection);
+      }
+    }
+  }
+
+  & ::-webkit-scrollbar-corner {
+    background: var(--platinum-panel);
+    box-shadow: inset 1px 1px var(--platinum-edge);
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-dsh-platinum] :is([data-composer-card], [role="dialog"], [role="menu"], [role="listbox"]) {
+    outline: 1px solid CanvasText;
+  }
+}
+

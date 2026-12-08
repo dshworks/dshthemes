@@ -1,0 +1,558 @@
+/* LUgABeEEE/dsh-theme-elysia — lib/elysia.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/LUgABeEEE/dsh-theme-elysia/main/lib/elysia.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ==========================================================================
+   dsh-theme-elysia ——「乐土礼堂 · 白昼」
+   奶油白的大理石、穹顶漏下来的晌午光、柱廊的淡影、几片飘着的樱瓣。
+   做法：只重绑底层的 static 色阶，上层 alias 会自动跟着走 —— 不碰组件，
+   所以任何一个还没被我摸过的角落，也会自己变成暖白与樱粉。
+   深色那套「夜樱花」留在后面当备胎（系统切深色时才亮）。
+   ========================================================================== */
+
+/* ==========================================================================
+   一、浅色：乐土礼堂（主角）
+   ========================================================================== */
+/* —— 旋钮的默认值 ——
+   设置页「乐土礼堂」改的就是这几个变量；这里写的是没人动过时的样子。
+   真正生效的那一份由宿主在注入时追加在 CSS 末尾（值来自 config.json），
+   优先级更高；页面里再改，则由客户端换一段 live 样式压上去。 */
+:root {
+  --elysia-bg-opacity: 1;
+  --elysia-bg-zoom: 1.08;
+  --elysia-orbit-r: 15px;
+  --elysia-orbit-dur: 30s;
+}
+
+/* ==========================================================================
+   只在桌面生效（2026-10-26）
+   手机页面由 DSH Mobile 接管：抽屉浮在会话之上，没有「乐土大厅」那张 fixed
+   底图垫底。半透明底板 + 透明画布在这里会变成「两层字叠在一起」；壁纸也会
+   把手机页整个盖住。所以整套视觉（调色板、画布透明、壁纸、垂花、樱瓣）只在
+   ≥900px 的桌面视口生效，手机页拿到的仍是一份「没皮肤」的默认样式。
+   ========================================================================== */
+@media (min-width: 900px) {
+/* 整页最底下那一层地基。图会不会露白、透多少，都靠它和 body 顶上那层纱配。 */
+html {
+  background-color: #f6e9e2;
+}
+
+/* 深色换成夜里的大理石底。:has 不认就退化成暖底，夜里也几乎看不出来。 */
+html:has(body[data-ds-dark-theme]) {
+  background-color: #0d0a12;
+}
+
+/* 选择器比官方的 body 多一层 html，无论谁的样式表后插入都压得住。 */
+html body {
+  /* —— 大理石与石灰：整座礼堂的骨架，微暖的米白 —— */
+  /* 这一档是 bg-base，也就是整块画布的底色。给白就白得跟原来一模一样，
+     所以这里必须是带暖的米白，界面才会「一眼换了」。 */
+  --dsw-static-neutral-bluish-00: #fbf2ec;
+  --dsw-static-neutral-bluish-50: #fdfaf7;
+  --dsw-static-neutral-bluish-60: #fbf6f2;
+  --dsw-static-neutral-bluish-75: #f9f3ee;
+  --dsw-static-neutral-bluish-100: #f6ece6;
+  --dsw-static-neutral-bluish-150: #f0e3dc;
+  --dsw-static-neutral-bluish-200: #e6d4ca;
+  --dsw-static-neutral-bluish-300: #d2bab0;
+  --dsw-static-neutral-bluish-400: #b0978e;
+  --dsw-static-neutral-bluish-500: #90786f;
+  --dsw-static-neutral-bluish-600: #75605a;
+  --dsw-static-neutral-bluish-700: #5b4945;
+  --dsw-static-neutral-bluish-750: #513f3b;
+  --dsw-static-neutral-bluish-800: #463431;
+  --dsw-static-neutral-bluish-850: #3b2b28;
+  --dsw-static-neutral-bluish-875: #352623;
+  --dsw-static-neutral-bluish-900: #2c1f1d;
+  --dsw-static-neutral-bluish-950: #231816;
+  --dsw-static-neutral-bluish-1000: #181010;
+
+  /* —— 樱粉：按钮、链接、强调。压得够深，白字才站得稳 —— */
+  --dsw-static-deepseek-50: #fff2f7;
+  --dsw-static-deepseek-100: #ffe1ec;
+  --dsw-static-deepseek-200: #ffc6d9;
+  --dsw-static-deepseek-300: #ffa4c1;
+  --dsw-static-deepseek-400: #f082a6;
+  --dsw-static-deepseek-450: #e0608a;
+  --dsw-static-deepseek-500: #d0446e;
+  --dsw-static-deepseek-600: #b0355a;
+  --dsw-static-deepseek-700-delete: #e08aa6;
+  --dsw-static-deepseek-800: #6b2038;
+  --dsw-static-deepseek-900: #4a1526;
+
+  /* —— 香槟金：礼堂里的镶边。官方只用到这五档 —— */
+  --dsw-static-amber-100: #fbf0d9;
+  --dsw-static-amber-400: #e3b96f;
+  --dsw-static-amber-500: #d0a054;
+  --dsw-static-amber-600: #b4853d;
+  --dsw-static-amber-900: #4b361a;
+
+  /* —— 藕荷紫：本来是那套冷蓝，换成更配大理石的一种紫，链接和提示都用它 —— */
+  --dsw-static-blue-50: #f6f2fb;
+  --dsw-static-blue-75: #f1ecf8;
+  --dsw-static-blue-100: #eae2f4;
+  --dsw-static-blue-300: #c2b0dd;
+  --dsw-static-blue-400: #a58fc9;
+  --dsw-static-blue-450: #8f76b8;
+  --dsw-static-blue-500: #7a61a6;
+  --dsw-static-blue-600: #66508f;
+  --dsw-static-blue-800: #3f2f5e;
+  --dsw-static-blue-900: #2c2044;
+  --dsw-static-blue-950: #211834;
+
+  /* 另一套纯灰阶也往玫瑰褐里偏一点：明度关系不动，只换色相，对比度不会掉 */
+  --dsw-static-neutral-00: #ffffff;
+  --dsw-static-neutral-50: #fdf8f6;
+  --dsw-static-neutral-100: #f8f0ed;
+  --dsw-static-neutral-150: #f2e8e3;
+  --dsw-static-neutral-200: #eaded8;
+  --dsw-static-neutral-250: #e2d3cc;
+  --dsw-static-neutral-300: #d8c5bd;
+  --dsw-static-neutral-400: #a89692;
+  --dsw-static-neutral-500: #857370;
+  --dsw-static-neutral-550: #70605e;
+  --dsw-static-neutral-600: #5f514f;
+  --dsw-static-neutral-700: #483c3a;
+  --dsw-static-neutral-800: #352b29;
+  --dsw-static-neutral-850: #2d2422;
+  --dsw-static-neutral-900: #1c1614;
+  --dsw-static-neutral-1000: #0f0b0a;
+
+  --dsw-alias-scrollbar-bg-l1: #f4e8e2;
+  --dsw-alias-scrollbar-hover-l1: #e0c8bc;
+  --dsw-alias-scrollbar-bg-l2: #eedcd5;
+  --dsw-alias-scrollbar-hover-l2: #d8bcb0;
+  --dsw-focus-ring-color: #d0446e;
+
+  /* 画布那一整块（#root 里一层套一层，每层都用这个 token 铺底）——
+     给它 transparent，等于把那些层全部打开，底下那幅礼堂才透得上来。 */
+  --dsw-alias-bg-base: transparent;
+
+  /* 左侧边栏那块底板：桌面壳的 sidebarCol、侧栏根节点、表头、列表底部渐隐都用它。
+     官方值是 var(--dsw-static-neutral-bluish-50)，纯色不透明，所以侧栏是实心的。
+     这里换成同色的半透明 —— 透出来的是同一张 fixed 照片的同一处，
+     接缝连续，看着像墙面自己开了扇窗，而不是贴了一块毛玻璃。
+     数值要放低：0.68 叠在几乎同一个米色上，算出来只差三个色阶，等于没改。
+     0.34 才看得出照片的明暗起伏，深棕的字压在 0.55 的纱上仍然读得清。 */
+  --dsw-specific-sidebar-fill: rgba(253, 250, 247, 0.34);
+
+  /* 底色只留一层保底：万一底下那张图还没解码出来，窗口也不会先黑一下。
+     礼堂那一整块（照片、纱、雾、光、樱瓣）都搬到下面 ::before 里去了。 */
+  background-color: #fbf2ec;
+  /* 建立自己的层叠上下文：下面那个会呼吸的礼堂用 z-index:-1 挂在这一层上，
+     正好落在「body 底色之上、所有内容之下」—— 不建的话它会一路穿到根上去，
+     被 body 底色结结实实压住，白动一场。 */
+  isolation: isolate;
+}
+
+/* —— 礼堂本身：一整块会呼吸的景 ——
+   最底下那张是往世乐土的大厅（台阶、白柱、粉紫穹顶，她站在正中）。
+   它上面盖一层上浅下浓的米白雾，让图的边角不至于抢戏；
+   再往上几团是穹顶漏下来的光和地面的反光，最上面几粒是飘着的樱瓣。
+
+   第一层那个纯米白渐变就是「纱」，浓淡全靠它 —— 写在 background-image
+   最上层、而不是 background-color，因为色块画在所有图层的下面，
+   图又是 cover 铺满的，色块根本盖不到它（这才是一直白忙的原因）。
+   纱只铺这一次，不管 #root 里套多少层，浓度都不会叠加。
+
+   为什么整块景搬进 ::before：要让它自己慢慢推近、再退回来，就得给它
+   transform。而 body 一旦 transform，整个界面会跟着一起放大 —— 只有伪元素
+   能单独动。照片和纱必须放在同一个伪元素里：纱只留在一个元素上，它才盖得住
+   下面的照片；拆成两层，照片就跑到纱上面去了，画面会突然变清楚、变锐。
+
+   盒子上那圈 inset:-3% 是余量。推近时用不上面，退到原尺寸、再往左上挪一点，
+   四周就会露出底下的空白 —— 多留这一圈，边就永远填得满。
+   有 transform 的元素身上不能再挂 background-attachment:fixed，否则背景会跟着
+   这个元素自己重新定基准，所以这里不写它，靠 ::before 自身是 fixed 定位。 */
+html body:not([data-ds-dark-theme])::before {
+  content: "";
+  position: fixed;
+  /* 余量从 -3% 放宽到 -5%：整圈轨迹的半径现在是可调的，
+     纵向 5% 才够 54px（原来 3% 只有 32px，一晃就跑出去露白底了）。 */
+  inset: -5%;
+  z-index: -1;
+  pointer-events: none;
+  /* 透明度也从外面收：这是「让图退到后面去」最直接的那一个旋钮。 */
+  opacity: var(--elysia-bg-opacity, 1);
+  background-color: #fbf2ec;
+  background-image:
+    linear-gradient(rgba(251, 242, 236, 0.55), rgba(251, 242, 236, 0.55)),
+    linear-gradient(180deg, rgba(251, 242, 236, 0.04) 0%, rgba(251, 242, 236, 0.16) 54%, rgba(251, 242, 236, 0.32) 100%),
+    radial-gradient(46vw 32vh at 14% -14%, rgba(255, 226, 224, 0.22), rgba(255, 226, 224, 0) 70%),
+    radial-gradient(52vw 34vh at 50% -18%, rgba(255, 234, 228, 0.20), rgba(255, 234, 228, 0) 72%),
+    radial-gradient(80vw 32vh at 50% 112%, rgba(255, 222, 198, 0.18), rgba(255, 222, 198, 0) 74%),
+    radial-gradient(circle at 18% 22%, rgba(232, 140, 170, 0.16) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 74% 16%, rgba(232, 140, 170, 0.14) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 88% 38%, rgba(232, 140, 170, 0.13) 0 3px, transparent 3.4px),
+    radial-gradient(circle at 8% 62%, rgba(232, 140, 170, 0.12) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 62% 78%, rgba(232, 140, 170, 0.11) 0 2.5px, transparent 3px),
+    url("__HALL_IMAGE__");
+  background-size: auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform-origin: 50% 45%;
+  will-change: transform;
+  /* 舰长点的菜：略微放大，然后沿圆的轨迹转。默认放大 1.08、半径 15px、三十秒一整圈。
+     分八段逼近圆，用 linear —— 圆周要匀速才顺，加减速会让它一跳一跳。
+     周期可以外面调；半径和放大要改的话，由设置页整段重写一份 live 的 keyframes：
+     Chrome 在动画进行中不会重读 keyframes 里的 var()，改变量不会立刻反映，
+     所以那边是「换一个新的动画名」来重启，而不是跟浏览器较劲。 */
+  animation: elysia-hall-orbit var(--elysia-orbit-dur, 30s) linear infinite;
+}
+
+@keyframes elysia-hall-orbit {
+  0%    { transform: scale(1.08) translate3d(-15px, 0, 0); }
+  12.5% { transform: scale(1.08) translate3d(-10.6px, -10.6px, 0); }
+  25%   { transform: scale(1.08) translate3d(0, -15px, 0); }
+  37.5% { transform: scale(1.08) translate3d(10.6px, -10.6px, 0); }
+  50%   { transform: scale(1.08) translate3d(15px, 0, 0); }
+  62.5% { transform: scale(1.08) translate3d(10.6px, 10.6px, 0); }
+  75%   { transform: scale(1.08) translate3d(0, 15px, 0); }
+  87.5% { transform: scale(1.08) translate3d(-10.6px, 10.6px, 0); }
+  100%  { transform: scale(1.08) translate3d(-15px, 0, 0); }
+}
+
+/* —— 墙上的光在走 ——
+   景自己推拉终究是慢动作，得有另一件事在动，眼睛才认得出这面墙是活的。
+   两团极淡的粉光挂在 ::after 上，底图比视口大一圈（160%），
+   来回四十六秒从左上挪到右下 —— 不转圈、不闪，只是慢慢换位置。
+   藏在 -1 层、压在一切内容之下，只负责让墙呼吸，不抢字。 */
+html body:not([data-ds-dark-theme])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(40vw 28vh at 22% 20%, rgba(255, 224, 232, 0.20), rgba(255, 224, 232, 0) 70%),
+    radial-gradient(32vw 24vh at 78% 64%, rgba(244, 222, 255, 0.16), rgba(244, 222, 255, 0) 72%);
+  background-repeat: no-repeat;
+  background-size: 160% 160%;
+  background-position: 0% 0%;
+  will-change: background-position;
+  animation: elysia-hall-light 26s ease-in-out infinite alternate;
+}
+
+@keyframes elysia-hall-light {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* 系统里开了「减少动态效果」的话，墙就静静立着，花停在半空。 */
+@media (prefers-reduced-motion: reduce) {
+  html body:not([data-ds-dark-theme])::before,
+  html body:not([data-ds-dark-theme])::after,
+  html body:not([data-ds-dark-theme]) > #root::before,
+  html body:not([data-ds-dark-theme]) > #root::after {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   二、深色：夜樱花（备胎，系统切深色时才亮）
+   ========================================================================== */
+html body[data-ds-dark-theme] {
+  --dsw-static-neutral-bluish-00: #ffffff;
+
+  --dsw-static-neutral-bluish-50: #fbf7fb;
+  --dsw-static-neutral-bluish-60: #f8f3f8;
+  --dsw-static-neutral-bluish-75: #f6f1f6;
+  --dsw-static-neutral-bluish-100: #efe8f1;
+  --dsw-static-neutral-bluish-150: #e4dbe7;
+  --dsw-static-neutral-bluish-200: #d5cad9;
+  --dsw-static-neutral-bluish-300: #bfb2c5;
+  --dsw-static-neutral-bluish-400: #988aa2;
+  --dsw-static-neutral-bluish-500: #7b6c86;
+  --dsw-static-neutral-bluish-600: #5f526d;
+  --dsw-static-neutral-bluish-700: #483d53;
+  --dsw-static-neutral-bluish-750: #3b3244;
+  --dsw-static-neutral-bluish-800: #312a39;
+  --dsw-static-neutral-bluish-850: #2a2332;
+  --dsw-static-neutral-bluish-875: #251f2c;
+  --dsw-static-neutral-bluish-900: #1f1a26;
+  --dsw-static-neutral-bluish-950: #18141e;
+  --dsw-static-neutral-bluish-1000: #121016;
+
+  --dsw-static-deepseek-50: #ffeef5;
+  --dsw-static-deepseek-100: #ffdfec;
+  --dsw-static-deepseek-200: #ffc9de;
+  --dsw-static-deepseek-300: #ffb0cd;
+  --dsw-static-deepseek-400: #ff94bd;
+  --dsw-static-deepseek-450: #ff7fae;
+  --dsw-static-deepseek-500: #f56a9e;
+  --dsw-static-deepseek-600: #d94f83;
+  --dsw-static-deepseek-700-delete: #c96a86;
+  --dsw-static-deepseek-800: #6b2a45;
+  --dsw-static-deepseek-900: #4a1b2f;
+
+  /* 夜里礼台上那点金，收得比白天紧 */
+  --dsw-static-amber-100: #f9ecd2;
+  --dsw-static-amber-400: #d9ae66;
+  --dsw-static-amber-500: #c29550;
+  --dsw-static-amber-600: #a37a3c;
+  --dsw-static-amber-900: #423219;
+
+  /* 夜里的藕荷紫，底色更深、前景更亮，夜里也看得清 */
+  --dsw-static-blue-50: #f4f1fb;
+  --dsw-static-blue-75: #efeaf8;
+  --dsw-static-blue-100: #e6dff4;
+  --dsw-static-blue-300: #b9a5dc;
+  --dsw-static-blue-400: #9d86c8;
+  --dsw-static-blue-450: #8870b6;
+  --dsw-static-blue-500: #745da4;
+  --dsw-static-blue-600: #604c8c;
+  --dsw-static-blue-800: #3a2c5b;
+  --dsw-static-blue-900: #281e41;
+  --dsw-static-blue-950: #1d1631;
+
+  /* 另一套纯灰阶也往玫瑰里偏一点：明度关系不动，只换色相，对比度不会掉 */
+  --dsw-static-neutral-00: #ffffff;
+  --dsw-static-neutral-50: #fbf8fc;
+  --dsw-static-neutral-100: #f3eef5;
+  --dsw-static-neutral-150: #eae4ec;
+  --dsw-static-neutral-200: #ded6e2;
+  --dsw-static-neutral-250: #d4cbd8;
+  --dsw-static-neutral-300: #c9bfcf;
+  --dsw-static-neutral-400: #a096a8;
+  --dsw-static-neutral-500: #7e718a;
+  --dsw-static-neutral-550: #665a72;
+  --dsw-static-neutral-600: #554a60;
+  --dsw-static-neutral-700: #3d3446;
+  --dsw-static-neutral-800: #2a2233;
+  --dsw-static-neutral-850: #221b29;
+  --dsw-static-neutral-900: #14101a;
+  --dsw-static-neutral-1000: #0c0a10;
+
+  --dsw-alias-scrollbar-bg-l1: #2a2331;
+  --dsw-alias-scrollbar-hover-l1: #4a3c55;
+  --dsw-alias-scrollbar-bg-l2: #352c3d;
+  --dsw-alias-scrollbar-hover-l2: #584764;
+  --dsw-focus-ring-color: #ff8fbd;
+
+  /* 浅色那边把 bg-base 打开了（transparent），那个选择器权重更高会漏到深色来 ——
+     夜里同样全打开，纱也只铺在 body 一次。 */
+  --dsw-alias-bg-base: transparent;
+
+  /* 侧栏底板跟浅色那边一个道理：同色半透明，透的是夜里的光，不是墙。
+     夜里底本身很暗，0.5 就够了，太透会把粉光冲成灰。 */
+  --dsw-specific-sidebar-fill: rgba(31, 26, 38, 0.5);
+
+  /* 夜里只留两团粉光，像有人替礼台点了灯 */
+  background-color: rgba(23, 19, 28, 0.94);
+  background-image:
+    radial-gradient(70vw 52vh at 8% -12%, rgba(255, 138, 190, 0.10), transparent 62%),
+    radial-gradient(60vw 56vh at 104% 112%, rgba(176, 118, 255, 0.09), transparent 62%);
+}
+
+/* ==========================================================================
+   三、选中文字：一片樱瓣盖上去
+   ========================================================================== */
+::selection {
+  background: rgba(232, 140, 170, 0.28);
+}
+
+/* ==========================================================================
+   四、让礼堂透出来（只在浅色下）
+   ==========================================================================
+   应用外壳自己铺了一层不透明底色，正好严严实实压住 body 上画的礼堂 ——
+   画了十四层，一层也没露出来。这里把外壳顶上那两层底色清空：
+   面板各自还带着自己的底色，于是只有留白和缝隙处会露出穹顶的光、柱廊的影。
+   深色那套不参与，它本来就不靠这层画。
+   ========================================================================== */
+html body:not([data-ds-dark-theme]) > #root,
+html body:not([data-ds-dark-theme]) > #root > * {
+  background-color: transparent;
+}
+
+/* ==========================================================================
+   五、桌面壳的那块「整屏底板」
+   ==========================================================================
+   AppFrame 的 .BynINW_frame 平时用的是 --dsw-alias-bg-base，本来已经被上一条打开了；
+   可在 Windows 标题栏模式下，它被单独换成了 --dsw-specific-sidebar-fill，
+   而那个 token 指向 neutral-bluish-50 —— 一块不透明的米白，尺寸正好 1280×822，
+   把整个窗口盖得严丝合缝。偏偏这条规则只在 [data-windows-titlebar] 下存在，
+   所以按层级一层层排查永远撞不到它，只看到「中央那一路上全是透明的」。
+
+   这里只揭这一层，侧栏 .BynINW_sidebarCol 自己的填充留着，
+   于是留白处露出穹顶的光和柱廊的影，字还是落在实底上，照样看得清。
+   类名是构建哈希，DSH 升级后万一失效，回来把 BynINW 换成新的即可。
+   ========================================================================== */
+html[data-windows-titlebar] body .BynINW_frame,
+html[data-windows-titlebar] body .BynINW_frame::before {
+  background-color: transparent !important;
+}
+
+/* ==========================================================================
+   六、风从这里经过：垂花在摇，花瓣在落
+   ==========================================================================
+   大厅是室内的 —— 台阶、白柱、穹顶，没有一棵树可以摇。硬种一棵只会变成
+   贴在窗户上的贴纸，所以换一样更适合这儿的东西：从高处垂下来的花串。
+
+   几串花挂在顶上，一根细茎、一路垂下的小朵，整串绕着自己的顶端轻轻摆。
+   十一条秒摆一个来回，幅度不到一度 —— 看久了才发觉它在动，
+   而正是因为看久了才发觉，它才像风而不像动画。
+
+   花瓣落在另一个地方：#root 自己身上。铺在那儿，它就正好在礼堂之上、
+   一切面板之下 —— 该看的地方看得见，字压着的地方自动让开，不用抢位置。
+   六层各铺各的、大小疏密不同，同一速度往下走二十四秒，
+   一张一张错开，凑成一场不会停的花雨。
+
+   挂在 #root 上的那串要多一个 isolation：伪元素的 z-index:-1 本来会一路
+   穿到 body 去，跟礼堂撞在同一个负层上打架。把层叠关在 #root 里，
+   它就老老实实排在花瓣之上、面板之下。
+   ========================================================================== */
+html body:not([data-ds-dark-theme]) > #root {
+  isolation: isolate;
+}
+
+/* 花瓣这一层要往下走整整一个 tile（340px，正好是 170 的两倍、85 的四倍），
+   走到头的那一瞬间，画面和出发时一模一样 —— 于是看不见接缝，只看见一直在落。
+   用 transform 走而不是改 background-position：前者交给显卡合成，
+   后者每一帧都要把整个窗口的背景重画一遍，六层图铺满屏幕，划不来。 */
+html body:not([data-ds-dark-theme]) > #root::after {
+  content: "";
+  position: fixed;
+  top: -340px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 4.2px 2.6px at 26% 34%, rgba(247, 172, 200, 0.52) 0 68%, transparent 100%),
+    radial-gradient(ellipse 4.0px 2.4px at 71% 62%, rgba(252, 206, 224, 0.46) 0 68%, transparent 100%),
+    radial-gradient(ellipse 3.4px 2.1px at 12% 78%, rgba(246, 178, 206, 0.44) 0 68%, transparent 100%),
+    radial-gradient(ellipse 3.2px 2.0px at 58% 21%, rgba(244, 190, 224, 0.42) 0 68%, transparent 100%),
+    radial-gradient(ellipse 2.6px 1.6px at 84% 14%, rgba(250, 202, 222, 0.38) 0 68%, transparent 100%),
+    radial-gradient(ellipse 2.4px 1.5px at 38% 88%, rgba(242, 184, 214, 0.36) 0 68%, transparent 100%);
+  background-size: 340px 340px, 340px 340px, 170px 170px, 170px 170px, 85px 85px, 85px 85px;
+  background-repeat: repeat;
+  will-change: transform;
+  animation: elysia-petal-fall 24s linear infinite;
+}
+
+/* 垂花串：三根细茎 + 一路垂下的小朵，整串绕着自己的顶端摆 */
+html body:not([data-ds-dark-theme]) > #root::before {
+  content: "";
+  position: fixed;
+  top: -1.5vh;
+  left: -4vw;
+  right: -4vw;
+  height: 30vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    /* 三根细茎，从左到右 */
+    linear-gradient(180deg, rgba(232, 158, 190, 0.30) 0%, rgba(232, 158, 190, 0) 88%),
+    linear-gradient(180deg, rgba(232, 158, 190, 0.26) 0%, rgba(232, 158, 190, 0) 92%),
+    linear-gradient(180deg, rgba(232, 158, 190, 0.22) 0%, rgba(232, 158, 190, 0) 80%),
+    /* 第一串上的小朵 */
+    radial-gradient(circle at 8.6% 7%, rgba(248, 186, 210, 0.5) 0 3.4px, transparent 4px),
+    radial-gradient(circle at 9.4% 16%, rgba(250, 200, 222, 0.46) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 8.2% 25%, rgba(248, 186, 210, 0.4) 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 9.2% 33%, rgba(252, 208, 228, 0.34) 0 2.2px, transparent 2.8px),
+    /* 第二串上的小朵 */
+    radial-gradient(circle at 19.4% 10%, rgba(246, 180, 208, 0.46) 0 3.2px, transparent 3.8px),
+    radial-gradient(circle at 18.6% 19%, rgba(250, 198, 220, 0.42) 0 2.8px, transparent 3.4px),
+    radial-gradient(circle at 19.8% 27%, rgba(248, 188, 212, 0.36) 0 2.4px, transparent 3px),
+    /* 第三串上的小朵 */
+    radial-gradient(circle at 88.4% 6%, rgba(248, 186, 210, 0.46) 0 3.2px, transparent 3.8px),
+    radial-gradient(circle at 87.6% 14%, rgba(250, 200, 222, 0.42) 0 2.8px, transparent 3.4px),
+    radial-gradient(circle at 88.8% 22%, rgba(248, 186, 210, 0.36) 0 2.4px, transparent 3px),
+    radial-gradient(circle at 87.8% 29%, rgba(252, 206, 226, 0.3) 0 2px, transparent 2.6px);
+  background-size: 2px 26vh, 2px 24vh, 2px 22vh,
+                   auto, auto, auto, auto,
+                   auto, auto, auto,
+                   auto, auto, auto, auto;
+  background-position: 8.8% 0, 19% 0, 88.2% 0,
+                   center, center, center, center,
+                   center, center, center,
+                   center, center, center, center;
+  background-repeat: no-repeat;
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: elysia-vine-sway 11s ease-in-out infinite alternate;
+}
+
+@keyframes elysia-vine-sway {
+  0%   { transform: rotate(-0.65deg); }
+  100% { transform: rotate(0.65deg); }
+}
+
+@keyframes elysia-petal-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, 340px, 0); }
+}
+}
+
+
+/* ───────────────────────────────────────────────────────────────
+   首页那行大字：「探索未至之境」→「嗨♪爱愿妖精♥」
+   字是 client.js 换的（i18n 藏在 app.asar 里，不去动它），
+   这里只管它长什么样子：粉、透亮、慢慢流光。
+   ─────────────────────────────────────────────────────────────── */
+
+.elysia-hero-wordmark {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background-image: linear-gradient(96deg, #ffa8cd 0%, #f4739f 38%, #e2527e 62%, #ffc2dc 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
+          drop-shadow(0 0 16px rgba(244, 115, 159, 0.28));
+  animation: elysia-wordmark-flow 7s ease-in-out infinite;
+}
+
+html body[data-ds-dark-theme] .elysia-hero-wordmark {
+  background-image: linear-gradient(96deg, #ffd0e3 0%, #ff9cc2 40%, #f37ba6 66%, #ffdcf0 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 156, 194, 0.34));
+}
+
+@keyframes elysia-wordmark-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elysia-hero-wordmark { animation: none; }
+}
+
+/* ───────────────────────────────────────────────────────────────
+   标题旁边那块牌子：原来是一条小鱼，现在换成抠好的小爱头像。
+   图走 /api/elysia-theme/mark；外层的 fishHitbox 是宿主的，
+   它自己那条「悬停摆尾」动画会作用到我们的 <img> 上，正好。
+   ─────────────────────────────────────────────────────────────── */
+
+.elysia-hero-mark {
+  flex: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 62%;
+  filter: drop-shadow(0 1px 2px rgba(226, 82, 126, 0.22))
+          drop-shadow(0 0 10px rgba(244, 115, 159, 0.18));
+  transition: transform 200ms ease, filter 200ms ease;
+}
+
+.elysia-hero-mark:hover {
+  transform: translateY(-1.5px) scale(1.05) rotate(-3deg);
+  filter: drop-shadow(0 2px 5px rgba(226, 82, 126, 0.32))
+          drop-shadow(0 0 14px rgba(255, 156, 194, 0.4));
+}
+
+html body[data-ds-dark-theme] .elysia-hero-mark {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.34))
+          drop-shadow(0 0 12px rgba(255, 156, 194, 0.24));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elysia-hero-mark,
+  .elysia-hero-mark:hover { transform: none; transition: none; }
+}
+

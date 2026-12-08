@@ -1,0 +1,1103 @@
+/* QIFANAI/dsh-startup-cockpit — lib/skin.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/QIFANAI/dsh-startup-cockpit/main/lib/skin.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ============================================================================
+ * dsh-startup-cockpit — 机甲座舱界面皮肤（COCKPIT SKIN）
+ * 作用域：html.dsbc-skin。没有这个类，全部规则零命中。
+ * 层次：--ck-*（皮肤调色板） → --dsw-*（宿主语义 token） → 逐区规则。
+ * 约束：不改布局/尺寸/DOM；描边一律 inset；backdrop-filter 默认 0 处。
+ * ========================================================================== */
+
+/* 00 · properties ---------------------------------------------------------- */
+@property --ck-ring-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* 01 · palette + token mapping --------------------------------------------- */
+html.dsbc-skin {
+  color-scheme: dark;
+  --ck-bg: #04070c;
+  --ck-bg-2: #060b12;
+  --ck-panel: #0a1119;
+  --ck-panel-2: #0e1825;
+  --ck-ink: #e9f2fb;
+  --ck-ink-2: #a9bccf;
+  --ck-ink-3: #6f8199;
+  --ck-ink-4: #4d5f75;
+  --ck-line: rgba(158, 196, 232, 0.13);
+  --ck-line-2: rgba(190, 222, 250, 0.26);
+  --ck-line-3: rgba(214, 238, 255, 0.42);
+  --ck-brand: #4d6bfe;
+  --ck-brand-2: #6d8dff;
+  --ck-cyan: #8fe4ff;
+  --ck-amber: #ffbf6a;
+  --ck-red: #ff5d48;
+  --ck-glass: rgba(9, 16, 26, 0.72);
+  --ck-glass-2: rgba(13, 23, 36, 0.86);
+  --ck-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ck-font-hud: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --ck-font-mono: "Cascadia Mono", "Consolas", ui-monospace, "Microsoft YaHei", monospace;
+  /* 动效强度：skin.js 按 skin.intensity 覆写这组变量 */
+  --ck-ring-a: 0.82;
+  --ck-glow-1: 9px;
+  --ck-glow-2: 21px;
+  --ck-halo-min: 0.23;
+  --ck-halo-max: 0.71;
+  --ck-scan-a: 0.72;
+}
+
+/* 宿主语义 token：先深色（本项目默认），浅色主题单独一块。 */
+html.dsbc-skin body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--ck-bg);
+  --dsw-alias-bg-layer-1: rgba(10, 18, 29, 0.9);
+  --dsw-alias-bg-layer-2: rgba(13, 22, 35, 0.985);
+  --dsw-alias-bg-layer-3: rgba(20, 33, 50, 0.95);
+  --dsw-alias-bg-overlay: #0a121c;
+  --dsw-alias-border-l1: var(--ck-line);
+  --dsw-alias-border-l2: var(--ck-line-2);
+  --dsw-alias-border-l3: rgba(200, 230, 255, 0.3);
+  --dsw-alias-border-l4: rgba(210, 238, 255, 0.34);
+  --dsw-alias-brand-primary: var(--ck-brand);
+  --dsw-alias-brand-text: var(--ck-ink);
+  --dsw-alias-brand-primary-invert: #0a1018;
+  --dsw-alias-label-primary: var(--ck-ink);
+  --dsw-alias-label-primary-foreground: #071018;
+  --dsw-alias-label-secondary: var(--ck-ink-2);
+  --dsw-alias-label-tertiary: var(--ck-ink-3);
+  --dsw-alias-label-caption: var(--ck-ink-3);
+  --dsw-alias-label-dimmed: var(--ck-ink-2);
+  --dsw-alias-state-idle-primary: var(--ck-ink-3);
+  --dsw-alias-state-success-primary: #6fe3b0;
+  --dsw-alias-state-warn-primary: var(--ck-amber);
+  --dsw-alias-state-error-primary: var(--ck-red);
+  --dsw-alias-card-fill: rgba(11, 19, 30, 0.88);
+  --dsw-alias-card-fill-hover: rgba(18, 31, 47, 0.92);
+  --dsw-alias-menu-icon: var(--ck-ink-2);
+  --dsw-alias-tooltip-bg: #0b1420;
+  --dsw-alias-tooltip-label: var(--ck-ink);
+  --dsw-alias-tooltip-key-bg: rgba(160, 200, 235, 0.14);
+  --dsw-alias-hovercard-bg: #0b1420;
+  --dsw-alias-hovercard-label-primary: var(--ck-ink);
+  --dsw-alias-hovercard-label-secondary: var(--ck-ink-2);
+  --dsw-alias-hovercard-label-tertiary: var(--ck-ink-3);
+  --dsw-alias-settings-card-fill: rgba(11, 19, 30, 0.965);
+  --dsw-alias-settings-card-stroke: var(--ck-line);
+  --dsw-specific-sidebar-fill: transparent;
+  --dsw-specific-sidebar-tint: transparent;
+  --dsw-specific-sidebar-wash-top: rgba(77, 107, 254, 0.1);
+  --dsw-specific-sidebar-wash-top-clear: rgba(77, 107, 254, 0);
+  --dsw-specific-sidebar-wash-bottom: rgba(143, 228, 255, 0.06);
+  --dsw-specific-sidebar-wash-bottom-clear: rgba(143, 228, 255, 0);
+  --dsw-specific-sidebar-nav-item-active: rgba(77, 107, 254, 0.16);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(109, 141, 255, 0.5);
+  --dsw-specific-sidebar-glass-fill: rgba(9, 16, 26, 0.72);
+  --dsw-specific-sidebar-glass-hover: rgba(255, 255, 255, 0.05);
+  --dsw-specific-sidebar-glass-collapsed-fill: rgba(6, 11, 18, 0.86);
+  --dsw-specific-menu: rgba(10, 18, 29, 0.94);
+  --dsw-menu-surface-fill: rgba(10, 18, 29, 0.94);
+  --dsw-menu-backdrop-filter: blur(22px) saturate(140%);
+  --dsw-alias-menu-group-header-fill: rgba(6, 11, 18, 0.6);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.05);
+  --dsw-alias-interactive-bg-hover-accent: rgba(109, 141, 255, 0.16);
+  --dsw-alias-button-ghost-hover: rgba(255, 255, 255, 0.06);
+  --dsw-radius-md: 10px;
+  --dsw-radius-lg: 14px;
+  --dsw-radius-xl: 18px;
+  --dsw-radius-panel: 20px;
+}
+
+/* 浅色：best-effort，只保证可读与不刺眼。 */
+html.dsbc-skin body:not([data-ds-dark-theme]) {
+  --dsw-alias-bg-base: #dfe8f2;
+  --dsw-alias-label-primary: #0d1723;
+  --dsw-alias-label-secondary: #33465c;
+  --dsw-alias-brand-primary: #3553e0;
+  --dsw-alias-border-l1: rgba(20, 45, 75, 0.16);
+  --dsw-alias-border-l2: rgba(20, 45, 75, 0.26);
+  --dsw-specific-sidebar-fill: transparent;
+  --dsw-menu-surface-fill: rgba(240, 246, 253, 0.96);
+}
+
+/* 02 · 清空绘制面（背景层要透出来） --------------------------------------- */
+/* The base colour lives on <html> so the fixed ambient layer (z-index:-1) can
+   paint above the canvas but below every application surface. */
+html.dsbc-skin {
+  background: var(--ck-bg);
+}
+html.dsbc-skin body {
+  background: transparent !important;
+}
+html.dsbc-skin #root,
+html.dsbc-skin #root > div {
+  background: transparent !important;
+}
+html.dsbc-skin #root > div > :first-child,
+html.dsbc-skin #root > div > :nth-child(2),
+html.dsbc-skin [data-rightbar-col],
+html.dsbc-skin [data-shell-bottom],
+html.dsbc-skin [data-shell-overlay],
+html.dsbc-skin [class*="mainPanel" i],
+html.dsbc-skin [class*="centerCol" i],
+html.dsbc-skin [class*="bottomRow" i] {
+  background: transparent !important;
+}
+html.dsbc-skin [data-sidebar-scrollport] {
+  background: transparent !important;
+}
+/* The centered conversation root paints the host base colour; keep it clear so
+   the ambient canopy reads behind the empty state and the chat column. */
+html.dsbc-skin #root > div > :nth-child(2) > div > div,
+html.dsbc-skin div:has(> [data-conversation-region="chat"]),
+html.dsbc-skin div:has(> header[data-window-drag]) {
+  background: transparent !important;
+}
+
+/* 03 · 环境层 ------------------------------------------------------------- */
+#dsh-cockpit-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 900ms var(--ck-ease);
+  background: var(--ck-bg);
+}
+html.dsbc-skin-revealed #dsh-cockpit-ambient {
+  opacity: 1;
+}
+#dsh-cockpit-ambient > div {
+  position: absolute;
+  inset: 0;
+}
+#dsh-cockpit-ambient .ck-bg-base {
+  background:
+    radial-gradient(110% 80% at 14% -12%, #0f2135 0%, rgba(15, 33, 53, 0) 56%),
+    radial-gradient(70% 62% at 92% 6%, rgba(23, 48, 79, 0.55) 0%, rgba(4, 7, 12, 0) 62%),
+    radial-gradient(70% 50% at 50% 112%, rgba(12, 26, 44, 0.75) 0%, rgba(3, 6, 10, 0) 72%),
+    linear-gradient(180deg, #050a12 0%, #03060b 100%);
+}
+/* One media box serves both the poster and the video: the composition only
+   repositions it, so "动态" always fills the same area as "静态". */
+#dsh-cockpit-ambient .ck-bg-canopy,
+#dsh-cockpit-ambient .ck-bg-video {
+  position: absolute;
+  top: -8%;
+  right: -6%;
+  left: auto;
+  width: 58%;
+  height: 116%;
+  object-fit: cover;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 66% 42%;
+  opacity: 0.5;
+  filter: saturate(0.55) brightness(0.78) contrast(1.08);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 18%, #000 52%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 18%, #000 52%, #000 100%);
+}
+#dsh-cockpit-ambient .ck-bg-canopy {
+  background-image: url("/cockpit-boot/mecha-poster");
+  animation: ck-drift 52s ease-in-out infinite alternate;
+  transform-origin: 62% 44%;
+}
+#dsh-cockpit-ambient .ck-bg-video {
+  background-color: #04070c;
+}
+@keyframes ck-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(-1.6%, -1.2%, 0); }
+}
+/* A slow canopy light sweep: visible motion even on the static poster. */
+#dsh-cockpit-ambient .ck-bg-canopy::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(105deg, transparent 40%, rgba(150, 210, 255, 0.16) 50%, transparent 60%);
+  transform: translateX(-42%);
+  animation: ck-sweep 13s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ck-sweep {
+  0% { transform: translateX(-46%); }
+  55%, 100% { transform: translateX(46%); }
+}
+html.dsbc-skin[data-ck-bg="video"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-bg="off"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-bg="off"] #dsh-cockpit-ambient .ck-bg-video {
+  display: none;
+}
+
+/* 构图：舷窗（默认，右）/ 全幅（铺满）/ 居中（两侧压暗的舞台） */
+html.dsbc-skin[data-ck-composition="full"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-composition="full"] #dsh-cockpit-ambient .ck-bg-video {
+  left: -6%;
+  right: -6%;
+  width: auto;
+  top: -6%;
+  height: 112%;
+  opacity: 0.58;
+  background-position: 52% 44%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+html.dsbc-skin[data-ck-composition="center"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-composition="center"] #dsh-cockpit-ambient .ck-bg-video {
+  left: 27%;
+  right: auto;
+  width: 46%;
+  top: -6%;
+  height: 112%;
+  opacity: 0.56;
+  background-position: 50% 44%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+}
+
+/* 压暗层随构图变化，保证三种构图一眼能分辨 */
+#dsh-cockpit-ambient .ck-bg-scrim {
+  background:
+    linear-gradient(90deg, rgba(3, 6, 11, 0.985) 0%, rgba(3, 6, 11, 0.93) 34%, rgba(3, 6, 11, 0.52) 60%, rgba(3, 6, 11, 0.12) 100%),
+    linear-gradient(180deg, rgba(3, 6, 11, 0.5) 0%, rgba(3, 6, 11, 0.06) 24%, rgba(3, 6, 11, 0.3) 76%, rgba(3, 6, 11, 0.8) 100%);
+}
+html.dsbc-skin[data-ck-composition="full"] #dsh-cockpit-ambient .ck-bg-scrim {
+  background:
+    linear-gradient(180deg, rgba(3, 6, 11, 0.72) 0%, rgba(3, 6, 11, 0.34) 26%, rgba(3, 6, 11, 0.42) 68%, rgba(3, 6, 11, 0.9) 100%),
+    radial-gradient(120% 90% at 50% 44%, transparent 34%, rgba(3, 6, 11, 0.55) 100%);
+}
+html.dsbc-skin[data-ck-composition="center"] #dsh-cockpit-ambient .ck-bg-scrim {
+  background:
+    linear-gradient(90deg, rgba(3, 6, 11, 0.97) 0%, rgba(3, 6, 11, 0.74) 20%, rgba(3, 6, 11, 0.38) 50%, rgba(3, 6, 11, 0.74) 80%, rgba(3, 6, 11, 0.97) 100%),
+    linear-gradient(180deg, rgba(3, 6, 11, 0.5) 0%, rgba(3, 6, 11, 0.22) 40%, rgba(3, 6, 11, 0.82) 100%);
+}
+#dsh-cockpit-ambient .ck-bg-beam {
+  background:
+    radial-gradient(46% 38% at 72% 8%, rgba(118, 178, 255, 0.16) 0%, rgba(118, 178, 255, 0) 70%),
+    radial-gradient(30% 26% at 86% 26%, rgba(143, 228, 255, 0.1) 0%, rgba(143, 228, 255, 0) 72%);
+  mix-blend-mode: screen;
+}
+#dsh-cockpit-ambient .ck-bg-grid {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(130, 178, 224, 0.055) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(0deg, rgba(130, 178, 224, 0.045) 0 1px, transparent 1px 56px);
+  -webkit-mask-image: radial-gradient(80% 70% at 74% 32%, #000 0%, rgba(0, 0, 0, 0.35) 58%, transparent 86%);
+  mask-image: radial-gradient(80% 70% at 74% 32%, #000 0%, rgba(0, 0, 0, 0.35) 58%, transparent 86%);
+  opacity: 0.8;
+}
+#dsh-cockpit-ambient .ck-bg-scan {
+  inset: auto 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(143, 228, 255, 0.05) 18%, rgba(143, 228, 255, 0.34) 50%, rgba(143, 228, 255, 0.05) 82%, transparent 100%);
+  box-shadow: 0 0 12px rgba(143, 228, 255, 0.12);
+  animation: ck-scan 15s linear infinite;
+  opacity: var(--ck-scan-a);
+}
+#dsh-cockpit-ambient .ck-bg-vignette {
+  background:
+    radial-gradient(120% 100% at 50% 42%, transparent 46%, rgba(0, 0, 0, 0.34) 86%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, transparent 12%);
+}
+#dsh-cockpit-ambient .ck-bg-frame {
+  inset: 10px;
+  border: 1px solid rgba(160, 200, 235, 0.05);
+  border-radius: 14px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 18%, transparent 82%, #000 100%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 18%, transparent 82%, #000 100%);
+}
+#dsh-cockpit-ambient .ck-bg-hud {
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: 26px;
+  bottom: 58px;
+  text-align: right;
+  font-family: var(--ck-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(143, 228, 255, 0.3);
+  pointer-events: none;
+}
+#dsh-cockpit-ambient .ck-bg-hud b {
+  display: block;
+  font-weight: 400;
+}
+#dsh-cockpit-ambient .ck-bg-hud i {
+  display: block;
+  height: 1px;
+  width: 132px;
+  margin: 6px 0 0 auto;
+  background: linear-gradient(90deg, transparent 0%, rgba(143, 228, 255, 0.32) 100%);
+}
+#dsh-cockpit-ambient .ck-bg-hud u {
+  display: block;
+  margin-top: 6px;
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+  color: rgba(143, 228, 255, 0.2);
+  text-decoration: none;
+}
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-hud {
+  display: none;
+}
+
+@keyframes ck-scan {
+  0% { transform: translateY(-8vh); opacity: 0; }
+  8% { opacity: 0.7; }
+  92% { opacity: 0.7; }
+  100% { transform: translateY(108vh); opacity: 0; }
+}
+
+/* 04 · 侧栏 --------------------------------------------------------------- */
+html.dsbc-skin [class*="sidebarCol" i] {
+  background:
+    linear-gradient(180deg, rgba(8, 14, 22, 0.94) 0%, rgba(6, 11, 18, 0.97) 60%, rgba(5, 9, 15, 0.98) 100%) !important;
+  border-right: 1px solid rgba(148, 190, 228, 0.1);
+  box-shadow:
+    inset 0 96px 130px -90px rgba(77, 107, 254, 0.26),
+    inset -1px 0 0 rgba(200, 236, 255, 0.05),
+    18px 0 48px rgba(0, 0, 0, 0.28);
+}
+html.dsbc-skin [class*="sidebarCol" i] > * {
+  background: transparent !important;
+}
+html.dsbc-skin [class*="sidebarCol" i] [data-window-drag] {
+  box-shadow: inset 0 -1px 0 rgba(148, 190, 228, 0.08);
+}
+html.dsbc-skin [class*="sidebarCol" i] [class*="brand" i] {
+  color: var(--ck-ink) !important;
+}
+html.dsbc-skin [class*="sidebarCol" i] [data-sidebar-toggle] {
+  color: var(--ck-ink-3);
+  border-radius: 7px;
+  transition: color 160ms, background 160ms;
+}
+html.dsbc-skin [class*="sidebarCol" i] [data-sidebar-toggle]:hover {
+  color: var(--ck-cyan);
+  background: rgba(143, 228, 255, 0.08);
+}
+
+/* 新会话：出击按钮 */
+html.dsbc-skin [class*="newSessionRow"] > * {
+  display: contents;
+}
+html.dsbc-skin button[class*="newSession"] {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid rgba(168, 208, 244, 0.18);
+  background:
+    linear-gradient(180deg, rgba(32, 52, 78, 0.72) 0%, rgba(14, 24, 38, 0.86) 100%);
+  color: #dcecff;
+  box-shadow:
+    inset 0 1px 0 rgba(220, 240, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: border-color 180ms, box-shadow 180ms, background 180ms;
+}
+html.dsbc-skin button[class*="newSession"]:hover {
+  border-color: rgba(143, 228, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 240, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(143, 228, 255, 0.08),
+    0 8px 22px rgba(20, 60, 120, 0.35);
+  background: linear-gradient(180deg, rgba(40, 64, 94, 0.78) 0%, rgba(16, 28, 44, 0.9) 100%);
+}
+html.dsbc-skin button[class*="newSession"] kbd {
+  border: 1px solid rgba(160, 200, 235, 0.16);
+  background: rgba(4, 9, 15, 0.6);
+  color: var(--ck-ink-3);
+  border-radius: 4px;
+}
+
+/* 全局面板行 */
+html.dsbc-skin [class*="sidebarCol" i] nav button {
+  color: var(--ck-ink-2);
+  border-radius: 8px;
+  transition: background 150ms, color 150ms;
+}
+html.dsbc-skin [class*="sidebarCol" i] nav button:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ck-ink);
+}
+
+/* 工作区标题 */
+html.dsbc-skin [data-sidebar-workspace-header] [class*="sectionLabel"] {
+  font-family: var(--ck-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ck-ink-3);
+}
+html.dsbc-skin [data-sidebar-workspace-header] button {
+  color: var(--ck-ink-3);
+}
+html.dsbc-skin [data-sidebar-workspace-header] button:hover {
+  color: var(--ck-cyan);
+}
+
+/* 树行 */
+html.dsbc-skin [data-row-key^="workspace:"] {
+  color: var(--ck-ink-2);
+  border-radius: 9px;
+  transition: background 150ms, color 150ms;
+}
+html.dsbc-skin [data-row-key^="workspace:"]:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ck-ink);
+}
+html.dsbc-skin [data-row-key^="session:"] {
+  position: relative;
+  border-radius: 9px;
+  color: var(--ck-ink-2);
+  transition: background 150ms, color 150ms;
+}
+html.dsbc-skin [data-row-key^="session:"]:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ck-ink);
+}
+html.dsbc-skin [data-row-key^="session:"][aria-selected="true"] {
+  background:
+    linear-gradient(90deg, rgba(77, 107, 254, 0.18) 0%, rgba(77, 107, 254, 0.05) 62%, rgba(77, 107, 254, 0) 100%);
+  color: var(--ck-ink);
+  box-shadow:
+    inset 2px 0 0 var(--ck-brand-2),
+    inset 0 0 0 1px rgba(109, 141, 255, 0.08);
+}
+html.dsbc-skin [data-row-key^="session:"][aria-selected="true"] [class*="time"] {
+  color: rgba(143, 228, 255, 0.7);
+}
+html.dsbc-skin [class*="sidebarCol" i] [class*="time"] {
+  font-family: var(--ck-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--ck-ink-4);
+}
+
+/* 底部：刻度尺 + 账号行 */
+html.dsbc-skin [class*="footArea"] {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(148, 190, 228, 0.08);
+}
+html.dsbc-skin [class*="footArea"]::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 7px;
+  background-image: repeating-linear-gradient(90deg, rgba(143, 228, 255, 0.34) 0 1px, transparent 1px 11px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  opacity: 0.5;
+  animation: ck-tick 6.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ck-tick {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.66; }
+}
+html.dsbc-skin [class*="triggerRow"] {
+  color: var(--ck-ink-2);
+}
+
+/* 05 · 顶栏 --------------------------------------------------------------- */
+html.dsbc-skin header[data-window-drag] {
+  position: relative;
+  background: linear-gradient(180deg, rgba(6, 11, 18, 0.55) 0%, rgba(6, 11, 18, 0.12) 100%);
+  box-shadow: inset 0 -1px 0 rgba(160, 200, 235, 0.16);
+}
+html.dsbc-skin[data-ck-scene="hero"] header[data-window-drag]::before {
+  content: "DEEPSEEK HARNESS // COCKPIT";
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--ck-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: rgba(143, 228, 255, 0.42);
+  pointer-events: none;
+  white-space: nowrap;
+}
+html.dsbc-skin header[data-window-drag]::after {
+  content: "SYS // ORCA-01 · LINK SECURE";
+  position: absolute;
+  right: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--ck-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: rgba(143, 228, 255, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+}
+html.dsbc-skin [data-conversation-header-corner] button {
+  color: var(--ck-ink-3);
+  border-radius: 7px;
+}
+html.dsbc-skin [data-conversation-header-corner] button:hover {
+  color: var(--ck-cyan);
+  background: rgba(143, 228, 255, 0.08);
+}
+
+/* 页签 */
+html.dsbc-skin [role="tablist"] [role="tab"] {
+  color: var(--ck-ink-3);
+  border-radius: 6px 6px 0 0;
+  transition: color 150ms, background 150ms;
+}
+html.dsbc-skin [role="tablist"] [role="tab"]:hover {
+  color: var(--ck-ink);
+  background: rgba(255, 255, 255, 0.03);
+}
+html.dsbc-skin [role="tablist"] [role="tab"][aria-selected="true"] {
+  color: var(--ck-ink);
+  box-shadow: inset 0 -2px 0 var(--ck-brand-2);
+}
+
+/* 06 · Hero -------------------------------------------------------------- */
+html.dsbc-skin [data-content-phase="hero"] [data-composer-seat] {
+  position: relative;
+}
+html.dsbc-skin [data-content-phase="hero"] [data-composer-seat]::before {
+  content: "ORCA FRAME // DSH-01 · NEURAL LINK READY";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30px;
+  text-align: center;
+  font-family: var(--ck-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  color: rgba(143, 228, 255, 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+}
+html.dsbc-skin [class*="headline"] {
+  position: relative;
+  color: var(--ck-ink);
+}
+html.dsbc-skin [class*="headline"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 160px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(48, 92, 168, 0.28) 0%, rgba(48, 92, 168, 0) 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+html.dsbc-skin [class*="headline"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  width: 260px;
+  height: 1px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(143, 228, 255, 0.75) 0 1.6px, transparent 2.2px),
+    linear-gradient(90deg, transparent 0%, rgba(143, 228, 255, 0.34) 28%, rgba(143, 228, 255, 0.34) 72%, transparent 100%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+html.dsbc-skin [class*="titleGroup"] > span:first-child {
+  font-family: var(--ck-font-hud);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: var(--ck-ink);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(120, 180, 255, 0.18);
+}
+html.dsbc-skin [class*="previewBadge"] {
+  border: 1px solid rgba(143, 228, 255, 0.28);
+  background: rgba(10, 22, 34, 0.7);
+  color: rgba(180, 232, 255, 0.85);
+  font-family: var(--ck-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+html.dsbc-skin [class*="heroWorkspaceRow"] button {
+  border: 1px solid rgba(160, 200, 235, 0.14);
+  background: rgba(9, 17, 27, 0.62);
+  color: var(--ck-ink-2);
+  border-radius: 7px;
+  transition: border-color 160ms, color 160ms, background 160ms;
+}
+html.dsbc-skin [class*="heroWorkspaceRow"] button:hover {
+  border-color: rgba(143, 228, 255, 0.34);
+  color: var(--ck-ink);
+  background: rgba(14, 26, 40, 0.78);
+}
+
+/* 07 · 输入卡（Composer） ------------------------------------------------- */
+html.dsbc-skin [class*="GRgSLq_root"] {
+  position: relative;
+}
+html.dsbc-skin [data-composer-card] {
+  background:
+    linear-gradient(180deg, rgba(18, 30, 46, 0.93) 0%, rgba(9, 16, 26, 0.97) 100%);
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(178, 214, 248, 0.22),
+    inset 0 1px 0 rgba(224, 242, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 18px 46px rgba(0, 0, 0, 0.55),
+    0 0 42px rgba(77, 107, 254, 0.12);
+}
+html.dsbc-skin [data-composer-card]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 19px;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--ck-ring-angle, 0deg),
+    rgba(143, 228, 255, 0) 0deg,
+    rgba(143, 228, 255, 0) 10deg,
+    rgba(143, 228, 255, 0.95) 42deg,
+    rgba(109, 141, 255, 1) 86deg,
+    rgba(143, 228, 255, 0.55) 118deg,
+    rgba(143, 228, 255, 0) 150deg,
+    rgba(143, 228, 255, 0) 208deg,
+    rgba(143, 228, 255, 0.7) 238deg,
+    rgba(109, 141, 255, 0.85) 268deg,
+    rgba(143, 228, 255, 0) 300deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 var(--ck-glow-1) rgba(143, 228, 255, var(--ck-ring-a))) drop-shadow(0 0 var(--ck-glow-2) rgba(77, 107, 254, calc(var(--ck-ring-a) * 0.55)));
+  opacity: 0.95;
+  pointer-events: none;
+}
+/* Breathing halo: a compositor-only opacity animation, so it stays cheap. */
+html.dsbc-skin [data-composer-card]::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 27px;
+  box-shadow:
+    0 0 26px rgba(77, 107, 254, 0.3),
+    0 0 58px rgba(77, 107, 254, 0.14);
+  opacity: var(--ck-halo-min);
+  animation: ck-breathe 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ck-breathe {
+  0%, 100% { opacity: var(--ck-halo-min); }
+  50% { opacity: var(--ck-halo-max); }
+}
+html.dsbc-skin [data-composer-card]:focus-within::after {
+  animation-duration: 3.6s;
+}
+html.dsbc-skin [data-composer-card]:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(143, 228, 255, 0.42),
+    inset 0 1px 0 rgba(220, 240, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 20px 52px rgba(0, 0, 0, 0.58),
+    0 0 54px rgba(77, 107, 254, 0.26);
+}
+html.dsbc-skin [data-composer-card]:focus-within::before {
+  opacity: 1;
+  animation-duration: 7s;
+}
+
+/* 四角夹爪 */
+html.dsbc-skin [class*="GRgSLq_root"]::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(0deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(90deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(0deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(90deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(0deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(90deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5)),
+    linear-gradient(0deg, rgba(143, 228, 255, 0.5), rgba(143, 228, 255, 0.5));
+  background-repeat: no-repeat;
+  background-size: 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px;
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  opacity: 0.55;
+  transition: opacity 200ms, inset 200ms;
+}
+html.dsbc-skin [data-composer-card]:focus-within ~ * [class*="GRgSLq_root"]::before,
+html.dsbc-skin [class*="GRgSLq_root"]:focus-within::before {
+  opacity: 0.9;
+  inset: -9px;
+}
+
+/* 输入区 */
+html.dsbc-skin [data-composer-input] {
+  caret-color: var(--ck-cyan);
+  color: var(--ck-ink);
+}
+html.dsbc-skin [data-composer-placeholder] {
+  color: var(--ck-ink-4);
+}
+html.dsbc-skin [data-composer-card] ::selection {
+  background: rgba(77, 107, 254, 0.4);
+  color: #f3f8ff;
+}
+
+/* 工具行 */
+html.dsbc-skin [data-composer-card] [class*="row"] button {
+  color: var(--ck-ink-2);
+  border-radius: 7px;
+  transition: background 150ms, color 150ms;
+}
+html.dsbc-skin [data-composer-card] [class*="row"] button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ck-ink);
+}
+html.dsbc-skin [data-composer-card] [class*="add"] {
+  border: 1px solid rgba(160, 200, 235, 0.14);
+  background: rgba(7, 13, 21, 0.5);
+}
+html.dsbc-skin [data-composer-card] [class*="add"]:hover {
+  border-color: rgba(143, 228, 255, 0.34);
+  background: rgba(143, 228, 255, 0.08);
+}
+
+/* 发送键 */
+html.dsbc-skin [data-composer-card] [class*="primary"] {
+  background: linear-gradient(150deg, #6d8dff 0%, #3f5df0 100%);
+  color: #f4f8ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 4px 16px rgba(45, 70, 220, 0.42);
+  transition: filter 160ms, transform 160ms, box-shadow 160ms;
+}
+html.dsbc-skin [data-composer-card] [class*="primary"]:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 20px rgba(45, 70, 220, 0.55);
+}
+html.dsbc-skin [data-composer-card] [class*="primary"]:disabled {
+  background: rgba(120, 150, 180, 0.18);
+  color: rgba(200, 220, 240, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(160, 200, 235, 0.14);
+}
+
+/* 08 · 会话流 ------------------------------------------------------------ */
+html.dsbc-skin [data-chat-flow] {
+  position: relative;
+  color: var(--ck-ink);
+}
+/* A quiet HUD spine at the left of the reading column; no layout impact. */
+html.dsbc-skin [data-chat-flow]::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background:
+    repeating-linear-gradient(180deg, rgba(143, 228, 255, 0.28) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, rgba(143, 228, 255, 0.16) 0%, rgba(143, 228, 255, 0.04) 50%, rgba(143, 228, 255, 0.16) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+html.dsbc-skin [data-message-bubble] {
+  background: linear-gradient(180deg, rgba(24, 38, 56, 0.82) 0%, rgba(16, 27, 41, 0.9) 100%);
+  color: #e8f1fb;
+  border-radius: 13px;
+  box-shadow:
+    0 0 0 1px rgba(168, 208, 244, 0.14),
+    inset 0 1px 0 rgba(220, 240, 255, 0.06);
+}
+html.dsbc-skin [class*="userRow"] [data-message-bubble] {
+  border-top-right-radius: 5px;
+}
+html.dsbc-skin [data-message-bubble] a {
+  color: var(--ck-cyan);
+}
+html.dsbc-skin [data-chat-flow] pre,
+html.dsbc-skin [data-chat-flow] code {
+  font-family: var(--ck-font-mono);
+}
+html.dsbc-skin [data-chat-flow] pre {
+  background: rgba(5, 10, 17, 0.86);
+  border: 1px solid rgba(158, 196, 232, 0.12);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(220, 240, 255, 0.04);
+}
+html.dsbc-skin [data-chat-flow] :not(pre) > code {
+  background: rgba(143, 228, 255, 0.08);
+  border: 1px solid rgba(143, 228, 255, 0.14);
+  border-radius: 4px;
+  color: #cfe9ff;
+}
+html.dsbc-skin [data-chat-flow] blockquote {
+  border-left: 2px solid rgba(109, 141, 255, 0.5);
+  background: rgba(77, 107, 254, 0.05);
+}
+html.dsbc-skin [data-chat-flow] hr {
+  border-color: rgba(158, 196, 232, 0.12);
+}
+html.dsbc-skin [data-chat-flow] a {
+  color: var(--ck-cyan);
+}
+
+/* 运行行 / 工具行 / 披露行 */
+html.dsbc-skin [data-disclosure-row] {
+  border-radius: 7px;
+  transition: background 140ms;
+}
+html.dsbc-skin [data-disclosure-row]:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+html.dsbc-skin [data-disclosure-row] [class*="title"] {
+  color: var(--ck-ink-2);
+}
+html.dsbc-skin [data-disclosure-row]:hover [class*="title"] {
+  color: var(--ck-ink);
+}
+html.dsbc-skin [data-tool] [data-disclosure-row]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(143, 228, 255, 0.75);
+  box-shadow: 0 0 6px rgba(143, 228, 255, 0.45);
+  margin-right: 2px;
+  flex: none;
+}
+
+/* 轮次导航 */
+html.dsbc-skin [aria-label="轮次导航"] button {
+  background: rgba(143, 228, 255, 0.14);
+  border-radius: 2px;
+}
+html.dsbc-skin [aria-label="轮次导航"] button[class*="Active"] {
+  background: var(--ck-cyan);
+  box-shadow: 0 0 8px rgba(143, 228, 255, 0.5);
+}
+
+/* 09 · 底部状态条 -------------------------------------------------------- */
+html.dsbc-skin [data-shell-bottom] > * {
+  background: rgba(4, 8, 13, 0.9) !important;
+  box-shadow: inset 0 1px 0 rgba(148, 190, 228, 0.1);
+  color: var(--ck-ink-3);
+  font-family: var(--ck-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+/* 10 · 菜单 / 弹层 / 提示 ------------------------------------------------- */
+html.dsbc-skin [role="menu"],
+html.dsbc-skin [role="listbox"],
+html.dsbc-skin [role="dialog"] [class*="surface"] {
+  border-color: rgba(168, 208, 244, 0.18) !important;
+  box-shadow:
+    0 0 0 1px rgba(168, 208, 244, 0.1),
+    0 18px 48px rgba(0, 0, 0, 0.55) !important;
+}
+html.dsbc-skin [role="menuitem"]:hover,
+html.dsbc-skin [role="option"]:hover {
+  background: rgba(109, 141, 255, 0.16) !important;
+}
+
+/* 11 · 滚动条 / 选区 / 焦点 ---------------------------------------------- */
+html.dsbc-skin ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+html.dsbc-skin ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.dsbc-skin ::-webkit-scrollbar-thumb {
+  background: rgba(143, 228, 255, 0.16);
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+html.dsbc-skin ::-webkit-scrollbar-thumb:hover {
+  background: rgba(143, 228, 255, 0.32);
+  background-clip: content-box;
+}
+html.dsbc-skin ::selection {
+  background: rgba(77, 107, 254, 0.38);
+  color: #f3f8ff;
+}
+html.dsbc-skin :focus-visible {
+  outline: 1px solid rgba(143, 228, 255, 0.55);
+  outline-offset: 2px;
+}
+
+/* 12 · 动效与状态 -------------------------------------------------------- */
+html.dsbc-skin footer,
+html.dsbc-skin [class*="statusbar" i] {
+  font-variant-numeric: tabular-nums;
+}
+html.dsbc-skin[data-ck-streaming="1"] [data-composer-card]::before {
+  animation-duration: 6s;
+  background: conic-gradient(
+    from var(--ck-ring-angle),
+    rgba(143, 228, 255, 0) 0deg,
+    rgba(143, 228, 255, 0.7) 70deg,
+    rgba(77, 107, 254, 0.9) 130deg,
+    rgba(143, 228, 255, 0) 190deg
+  );
+}
+html.dsbc-skin[data-ck-sending="1"] [data-composer-card] {
+  box-shadow:
+    0 0 0 1px rgba(143, 228, 255, 0.4),
+    0 0 46px rgba(77, 107, 254, 0.28);
+}
+html.dsbc-skin[data-ck-error="1"] [data-composer-card] {
+  box-shadow:
+    0 0 0 1px rgba(255, 93, 72, 0.42),
+    0 0 40px rgba(255, 93, 72, 0.16);
+}
+
+/* 会话态：把远景让给正文，只留右侧舷窗的边缘光。 */
+html.dsbc-skin[data-ck-scene="chat"] #dsh-cockpit-ambient .ck-bg-canopy {
+  opacity: 0.3;
+}
+html.dsbc-skin[data-ck-scene="chat"] #dsh-cockpit-ambient .ck-bg-scrim {
+  background:
+    linear-gradient(90deg, rgba(3, 6, 11, 0.99) 0%, rgba(3, 6, 11, 0.965) 42%, rgba(3, 6, 11, 0.72) 68%, rgba(3, 6, 11, 0.3) 100%),
+    linear-gradient(180deg, rgba(3, 6, 11, 0.55) 0%, rgba(3, 6, 11, 0.12) 22%, rgba(3, 6, 11, 0.32) 78%, rgba(3, 6, 11, 0.82) 100%);
+}
+
+/* 13 · 档位降级 ---------------------------------------------------------- */
+html.dsbc-skin[data-ck-level="standard"] #dsh-cockpit-ambient .ck-bg-scan,
+html.dsbc-skin[data-ck-level="standard"] #dsh-cockpit-ambient .ck-bg-grid {
+  display: none;
+}
+html.dsbc-skin[data-ck-level="standard"] [class*="footArea"]::before {
+  animation: none;
+}
+html.dsbc-skin[data-ck-level="standard"] [data-composer-card]::before {
+  animation: none;
+  opacity: 0.45;
+}
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-video,
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-scan,
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-grid,
+html.dsbc-skin[data-ck-level="minimal"] #dsh-cockpit-ambient .ck-bg-frame {
+  display: none;
+}
+html.dsbc-skin[data-ck-level="minimal"] [data-composer-card]::before,
+html.dsbc-skin[data-ck-level="minimal"] [data-composer-card]::after,
+html.dsbc-skin[data-ck-level="minimal"] [class*="GRgSLq_root"]::before,
+html.dsbc-skin[data-ck-level="minimal"] [class*="footArea"]::before {
+  display: none;
+}
+html.dsbc-skin[data-ck-motion="reduce"] *,
+html.dsbc-skin[data-ck-motion="reduce"] *::before,
+html.dsbc-skin[data-ck-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html.dsbc-skin[data-ck-motion="reduce"] [data-composer-card]::after {
+  animation: none;
+  opacity: 0.4;
+}
+
+/* 13b · 预设 ------------------------------------------------------------- */
+/* 机库：更亮更暖的素材与铭文，构图/素材本身不变 */
+html.dsbc-skin[data-ck-preset="hangar"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-preset="hangar"] #dsh-cockpit-ambient .ck-bg-video {
+  opacity: 0.64;
+  filter: saturate(0.74) brightness(0.95) contrast(1.04) sepia(0.12);
+}
+html.dsbc-skin[data-ck-preset="hangar"] #dsh-cockpit-ambient .ck-bg-beam {
+  background:
+    radial-gradient(46% 38% at 72% 8%, rgba(255, 190, 120, 0.2) 0%, rgba(255, 190, 120, 0) 70%),
+    radial-gradient(30% 26% at 86% 26%, rgba(255, 170, 90, 0.12) 0%, rgba(255, 170, 90, 0) 72%);
+}
+html.dsbc-skin[data-ck-preset="hangar"] header[data-window-drag]::before,
+html.dsbc-skin[data-ck-preset="hangar"] header[data-window-drag]::after,
+html.dsbc-skin[data-ck-preset="hangar"] [data-content-phase="hero"] [data-composer-seat]::before {
+  color: rgba(255, 208, 150, 0.5);
+}
+html.dsbc-skin[data-ck-preset="hangar"] [class*="footArea"]::before {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 208, 150, 0.34) 0 1px, transparent 1px 11px);
+}
+html.dsbc-skin[data-ck-preset="hangar"] #dsh-cockpit-ambient .ck-bg-grid {
+  opacity: 0.4;
+}
+html.dsbc-skin[data-ck-preset="mono"] {
+  --ck-brand: #8fa6c0;
+  --ck-brand-2: #b9c9da;
+  --ck-cyan: #cfe0f0;
+}
+html.dsbc-skin[data-ck-preset="mono"] #dsh-cockpit-ambient .ck-bg-canopy,
+html.dsbc-skin[data-ck-preset="mono"] #dsh-cockpit-ambient .ck-bg-video {
+  filter: grayscale(1) brightness(0.78) contrast(1.05);
+}
+html.dsbc-skin[data-ck-preset="mono"] [data-composer-card]::before {
+  background: conic-gradient(
+    from var(--ck-ring-angle),
+    rgba(207, 224, 240, 0) 0deg,
+    rgba(207, 224, 240, 0) 40deg,
+    rgba(207, 224, 240, 0.6) 92deg,
+    rgba(207, 224, 240, 0) 150deg,
+    rgba(143, 228, 255, 0) 220deg,
+    rgba(207, 224, 240, 0.35) 262deg,
+    rgba(207, 224, 240, 0) 292deg
+  );
+}
+html.dsbc-skin[data-ck-preset="mono"] [data-row-key^="session:"][aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(160, 180, 200, 0.18) 0%, rgba(160, 180, 200, 0) 100%);
+}
+
+/* 14 · 窄屏 -------------------------------------------------------------- */
+@media (max-width: 980px) {
+  #dsh-cockpit-ambient .ck-bg-canopy,
+  #dsh-cockpit-ambient .ck-bg-video {
+    opacity: 0.16;
+    width: 80%;
+  }
+  html.dsbc-skin [data-content-phase="hero"] [data-composer-seat]::before,
+  html.dsbc-skin header[data-window-drag]::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dsh-cockpit-ambient .ck-bg-scan,
+  html.dsbc-skin [class*="footArea"]::before,
+  html.dsbc-skin [data-composer-card]::before {
+    animation: none;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

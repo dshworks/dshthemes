@@ -1,0 +1,400 @@
+/* scottlc211/dsh-columbina-theme — lib/client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/scottlc211/dsh-columbina-theme/main/lib/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* 全局固定壁纸与蒙版底层：以 fixed 铺满整个应用窗口 */
+body[data-columbina-skin]::before{
+content:""!important;
+display:block!important;
+position:fixed!important;
+inset:0!important;
+z-index:-2!important;
+background-image:var(--columbina-bg-image)!important;
+background-position:center!important;
+background-size:cover!important;
+background-repeat:no-repeat!important;
+pointer-events:none!important;
+}
+body[data-columbina-skin]::after{
+content:""!important;
+display:block!important;
+position:fixed!important;
+inset:0!important;
+z-index:-1!important;
+background-color:rgba(var(--columbina-mask-rgb),var(--columbina-mask-alpha))!important;
+pointer-events:none!important;
+}
+
+/* 当处于液态玻璃模式时，由 WebGL 底层 Canvas 呈现动态水流与光学折射壁纸 */
+[data-dsh-liquid-glass] body[data-columbina-skin]::before,
+[data-dsh-liquid-glass] body[data-columbina-skin]::after{
+display:none!important;
+}
+
+body[data-columbina-skin]{
+background-color:transparent!important;
+--cb-glass-blur:10px;
+--cb-glass-sat:130%;
+}
+body[data-columbina-material="gaussian"]{
+--cb-glass-blur:4px;
+--cb-glass-sat:100%;
+}
+
+/* 整窗材质贯通：让壁纸能透过侧栏、主内容区与插件设置页 */
+body[data-columbina-skin]{--dsw-specific-sidebar-fill:transparent!important}
+body[data-columbina-skin]{--dsw-alias-bg-base:transparent!important}
+
+/* 输入框触发弹窗（斜杠命令、@ 文件、会话、技能共用同一个 MenuSurface）。
+   皮肤层让壁纸透上来，各种面板都做成了通透玻璃；但这一层是要读字的浮层，
+   底色一透，列表就和壁纸糊在一起。所以只补一条底色。
+   刻意不加边框、圆角、阴影、backdrop-filter——那些是 DSH 自己的视觉，
+   加上去就是在改全局样式，而不是修这一处的可读性。
+   选择器用 data-trigger-menu：MenuSurface 打在弹窗根上的语义属性，不随构建哈希变化。 */
+body[data-columbina-skin] [data-trigger-menu]{
+background-color:rgba(250,250,252,0.98)!important;
+}
+body[data-columbina-skin][data-ds-dark-theme] [data-trigger-menu],
+html[data-ds-dark-theme] body[data-columbina-skin] [data-trigger-menu]{
+background-color:rgba(26,26,30,0.98)!important;
+}
+/* 内层列表若自带底色，会把实底重新透回壁纸，这里压掉。 */
+body[data-columbina-skin] [data-trigger-menu] [role='listbox']{
+background:transparent!important;
+}
+background-color:transparent!important;
+border-color:transparent!important;
+box-shadow:none!important;
+}
+
+/* ----------------------------------------------------
+ * 右侧抽屉面板容器（定位外壳）：默认及收起状态下绝对透明，绝不残留死黑遮罩
+ * ---------------------------------------------------- */
+body[data-columbina-skin] [class*='SidebarRight_panel'],
+body[data-columbina-skin] [class*='acoR2W_panel'],
+body[data-columbina-skin] [data-sidebar-right-panel],
+[data-dsh-liquid-glass] [class*='SidebarRight_panel'],
+[data-dsh-liquid-glass] [class*='acoR2W_panel'],
+[data-dsh-liquid-glass] [data-sidebar-right-panel],
+[class*='acoR2W_panel']:not([data-sidebar-right-open]),
+[data-sidebar-right-panel]:not([data-sidebar-right-open]) {
+background-color: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+box-shadow: none !important;
+border-color: transparent !important;
+}
+
+/* ----------------------------------------------------
+ * 右侧面板（查看文件、Markdown预览、代码、网页、DockKit）：
+ * 1. 分栏模式（Push展开）：半透明晶莹毛玻璃，透出背景水流，绝非死黑色
+ * ---------------------------------------------------- */
+body[data-columbina-skin] [data-sidebar-right-open] [data-dockkit-host="dock"],
+body[data-columbina-skin] [data-sidebar-right-open] [data-dockkit-empty],
+[data-dsh-liquid-glass] [data-sidebar-right-open] [data-dockkit-host="dock"],
+[data-dsh-liquid-glass] [data-sidebar-right-open] [data-dockkit-empty] {
+background-color: rgba(var(--columbina-mask-rgb), 0.42) !important;
+backdrop-filter: blur(24px) saturate(140%) !important;
+-webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+box-shadow: -6px 0 28px rgba(0, 0, 0, 0.35) !important;
+pointer-events: auto !important;
+}
+
+/* ----------------------------------------------------
+ * 2. 全屏模式（全屏展开查看文件/网页）：深度毛玻璃模糊彻底打散底层会话文本，杜绝重叠冲突，适度半透保持通透感
+ * ---------------------------------------------------- */
+body[data-columbina-skin] [data-sidebar-right-panel="fullscreen"] [data-dockkit-host="dock"],
+body[data-columbina-skin] [data-sidebar-right-panel="fullscreen"] [data-dockkit-empty],
+[data-dsh-liquid-glass] [data-sidebar-right-panel="fullscreen"] [data-dockkit-host="dock"],
+[data-dsh-liquid-glass] [data-sidebar-right-panel="fullscreen"] [data-dockkit-empty] {
+background-color: rgba(var(--columbina-mask-rgb), 0.65) !important;
+backdrop-filter: blur(36px) saturate(150%) !important;
+-webkit-backdrop-filter: blur(36px) saturate(150%) !important;
+border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5) !important;
+z-index: 50 !important;
+}
+
+/* ----------------------------------------------------
+ * 3. 浮动窗口（Dockkit Float 独立浮窗模式）
+ * ---------------------------------------------------- */
+body[data-columbina-skin] [data-dockkit-host="float"] [data-dockkit-pane],
+body[data-columbina-skin] [data-dockkit-float],
+[data-dsh-liquid-glass] [data-dockkit-host="float"] [data-dockkit-pane],
+[data-dsh-liquid-glass] [data-dockkit-float] {
+background-color: rgba(var(--columbina-mask-rgb), 0.55) !important;
+backdrop-filter: blur(24px) saturate(140%) !important;
+-webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+border: 1px solid rgba(255, 255, 255, 0.16) !important;
+border-radius: 12px !important;
+box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ----------------------------------------------------
+ * 4. Dockkit 宿主内部子元素全部透明化，杜绝多层叠加叠黑
+ * ---------------------------------------------------- */
+[data-dockkit-host="dock"] [data-dockkit-pane],
+[data-dockkit-host="dock"] [class*='tabHost'],
+[data-dockkit-host="dock"] [class*='tabHostBody'],
+[data-dockkit-host="dock"] [class*='tabBody'],
+[data-dockkit-host="dock"] [class*='panelBody'],
+[data-dockkit-host="dock"] [class*='emptyTabHost'] {
+background-color: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+box-shadow: none !important;
+border-left-color: transparent !important;
+}
+
+/* ----------------------------------------------------
+ * 5. 顶栏标签栏（Tab Strip）微光与通透
+ * ---------------------------------------------------- */
+body[data-columbina-skin] [data-dockkit-strip],
+body[data-columbina-skin] [class*='tabStrip'],
+[data-dsh-liquid-glass] [data-dockkit-strip],
+[data-dsh-liquid-glass] [class*='tabStrip'] {
+background-color: rgba(255, 255, 255, 0.04) !important;
+border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-columbina-skin] [data-dockkit-tab],
+[data-dsh-liquid-glass] [data-dockkit-tab] {
+background-color: transparent !important;
+transition: background-color 0.15s ease !important;
+}
+body[data-columbina-skin] [data-dockkit-tab]:hover,
+[data-dsh-liquid-glass] [data-dockkit-tab]:hover {
+background-color: rgba(255, 255, 255, 0.08) !important;
+}
+body[data-columbina-skin] [data-dockkit-tab][data-dockkit-tab-active],
+body[data-columbina-skin] [data-dockkit-tab][aria-selected="true"],
+[data-dsh-liquid-glass] [data-dockkit-tab][data-dockkit-tab-active],
+[data-dsh-liquid-glass] [data-dockkit-tab][aria-selected="true"] {
+background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 侧栏固定头部（Logo、新建会话按钮、功能导航菜单 panelList）：层级最高（z-index: 20），绝不被下方滚动的工作区遮挡 */
+[class*='SidebarRoot_root'] > [class*='logoRow'],
+[class*='SidebarRoot_root'] > button[class*='newSession'],
+[class*='SidebarRoot_root'] > [class*='panelList'],
+[class*='SidebarRoot_root'] nav[class*='panelList'],
+[class*='SidebarRoot_root'] nav {
+position: relative !important;
+z-index: 20 !important;
+}
+
+[data-dsh-liquid-glass] button[class*='newSession']{
+background-color:rgba(255,255,255,0.06)!important;
+border:1px solid rgba(255,255,255,0.20)!important;
+border-radius:10px!important;
+backdrop-filter:blur(10px)!important;
+-webkit-backdrop-filter:blur(10px)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),0 4px 12px rgba(0,0,0,0.25)!important;
+position: relative !important;
+z-index: 20 !important;
+}
+
+/* 功能导航区（插件、自动化任务、Token、更多）：带半透明毛玻璃底板，严防下方滚动穿透 */
+[class*='SidebarRoot_root'] [class*='panelList'],
+[class*='SidebarRoot_root'] nav {
+background-color: rgba(var(--columbina-mask-rgb), 0.45) !important;
+backdrop-filter: blur(16px) !important;
+-webkit-backdrop-filter: blur(16px) !important;
+border-radius: 10px !important;
+padding: 4px 0 !important;
+position: relative !important;
+z-index: 20 !important;
+}
+
+/* 侧边栏工作区列表容器：处于底层（z-index: 1），严格在自己的视口内滚动，严禁向上溢出覆盖功能菜单 */
+[class*='SidebarRoot_root'] > [class*='regionArea'],
+[class*='SidebarRoot_root'] [class*='regionArea'],
+[class*='regionArea'] {
+position: relative !important;
+z-index: 1 !important;
+overflow-y: auto !important;
+overflow-x: hidden !important;
+contain: paint !important;
+clip-path: inset(0 0 0 0) !important;
+}
+
+/* 工作区折叠卡片：普通底层（z-index: 1），绝不高出功能菜单 */
+[data-dsh-liquid-glass] [class*='groupSection']{
+background-color:rgba(12,18,30,0.22)!important;
+border:1px solid rgba(255,255,255,0.14)!important;
+border-radius:12px!important;
+backdrop-filter:blur(12px)!important;
+-webkit-backdrop-filter:blur(12px)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,0.18)!important;
+position: relative !important;
+z-index: 1 !important;
+contain: content !important;
+}
+
+/* Windows 顶栏容器：全透以完美透出底层 WebGL 的 Layer 1 真实晶莹玻璃模糊，像左侧栏一样质感纯净 */
+html[data-windows-titlebar] [class*='_frame']::before,
+html[data-windows-titlebar] [class$='_frame']::before,
+html[data-windows-titlebar] [class*='AppFrame_frame']::before,
+html[data-windows-titlebar] [class*='frame']::before,
+[data-windows-titlebar] [class*='frame']::before,
+[data-windows-titlebar] [class*='_frame']::before {
+background: transparent !important;
+background-color: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+box-shadow: none !important;
+}
+
+html[data-windows-titlebar] [class*='windowControls'],
+html[data-windows-titlebar] [class*='captionControls'],
+html[data-windows-titlebar] [class*='titlebar'] {
+background: transparent !important;
+}
+
+/* 会话顶部导航栏：全透以完美透出底层 WebGL Layer 1 玻璃模糊，与左侧栏完全一致，绝无死灰阴影与双重模糊 */
+body[data-columbina-skin] [class*='ConversationRoot_header'],
+body[data-columbina-skin] [class*='wSkVaW_header'],
+body[data-columbina-skin] [class*='header']:has([class*='title']),
+body[data-columbina-skin] [class*='JObwrW_header'],
+body[data-columbina-skin] header[class*='header'],
+[data-dsh-liquid-glass] [class*='ConversationRoot_header'],
+[data-dsh-liquid-glass] [class*='wSkVaW_header'],
+[data-dsh-liquid-glass] [class*='header']:has([class*='title']),
+[data-dsh-liquid-glass] [class*='JObwrW_header'],
+[data-dsh-liquid-glass] header[class*='header'] {
+background: transparent !important;
+background-color: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+border: none !important;
+border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+box-shadow: none !important;
+}
+
+body[data-columbina-skin] [class*='ConversationRoot_header']::after,
+body[data-columbina-skin] [class*='wSkVaW_header']::after,
+body[data-columbina-skin] [class*='header']:has([class*='title'])::after,
+[data-dsh-liquid-glass] [class*='ConversationRoot_header']::after,
+[data-dsh-liquid-glass] [class*='wSkVaW_header']::after,
+[data-dsh-liquid-glass] [class*='header']:has([class*='title'])::after {
+display: none !important;
+content: none !important;
+}
+
+/* 对话视图主体区域：默认完全通透展现壁纸，绝不强行盖上死灰磨砂大框！ */
+[data-dsh-liquid-glass] [data-phase='active'] [class*='ConversationRoot_scrollBody'],
+[data-dsh-liquid-glass] [data-phase='active'] [class*='wSkVaW_scrollBody'],
+[data-dsh-liquid-glass] [data-phase='active'] [data-conversation-scroll],
+[data-dsh-liquid-glass] [data-phase='active'] [data-dsh-chat-scroll] {
+background: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+border: 1px solid rgba(255, 255, 255, calc(var(--columbina-chat-opacity, 0) * 0.18)) !important;
+box-shadow: 0 8px 32px rgba(0, 0, 0, calc(var(--columbina-chat-opacity, 0) * 0.35)) !important;
+}
+
+/* 输入框核心：高透物理透镜倒角与水晶高光 */
+[data-dsh-liquid-glass] :is(
+  [data-composer-card],
+  [data-slot="conversation.composer.bar"] [class*="_card"],
+  [class*="_composerCard"],
+  [class*="_composerBar"],
+  [class*="_composerSeat"] [class*="_card"],
+  [class*="_composerStack"] [class*="_card"],
+  [class*="ChatInput_container"]
+){
+background-color:rgba(10,16,28,0.30)!important;
+backdrop-filter:blur(12px) saturate(140%)!important;
+-webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+border-radius:var(--dsw-radius-panel,22px)!important;
+border:1px solid rgba(255,255,255,0.24)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,0.40),0 12px 36px rgba(0,0,0,0.45)!important;
+}
+
+/* 非液态玻璃模式下的输入框保底样式 */
+body[data-columbina-material="gaussian"] :is(
+  [data-composer-card],
+  [data-slot="conversation.composer.bar"] [class*="_card"],
+  [class*="_composerCard"],
+  [class*="_composerBar"],
+  [class*="_composerSeat"] [class*="_card"],
+  [class*="_composerStack"] [class*="_card"],
+  [class*="_composer"] textarea,
+  [class*="_composer"] form
+){
+background-color:rgba(var(--columbina-mask-rgb),0.94)!important;
+backdrop-filter:blur(24px) saturate(130%)!important;
+-webkit-backdrop-filter:blur(24px) saturate(130%)!important;
+border-radius:var(--dsw-radius-panel,24px)!important;
+border:1px solid rgba(255,255,255,0.14)!important;
+box-shadow:0 8px 32px rgba(0,0,0,0.35)!important;
+}
+
+/* 输入框底部的 dock：渐变遮罩挡住向上穿入的会话文本 */
+body[data-columbina-skin] [data-slot="conversation.input.dock"]{
+background:linear-gradient(180deg,transparent 0%,rgba(var(--columbina-mask-rgb),0.6) 28%,rgba(var(--columbina-mask-rgb),0.96) 100%)!important;
+border-color:transparent!important;
+box-shadow:none!important;
+}
+border-radius:20px!important;
+border:1px solid rgba(255,255,255,calc(.10 * var(--columbina-panel-scale)))!important;
+background:rgba(var(--columbina-mask-rgb),var(--columbina-panel-alpha))!important;
+backdrop-filter:blur(calc((var(--cb-glass-blur) + 8px) * var(--columbina-panel-scale)))!important;
+}
+
+/* 下拉菜单在深色下会白底白字，单独修。 */
+body[data-columbina-skin] select,
+body[data-columbina-skin] option{
+background-color:var(--dsw-alias-bg-layer-2);
+color:var(--dsw-alias-label-primary);
+}
+
+
+
+.cbt-root{display:flex;flex-direction:column;gap:20px;color:var(--dsw-alias-label-primary,#16233c);font-size:13px}
+.cbt-head{display:flex;flex-direction:column;gap:5px}
+.cbt-title{font-size:15px;font-weight:650;line-height:1.3}
+.cbt-subtitle{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary,#46536b)}
+.cbt-section{display:flex;flex-direction:column;gap:10px}
+.cbt-section-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-hint{font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.cbt-card{display:flex;flex-direction:column;gap:6px;padding:10px 11px;border-radius:11px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:var(--dsw-alias-bg-layer-2,#f6f8fc);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color 140ms ease,box-shadow 140ms ease}
+.cbt-card:hover{border-color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-card[data-active="true"]{border-color:var(--dsw-alias-brand-primary,#78007a);box-shadow:inset 0 0 0 1px var(--dsw-alias-brand-primary,#78007a)}
+.cbt-chip{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.cbt-chip-dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset}
+.cbt-card-origin{font-size:10.5px;color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:var(--dsw-alias-bg-layer-2,#f6f8fc)}
+.cbt-group-title{font-size:11px;font-weight:700;min-width:34px;color:var(--dsw-alias-label-secondary,#46536b)}
+.cbt-field{display:flex;align-items:center;gap:6px}
+.cbt-field-label{font-size:11.5px;color:var(--dsw-alias-label-secondary,#46536b)}
+.cbt-color{width:26px;height:24px;padding:0;border:1px solid var(--dsw-alias-border-l2,#d8dde8);border-radius:7px;background:transparent;cursor:pointer}
+.cbt-input{font:inherit;font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:var(--dsw-alias-bg-layer-1,#fff);color:inherit;min-width:82px}
+.cbt-mini{appearance:none;width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:transparent;color:var(--dsw-alias-label-tertiary,#6b7a92);cursor:pointer;font-size:12px;line-height:1;padding:0}
+.cbt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px 11px;border-radius:10px;background:var(--dsw-alias-bg-layer-2,#f6f8fc)}
+.cbt-row-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.cbt-row-title{font-size:12.5px;font-weight:600}
+.cbt-row-hint{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-row-control{display:flex;align-items:center;gap:8px;flex:none}
+.cbt-slider{width:112px;accent-color:var(--dsw-alias-brand-primary,#78007a)}
+.cbt-value{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary,#46536b);min-width:38px;text-align:right}
+.cbt-switch{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:transparent;padding:0;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease}
+.cbt-switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#6b7a92);transition:transform 160ms ease,background-color 160ms ease}
+.cbt-switch[data-on="true"]{background:var(--dsw-alias-brand-primary,#78007a);border-color:var(--dsw-alias-brand-primary,#78007a)}
+.cbt-switch[data-on="true"]::after{transform:translateX(17px);background:#fff}
+.cbt-button{appearance:none;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:var(--dsw-alias-bg-layer-1,#fff);color:inherit;cursor:pointer;transition:border-color 140ms ease,color 140ms ease}
+.cbt-button:hover{border-color:var(--dsw-alias-brand-primary,#78007a);color:var(--dsw-alias-brand-primary,#78007a)}
+.cbt-btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cbt-wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
+.cbt-wall-card{position:relative;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2,#d8dde8);background:var(--dsw-alias-bg-layer-2,#f6f8fc);color:inherit;cursor:pointer;overflow:hidden;transition:border-color 140ms ease,box-shadow 140ms ease,transform 140ms ease;text-align:left}
+.cbt-wall-card:hover{border-color:var(--dsw-alias-label-tertiary,#6b7a92);transform:translateY(-1px)}
+.cbt-wall-card[data-active="true"]{border-color:var(--dsw-alias-brand-primary,#78007a);box-shadow:inset 0 0 0 1.5px var(--dsw-alias-brand-primary,#78007a),0 4px 12px rgba(0,0,0,0.12)}
+.cbt-wall-thumb{width:100%;height:68px;border-radius:6px;object-fit:cover;background:rgba(0,0,0,0.06);display:block}
+.cbt-wall-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px}
+.cbt-wall-name{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.cbt-wall-badge{font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--dsw-alias-brand-primary,#78007a);color:#fff;font-weight:600;flex:none}
+.cbt-actions{display:flex;gap:8px}
+.cbt-status{font-size:11.5px;color:var(--dsw-alias-label-tertiary,#6b7a92)}
+.cbt-error{font-size:11.5px;color:var(--dsw-alias-state-error-primary,#c4453f)}

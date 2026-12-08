@@ -1,0 +1,236 @@
+/* BellIvan/calliope-ink-skin — lib/client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/BellIvan/calliope-ink-skin/main/lib/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ───────── 字体：保留宋体 ─────────
+		 * DSH 的字体走两条腿，两个都要管：
+		 *   ① token 入口 —— --dsw-font-family 是整条链的源头：整套字号 token
+		 *      （--dsw-font-base-16-font-family 等）与 markdown 正文族都指向它，
+		 *      所以真正的开关在下方 token 层（那一行已改成宋体栈）。
+		 *   ② 角色变量 —— 官方 ThemePresenter 会把用户设置写进 body 的内联样式，这里用
+		 *      !important 压住，覆盖那些直接读 var(--dsh-*) / var(--ds-*) 的样式。
+		 *
+		 * 代码一律走 --ds-font-family-code（注意是 ds，不是 dsh）与 --dsw-font-mono，
+		 * 两条都钉成等宽 —— 这样代码 / diff / 终端永远不会被写成衬线。
+		 */
+		body {
+		  --dsh-font-family-text: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif !important;
+		  --dsh-font-family-code: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace !important;
+		  --ds-font-family-code: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace !important;
+		}
+
+		/* ───────── 音乐律动光的颜色（dsh-whale-music） ─────────
+		 * 那个插件默认从**专辑封面**里提取最饱和的颜色写进 --dshmu-glow-c（落在 body 内联样式上），
+		 * 律动光圈和窗口边缘光都读它。纸主题里这等于让封面决定界面光色 —— 放到蓝/紫封面的歌，
+		 * 就会突然蹦出一圈跳色，跟纸墨完全不搭。
+		 *
+		 * 另外它还有一条自己写死的颜色：上下文占用发光线用的 --dshmu-glow，token 名被拼成了
+		 * --dsw-alias-brand-primary-new-colorprimary-new-color（重复了一遍），永远落到 fallback
+		 * 的 DSH 蓝 rgb(86,134,254)，同样会在纸面上跳出来。
+		 *
+		 * 两处都钉到同一个主题色。想换颜色只改 --calliope-beat 这一行：
+		 *   暖灯金  hsl(38 60% 52%)      ← 默认
+		 *   苔绿    hsl(150 28% 42%)
+		 *   墨蓝    hsl(210 32% 46%)
+		 *   暮粉    hsl(340 42% 62%)
+		 */
+		body {
+		  --calliope-beat: hsl(38 60% 52%);
+		  /* !important 压住插件写在 body 内联样式上的封面取色 */
+		  --dshmu-glow-c: var(--calliope-beat) !important;
+		}
+		/* 这条要更高优先级：插件是在 .dshmu-ctx 自己身上声明 --dshmu-glow 的 */
+		html body .dshmu-ctx {
+		  --dshmu-glow: var(--calliope-beat) !important;
+		}
+
+		/* ───────── 纯纸优先：完全挡住音乐插件的「封面背景」 ─────────
+		 * dsh-whale-music 的「封面背景」（设置里可关）会把整个窗口底下铺成流动的专辑封面。
+		 * 它的做法有两处：
+		 *   ① .dshmu-bg —— 一个 position:fixed; z-index:-1 的封面层（三层封面缓慢旋转）
+		 *   ② html[data-dshmu-bg] 时把 app 根的 --dsw-alias-bg-base 和 --dsw-specific-sidebar-fill
+		 *      改透明/半透明，让封面从底下透上来
+		 * 纸墨主题的根基就是那张纸，被揭掉就只剩封面色（界面会整个翻成封面那种深色）。
+		 *
+		 * 所以这里三层都压住：封面层不显示、app 底色钉回纸色、侧栏钉回主题侧栏色。
+		 * 想恢复那个功能：删掉这一段，或者直接在插件设置里关掉「封面背景」（后者更省 CPU）。
+		 */
+		body {
+		  --calliope-paper: #faf7f0;
+		  --calliope-sidebar: #d9d3c5;
+		}
+		html[data-calliope-tone="dark"] body {
+		  --calliope-paper: #141310;
+		  --calliope-sidebar: #100f0c;
+		}
+		/* ① 封面层本身不显示（省掉一层 canvas 动画） */
+		html[data-dshmu-bg] .dshmu-bg {
+		  display: none !important;
+		}
+		/* ② 两处把底色改透明的地方，全部钉回主题色 */
+		html[data-dshmu-bg] .dshmu-pv-app,
+		html[data-dshmu-bg] body > :has([data-shell-bottom]) {
+		  --dsw-alias-bg-base: var(--calliope-paper) !important;
+		  --dsw-specific-sidebar-fill: var(--calliope-sidebar) !important;
+		}
+		/* ③ 插件还会用一段内联 style 把侧栏那一层底色清成透明，一并压回 */
+		html[data-dshmu-bg] body > span[style*="--dsw-specific-sidebar-fill"] {
+		  background-color: var(--calliope-sidebar) !important;
+		}
+
+		/* ───────── 阴天天空（仅白天）= 雾，不是灰 ─────────
+		 * 之前用 mix-blend-mode: multiply 把冷灰「乘」在暖纸（#FAF7F0）上，结果是一层
+		 * 灰绿的浊色 —— 这就是「脏」的根源：乘法会同时压暗 + 抽掉暖色，再加底部那层
+		 * 暖色回升，冷暖一混就是泥。
+		 *
+		 * 现在换思路：阴天的「暗」在纸主题里不成立，改成「雾」——正向叠一层很淡的冷光，
+		 * 是**变亮变冷**而不是压暗，所以不会发浑。
+		 *   · 两团超大的柔云（半径 1600–1800px，不做小斑块）
+		 *   · 自上而下收干到 62%，输入区完全干净
+		 *   · 用 normal 叠加（不用 multiply / screen）
+		 *
+		 * 强度旋钮：下面那条 opacity（现在 0.72）。
+		 */
+		#calliope-sky {
+		  position: fixed;
+		  inset: 0;
+		  pointer-events: none;
+		  z-index: 9995;
+		  background-image:
+		    /* 左上云：很大很柔，只负责打破均匀 */
+		    radial-gradient(1800px 900px at 22% -18%, rgba(199, 213, 223, 0.55), rgba(199, 213, 223, 0) 68%),
+		    /* 右上云 */
+		    radial-gradient(1600px 800px at 84% -22%, rgba(205, 217, 227, 0.48), rgba(205, 217, 227, 0) 66%),
+		    /* 薄雾：自上而下，62% 之后完全干净 */
+		    linear-gradient(180deg, rgba(216, 227, 236, 0.5) 0%, rgba(230, 236, 240, 0.16) 40%, rgba(255, 255, 255, 0) 62%);
+		  /* normal 而不是 multiply：乘法在暖纸上一定会发脏 */
+		  mix-blend-mode: normal;
+		  opacity: 0;
+		  transition: opacity 0.8s ease;
+		} opacity: 0.72; }
+
+		/* ───────── 纸纹：独立覆盖层，不碰 DSH 自己的背景 ───────── */
+		#calliope-noise {
+		  position: fixed;
+		  inset: 0;
+		  pointer-events: none;
+		  z-index: 9997;
+		  background-repeat: repeat;
+		} mix-blend-mode: overlay; opacity: 0.40; } mix-blend-mode: multiply; opacity: 0.05; }
+
+		/* ───────── 丁达尔光束 ───────── */
+		#calliope-beam {
+		  position: fixed;
+		  inset: 0;
+		  pointer-events: none;
+		  z-index: 9998;
+		  background-color: transparent;
+		  background-image:
+		    linear-gradient(225deg, transparent 15%, rgba(255, 180, 100, 0.14) 16%, rgba(255, 180, 100, 0.03) 45%, transparent 46%),
+		    linear-gradient(225deg, transparent 60%, rgba(255, 180, 100, 0.08) 61%, rgba(255, 180, 100, 0.015) 80%, transparent 81%);
+		} mix-blend-mode: screen; opacity: 1; } display: none; }
+
+		/* ───────── 浮尘画布 ───────── */
+		#calliope-dust-canvas {
+		  position: fixed;
+		  inset: 0;
+		  pointer-events: none;
+		  z-index: 9999;
+		  opacity: 0.8;
+		} mix-blend-mode: multiply; opacity: 0.5; } background: rgba(201, 169, 97, 0.35); color: #fff !important; } background: rgba(46, 74, 115, 0.22); }
+
+		/* ───────── 雨声开关 ───────── */
+		#calliope-rain-toggle {
+		  position: fixed;
+		  bottom: 62px;
+		  right: 20px;
+		  width: 36px;
+		  height: 36px;
+		  border: none;
+		  border-radius: 50%;
+		  background: transparent;
+		  color: inherit;
+		  cursor: pointer;
+		  opacity: 0.18;
+		  transition: opacity 0.3s ease, transform 0.3s ease;
+		  z-index: 9999;
+		  font-size: 18px;
+		  line-height: 36px;
+		  text-align: center;
+		  padding: 0;
+		  font-family: inherit;
+		}
+		#calliope-rain-toggle:hover {
+		  opacity: 0.55;
+		  transform: scale(1.1);
+		}
+		#calliope-rain-toggle[aria-pressed="true"] {
+		  opacity: 0.65;
+		}
+
+		/* ───────── 彩蛋：狗爪印 ───────── */
+		#calliope-paw {
+		  position: fixed;
+		  bottom: 20px;
+		  right: 20px;
+		  width: 36px;
+		  height: 36px;
+		  opacity: 0.04;
+		  transition: opacity 0.5s ease, transform 0.5s ease;
+		  pointer-events: auto;
+		  cursor: help;
+		  z-index: 9999;
+		  background-size: contain;
+		  background-repeat: no-repeat;
+		} } opacity: 0.18; }
+		#calliope-paw:hover { opacity: 0.4; transform: scale(1.1) rotate(10deg); } opacity: 0.55; }
+		#calliope-paw::after {
+		  content: "我在看着你";
+		  position: absolute;
+		  right: 45px;
+		  bottom: 5px;
+		  white-space: nowrap;
+		  font-size: 12px;
+		  color: #c9a961;
+		  font-family: "Noto Serif SC", serif;
+		  opacity: 0;
+		  transition: opacity 0.3s ease;
+		  pointer-events: none;
+		}
+		#calliope-paw:hover::after { opacity: 1; }
+
+		/* ───────── 彩蛋：雪花与提示 ───────── */
+		.calliope-snow {
+		  position: fixed;
+		  top: -20px;
+		  pointer-events: none;
+		  z-index: 10000;
+		  font-family: monospace;
+		  animation: calliope-fall linear forwards;
+		} color: #8ab4f8; } color: #2E4A73; }
+		@keyframes calliope-fall {
+		  to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+		}
+		.calliope-trigger-text {
+		  position: fixed;
+		  top: 50%;
+		  left: 50%;
+		  transform: translate(-50%, -50%);
+		  font-family: "Noto Serif SC", serif;
+		  font-size: 20px;
+		  font-weight: bold;
+		  pointer-events: none;
+		  z-index: 10002;
+		  opacity: 0;
+		  transition: opacity 0.5s ease;
+		  padding: 12px 24px;
+		  border-radius: 8px;
+		  backdrop-filter: blur(6px);
+		}
+		  color: #8ab4f8;
+		  text-shadow: 0 0 10px rgba(138, 180, 248, 0.8);
+		  background: rgba(18, 16, 14, 0.5);
+		}
+		  color: #2E4A73;
+		  text-shadow: 0 0 10px rgba(46, 74, 115, 0.5);
+		  background: rgba(250, 247, 240, 0.72);
+		}

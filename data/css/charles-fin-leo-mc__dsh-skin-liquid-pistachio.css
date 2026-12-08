@@ -1,0 +1,799 @@
+/* charles-fin-leo-mc/dsh-skin-liquid-pistachio — src/theme.css
+   fetched 2026-12-08 from https://raw.githubusercontent.com/charles-fin-leo-mc/dsh-skin-liquid-pistachio/main/src/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ============================================================================
+ * 奶油开心果与蜜瓜 · 液态玻璃主题 (Pistachio & Cantaloupe Liquid Glass)
+ * ----------------------------------------------------------------------------
+ * 基于对本机 DSH app.asar 内 269 个前端 UI 文件的真实令牌与 CSS Module 扫描：
+ *   1. 色板层：浅色挂 body[data-dsh-style-liquid-pistachio]，深色差异项挂
+ *      body[data-dsh-style-liquid-pistachio][data-ds-dark-theme]
+ *   2. 令牌映射层：覆盖高频 --dsw-alias-* / --dsw-specific-* 颜色令牌
+ *      （文字 / 表面 / 边框 / 卡片 / 设置页 / 滚动条 / 链接 / 状态 / 按钮 / Diff），
+ *      不改动结构令牌（圆角/字号/字体/焦点环/遮罩）与 color-mix 派生状态底色。
+ *   3. 液态玻璃材质层：
+ *      - 焦点胶囊（[class*="_composerSeat"] [class*="_card"]）：菲涅尔双层高光 +
+ *        Chromium 原生 SVG feDisplacementMap 真实边缘折射
+ *      - 悬浮菜单/弹层（_dialog / _moreMenu / _viewsMoreMenu / _addMenu / [role="menu"]）
+ *      - 用户气泡（_bubble）：浅开心果→浅蜜瓜渐变玻璃 + 深松墨绿字
+ *      - 思考/工具/文件卡片（_reasoning / _ioCard / _fileCard）：轻透奶油玻璃
+ *      - 浅色清新玻璃代码块（pre / pre code 显式双设字色，行内 code 浅蜜瓜胶囊）
+ *   4. 布局安全红线：绝不给侧边栏/主框架等祖先加 backdrop-filter，
+ *      避免创建 containing block 导致 position: fixed 按钮（如侧栏折叠键）错位。
+ * ============================================================================ */
+
+/* --- 1. 浅色色板（奶油开心果 × 蜜瓜马卡龙） --- */
+body[data-dsh-style-liquid-pistachio] {
+  color: #1b2e26;
+  background-color: #f5fbf7;
+
+  /* 主强调色：清透翡翠开心果 */
+  --lp-primary: #10b981;
+  --lp-primary-hover: #059669;
+  --lp-primary-active: #047857;
+  --lp-primary-soft: #dcfce7;
+  --lp-primary-soft-hover: #c5f5d8;
+  --lp-primary-border: #86e6be;
+  --lp-primary-rgb: 16, 185, 129;
+
+  /* 辅点缀色：蜜瓜马卡龙 */
+  --lp-melon: #ff9f68;
+  --lp-melon-soft: #ffedd5;
+  --lp-melon-rgb: 255, 159, 104;
+
+  /* 弥散光斑色（清新明丽四色） */
+  --lp-orb-pistachio: #8ef0b8;
+  --lp-orb-melon: #ffc494;
+  --lp-orb-butter: #ffef9f;
+  --lp-orb-mint: #96ebf5;
+
+  /* 表面色阶（通透奶绿云白） */
+  --lp-bg-base: #f5fbf7;
+  --lp-bg-1: #eef8f2;
+  --lp-bg-2: #e4f3ea;
+  --lp-bg-3: #d7ecdf;
+  --lp-bg-hover: rgba(16, 185, 129, 0.08);
+  --lp-bg-active: rgba(16, 185, 129, 0.14);
+  --lp-bg-hover-danger: rgba(226, 85, 111, 0.10);
+  --lp-bg-skeleton: #e2f2e9;
+
+  /* 卡片表面（设置页 / 插件页 / 工具卡片） */
+  --lp-card-fill: rgba(255, 255, 255, 0.72);
+  --lp-card-fill-hover: rgba(240, 252, 245, 0.88);
+  --lp-card-tile-fill: rgba(238, 249, 243, 0.76);
+  --lp-card-stroke: rgba(16, 185, 129, 0.18);
+
+  /* 文字色阶（深松墨绿，高对比护眼） */
+  --lp-text-primary: #1b2e26;
+  --lp-text-secondary: #466256;
+  --lp-text-tertiary: #6d897c;
+  --lp-text-muted: #93aba0;
+  --lp-text-white: #ffffff;
+
+  /* 边框色阶 */
+  --lp-border-1: #d4e8dc;
+  --lp-border-2: #c2dfd0;
+  --lp-border-3: #aad0bc;
+  --lp-border-special: #7adbb5;
+
+  /* 状态色（马卡龙清新调） */
+  --lp-success: #10b981;
+  --lp-warning: #e0862b;
+  --lp-danger: #e2556f;
+  --lp-info: #229ec4;
+  --lp-diff-add-bg: rgba(16, 185, 129, 0.12);
+  --lp-diff-del-bg: rgba(226, 85, 111, 0.11);
+
+  /* 滚动条令牌 */
+  --lp-scroll-thumb: rgba(16, 185, 129, 0.34);
+  --lp-scroll-thumb-hover: rgba(16, 185, 129, 0.58);
+
+  /* 液态玻璃材质参数（浅色） */
+  --lp-glass-surface: rgba(255, 255, 255, 0.58);
+  --lp-glass-surface-strong: rgba(255, 255, 255, 0.76);
+  --lp-glass-wash-a: rgba(224, 251, 237, 0.62);
+  --lp-glass-wash-b: rgba(255, 240, 224, 0.56);
+  --lp-glass-glow: rgba(255, 196, 148, 0.30);
+  --lp-btn-grad-a: #0fa874;
+  --lp-btn-grad-b: #10b981;
+  --lp-btn-grad-c: #34d399;
+  --lp-glass-sidebar: rgba(244, 252, 247, 0.70);
+  --lp-glass-overlay: rgba(252, 255, 253, 0.82);
+  --lp-glass-edge-top: rgba(255, 255, 255, 0.96);
+  --lp-glass-edge-bottom: rgba(255, 159, 104, 0.22);
+  --lp-glass-hairline: rgba(255, 255, 255, 0.78);
+  --lp-glass-shadow:
+    0 10px 30px rgba(var(--lp-primary-rgb), 0.09),
+    0 2px 8px rgba(var(--lp-primary-rgb), 0.04);
+
+  /* 焦点胶囊的常驻外投影：用中性冷灰，不用主色。
+     饱和主色做环境光，在白底上是一圈绿雾——这是「果冻糖果感」的主要来源，
+     真实玻璃的落影是中性暗，不是物体本色。两个变量就是这层材质的松紧旋钮：
+     嫌太飘就加大 alpha，嫌太满就收 blur 与 alpha。
+     旧值（想换回更「果冻」的一版）：0 12px 34px primary@0.14 + 0 3px 12px melon@0.12。 */
+  --lp-capsule-shadow-ambient: 0 10px 28px rgba(24, 40, 35, 0.11);
+  --lp-capsule-shadow-near: 0 3px 10px rgba(24, 40, 35, 0.075);
+  --lp-glass-filter: blur(10px) saturate(185%) brightness(1.04);
+  --lp-glass-refract-filter: url(#dsh-liquid-pistachio-refract) blur(1.5px) saturate(190%) brightness(1.04);
+  /* 吸顶标题条专用的一档更厚的玻璃：它下面会滚过列表文字，模糊要压得住，
+     所以比卡片那档更重。单独成变量，三套配色深浅两档各自可调，不写死在规则里。 */
+  --lp-glass-filter-strong: blur(18px) saturate(160%);
+
+  /* 用户气泡（浅底深字，避免行内代码/链接冲突） */
+  --lp-bubble-bg: #dff6e9;
+  --lp-bubble-grad: linear-gradient(135deg, rgba(214, 249, 229, 0.82) 0%, rgba(255, 237, 216, 0.76) 100%);
+  --lp-bubble-highlight: #c2f0d7;
+
+  /* 浅色清新玻璃代码块 */
+  --lp-code-block-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 251, 245, 0.72) 100%);
+  --lp-code-block-border: rgba(16, 185, 129, 0.22);
+  --lp-code-block-text: #1c332a;
+  --lp-inline-code-bg: rgba(255, 184, 128, 0.22);
+  --lp-inline-code-border: rgba(255, 159, 104, 0.36);
+  --lp-inline-code-text: #0f684e;
+
+  /* 悬浮提示：深开心果墨绿底 + 薄荷白字。DSH 默认从 neutral-bluish 灰阶推导，
+     皮肤没有接管那一档，于是气泡是灰黑色，跟开心果配色完全不搭；键帽再混 18% 白
+     反而更浅。这里改用自有色板，键帽取「比底色亮一档」的深绿。 */
+  --lp-tooltip-bg: #1f3b31;
+  --lp-tooltip-label: #eafaf2;
+  --lp-tooltip-key-bg: #3a6152;
+}
+
+/* --- 2. 深色色板差异项（夜间薄荷蜜瓜果冻玻璃） --- */
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] {
+  color: #eaf6f0;
+  background-color: #0d1714;
+
+  --lp-primary: #34d399;
+  --lp-primary-hover: #6ee7b7;
+  --lp-primary-active: #10b981;
+  --lp-primary-soft: rgba(52, 211, 153, 0.16);
+  --lp-primary-soft-hover: rgba(52, 211, 153, 0.24);
+  --lp-primary-border: rgba(52, 211, 153, 0.42);
+  --lp-primary-rgb: 52, 211, 153;
+
+  --lp-melon: #fb9e67;
+  --lp-melon-soft: rgba(251, 158, 103, 0.16);
+  --lp-melon-rgb: 251, 158, 103;
+
+  --lp-orb-pistachio: #34d399;
+  --lp-orb-melon: #fb923c;
+  --lp-orb-butter: #fde047;
+  --lp-orb-mint: #38bdf8;
+
+  --lp-bg-base: #0d1714;
+  --lp-bg-1: #13221e;
+  --lp-bg-2: #1a2d27;
+  --lp-bg-3: #223932;
+  --lp-bg-hover: rgba(52, 211, 153, 0.10);
+  --lp-bg-active: rgba(52, 211, 153, 0.18);
+  --lp-bg-hover-danger: rgba(251, 113, 133, 0.14);
+  --lp-bg-skeleton: #1b2f29;
+
+  --lp-card-fill: rgba(21, 38, 33, 0.72);
+  --lp-card-fill-hover: rgba(28, 49, 43, 0.86);
+  --lp-card-tile-fill: rgba(25, 44, 38, 0.76);
+  --lp-card-stroke: rgba(52, 211, 153, 0.22);
+
+  --lp-text-primary: #eaf6f0;
+  --lp-text-secondary: #a8c4b8;
+  --lp-text-tertiary: #799a8d;
+  --lp-text-muted: #567367;
+  --lp-text-white: #ffffff;
+
+  --lp-border-1: #233b33;
+  --lp-border-2: #2d4b41;
+  --lp-border-3: #3b6054;
+  --lp-border-special: rgba(52, 211, 153, 0.45);
+
+  --lp-success: #4ade80;
+  --lp-warning: #fbbf24;
+  --lp-danger: #fb7185;
+  --lp-info: #38bdf8;
+  --lp-diff-add-bg: rgba(74, 222, 128, 0.14);
+  --lp-diff-del-bg: rgba(251, 113, 133, 0.15);
+
+  --lp-scroll-thumb: rgba(52, 211, 153, 0.30);
+  --lp-scroll-thumb-hover: rgba(52, 211, 153, 0.52);
+
+  --lp-glass-surface: rgba(20, 36, 31, 0.58);
+  --lp-glass-surface-strong: rgba(24, 43, 37, 0.74);
+  --lp-glass-wash-a: rgba(24, 48, 40, 0.62);
+  --lp-glass-wash-b: rgba(44, 34, 28, 0.56);
+  --lp-glass-glow: rgba(251, 158, 103, 0.16);
+  --lp-btn-grad-a: #0fa874;
+  --lp-btn-grad-b: #10b981;
+  --lp-btn-grad-c: #34d399;
+  --lp-glass-sidebar: rgba(16, 29, 25, 0.72);
+  --lp-glass-overlay: rgba(20, 36, 31, 0.86);
+  --lp-glass-edge-top: rgba(186, 245, 220, 0.30);
+  --lp-glass-edge-bottom: rgba(251, 158, 103, 0.16);
+  --lp-glass-hairline: rgba(167, 243, 208, 0.20);
+  --lp-glass-shadow:
+    0 12px 34px rgba(2, 10, 8, 0.52),
+    0 2px 10px rgba(2, 10, 8, 0.36);
+  --lp-glass-filter: blur(12px) saturate(175%) brightness(1.06);
+  --lp-glass-refract-filter: url(#dsh-liquid-pistachio-refract) blur(2px) saturate(180%) brightness(1.06);
+  --lp-glass-filter-strong: blur(18px) saturate(160%);
+
+  --lp-bubble-bg: #1f3c33;
+  --lp-bubble-grad: linear-gradient(135deg, rgba(36, 74, 61, 0.76) 0%, rgba(62, 50, 42, 0.62) 100%);
+  --lp-bubble-highlight: #2a4f43;
+
+  --lp-code-block-bg: linear-gradient(180deg, rgba(14, 26, 23, 0.84) 0%, rgba(10, 20, 17, 0.88) 100%);
+  --lp-code-block-border: rgba(52, 211, 153, 0.28);
+  --lp-code-block-text: #e2f5ec;
+  --lp-inline-code-bg: rgba(52, 211, 153, 0.14);
+  --lp-inline-code-border: rgba(52, 211, 153, 0.30);
+  --lp-inline-code-text: #a7f3d0;
+
+  --lp-tooltip-bg: #0f1d19;
+  --lp-tooltip-label: #e8f7f0;
+  --lp-tooltip-key-bg: #2b5044;
+}
+
+/* --- 3. DSH 原生颜色令牌全表映射（覆盖 app.asar 实扫高频令牌，不碰结构令牌） --- */
+body[data-dsh-style-liquid-pistachio] {
+  /* 文字与悬浮卡文字 */
+  --dsw-alias-label-primary: var(--lp-text-primary, #1b2e26) !important;
+  --dsw-alias-label-secondary: var(--lp-text-secondary, #466256) !important;
+  --dsw-alias-label-tertiary: var(--lp-text-tertiary, #6d897c) !important;
+  --dsw-alias-label-caption: var(--lp-text-muted, #93aba0) !important;
+  --dsw-alias-label-dimmed: var(--lp-text-muted, #93aba0) !important;
+  --dsw-alias-label-primary-dimmed: var(--lp-text-muted, #93aba0) !important;
+  --dsw-alias-label-on-color: var(--lp-text-white, #ffffff) !important;
+  --dsw-alias-label-primary-inverted: var(--lp-text-white, #ffffff) !important;
+  --dsw-alias-label-primary-foreground: var(--lp-text-white, #ffffff) !important;
+  --dsw-alias-label-primary-bluish: var(--lp-primary, #10b981) !important;
+  --dsw-alias-tooltip-bg: var(--lp-tooltip-bg, #1f3b31) !important;
+  --dsw-alias-tooltip-key-bg: var(--lp-tooltip-key-bg, #3a6152) !important;
+  --dsw-alias-tooltip-label: var(--lp-tooltip-label, #eafaf2) !important;
+  --dsw-alias-hovercard-label-secondary: var(--lp-text-secondary, #466256) !important;
+  --dsw-alias-hovercard-label-tertiary: var(--lp-text-tertiary, #6d897c) !important;
+  --dsw-alias-link: var(--lp-primary-hover, #059669) !important;
+  --dsw-alias-menu-icon: var(--lp-text-secondary, #466256) !important;
+
+  /* 表面与层级（bg-layer-1 保持不透明，防止 128 处 sticky 吸顶条和抽屉透出底下滚动文字） */
+  --dsw-alias-bg-base: var(--lp-bg-base, #f5fbf7) !important;
+  --dsw-alias-bg-layer-1: var(--lp-bg-1, #eef8f2) !important;
+  --dsw-alias-bg-layer-2: var(--lp-bg-2, #e4f3ea) !important;
+  --dsw-alias-bg-layer-3: var(--lp-bg-3, #d7ecdf) !important;
+  --dsw-alias-bg-overlay: var(--lp-glass-overlay, #fcfffd) !important;
+  --dsw-alias-bg-module-platform: var(--lp-bg-2, #e4f3ea) !important;
+  --dsw-alias-bg-document-preview: var(--lp-bg-1, #eef8f2) !important;
+  --dsw-alias-bg-skeleton: var(--lp-bg-skeleton, #e2f2e9) !important;
+  --dsw-alias-markdown-code-block: var(--lp-bg-1, #eef8f2) !important;
+  /* 代码块顶栏的色阶：不映射的话它会退回宿主的中性灰，跟三套配色都不同相，
+     于是出现「顶栏灰粉、正文白」的表单感。 */
+  --dsw-alias-markdown-code-block-banner: rgba(var(--lp-primary-rgb), 0.055) !important;
+  --dsw-alias-turn-trigger-bg: var(--lp-glass-surface, #eef8f2) !important;
+
+  /* 卡片与设置页卡片 */
+  --dsw-alias-card-fill: var(--lp-card-fill, #ffffff) !important;
+  --dsw-alias-card-fill-hover: var(--lp-card-fill-hover, #f0fcf5) !important;
+  --dsw-alias-card-tile-fill: var(--lp-card-tile-fill, #eef9f3) !important;
+  --dsw-alias-settings-card-fill: var(--lp-card-fill, #ffffff) !important;
+  --dsw-alias-settings-card-stroke: var(--lp-card-stroke, #d4e8dc) !important;
+
+  /* 边框 */
+  --dsw-alias-border-l1: var(--lp-border-1, #d4e8dc) !important;
+  --dsw-alias-border-l2: var(--lp-border-2, #c2dfd0) !important;
+  --dsw-alias-border-l2-darkmode-thin: var(--lp-border-1, #d4e8dc) !important;
+  --dsw-alias-border-l3: var(--lp-border-3, #aad0bc) !important;
+  --dsw-alias-border-l4: var(--lp-border-special, #7adbb5) !important;
+
+  /* 交互态与滚动条 */
+  --dsw-alias-interactive-bg-hover: var(--lp-bg-hover, rgba(16, 185, 129, 0.08)) !important;
+  --dsw-alias-interactive-bg-hover-solid: var(--lp-bg-2, #e4f3ea) !important;
+  --dsw-alias-interactive-bg-hover-danger: var(--lp-bg-hover-danger, rgba(226, 85, 111, 0.10)) !important;
+  --dsw-alias-interactive-bg-active: var(--lp-bg-active, rgba(16, 185, 129, 0.14)) !important;
+  --dsw-alias-scrollbar-bg-l1: var(--lp-scroll-thumb, rgba(16, 185, 129, 0.34)) !important;
+  --dsw-alias-scrollbar-bg-l2: var(--lp-scroll-thumb, rgba(16, 185, 129, 0.34)) !important;
+  --dsw-alias-scrollbar-hover-l2: var(--lp-scroll-thumb-hover, rgba(16, 185, 129, 0.58)) !important;
+
+  /* 品牌、状态与 Diff（不覆盖 state-warn-tertiary 等 color-mix 派生色） */
+  --dsw-alias-brand-primary: var(--lp-primary, #10b981) !important;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--lp-primary, #10b981) !important;
+  --dsw-alias-state-business-primary: var(--lp-primary, #10b981) !important;
+  --dsw-alias-state-success-primary: var(--lp-success, #10b981) !important;
+  --dsw-alias-state-done-primary: var(--lp-success, #10b981) !important;
+  --dsw-alias-state-warn-primary: var(--lp-warning, #e0862b) !important;
+  --dsw-alias-state-warn-label: var(--lp-warning, #e0862b) !important;
+  --dsw-alias-state-error-primary: var(--lp-danger, #e2556f) !important;
+  --dsw-alias-state-idle-primary: var(--lp-text-tertiary, #6d897c) !important;
+  --dsw-alias-file-diff-added-bg: var(--lp-diff-add-bg, rgba(16, 185, 129, 0.12)) !important;
+  --dsw-alias-file-diff-deleted-bg: var(--lp-diff-del-bg, rgba(226, 85, 111, 0.11)) !important;
+
+  /* 按钮与控件 */
+  --dsw-alias-button-primary-fill: var(--lp-primary, #10b981) !important;
+  --dsw-alias-button-primary-hover: var(--lp-primary-hover, #059669) !important;
+  --dsw-alias-button-primary-dimmed: var(--lp-primary-soft, #dcfce7) !important;
+  --dsw-alias-button-info-fill: var(--lp-primary, #10b981) !important;
+  --dsw-alias-button-info-hover: var(--lp-primary-hover, #059669) !important;
+  --dsw-alias-button-contrast-fill: var(--lp-primary-hover, #059669) !important;
+  --dsw-alias-button-ghost-active-fill: var(--lp-primary-soft, #dcfce7) !important;
+  --dsw-alias-button-ghost-active-hover: var(--lp-primary-soft-hover, #c5f5d8) !important;
+  --dsw-alias-button-ghost-active-border: var(--lp-primary-border, #86e6be) !important;
+  --dsw-alias-button-elevated-fill: var(--lp-glass-surface-strong, #eef8f2) !important;
+  --dsw-alias-button-floating-fill: var(--lp-glass-surface-strong, #eef8f2) !important;
+  --dsw-alias-button-floating-hover: var(--lp-bg-2, #e4f3ea) !important;
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(var(--lp-primary-rgb), 0.28) !important;
+  --dsw-alias-button-tool-bar-fill: rgba(var(--lp-primary-rgb), 0.44) !important;
+  --dsw-alias-button-tool-bar-hover: rgba(var(--lp-primary-rgb), 0.58) !important;
+
+  /* 专属区域 */
+  --dsw-specific-sidebar-fill: var(--lp-glass-sidebar, #eef8f2) !important;
+  --dsw-specific-sidebar-nav-item-active: var(--lp-primary-soft, #dcfce7) !important;
+  --dsw-specific-sidebar-nav-item-hover: var(--lp-bg-hover, rgba(16, 185, 129, 0.08)) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: var(--lp-primary, #10b981) !important;
+  --dsw-specific-bubble: var(--lp-bubble-bg, #dff6e9) !important;
+  --dsw-specific-bubble-highlight: var(--lp-bubble-highlight, #c2f0d7) !important;
+  --dsw-specific-input-major: var(--lp-glass-surface, #ffffff) !important;
+  --dsw-specific-login-input: var(--lp-glass-surface-strong, #ffffff) !important;
+  --dsw-specific-menu: var(--lp-glass-overlay, #fcfffd) !important;
+  --dsw-specific-selector: var(--lp-glass-surface, #eef8f2) !important;
+}
+
+/* --- 4. 弥散马卡龙柔光画布（让液态玻璃“有色可透、有光可折”） --- */
+body[data-dsh-style-liquid-pistachio] {
+  background-color: var(--lp-bg-base) !important;
+}
+
+/* 柔和四角马卡龙光晕：
+   - 静态绘制，不做无限动画、不用 mix-blend-mode：
+     全屏 mix-blend-mode + 持续动画会让合成器每帧重算整屏混合，是这套皮肤里最贵的常驻开销；
+     换成普通 alpha 叠加后视觉几乎一致，但合成层完全静止，空闲时 GPU 零负担。
+   - mask-image 让顶部 44px 标题栏平滑渐隐，避开 Windows Electron 原生 titleBarOverlay（右上角三键）
+   - z-index: 1 低于 sticky header(z>=2) 与弹层，避免盖住吸顶栏或产生断层线 */
+body[data-dsh-style-liquid-pistachio]::before {
+  content: "";
+  position: fixed;
+  inset: -4%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.34;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 44px, black 140px);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 44px, black 140px);
+  background-image:
+    radial-gradient(ellipse 38% 34% at 6% 18%, var(--lp-orb-pistachio) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 32% at 94% 24%, var(--lp-orb-melon) 0%, transparent 72%),
+    radial-gradient(ellipse 40% 34% at 88% 92%, var(--lp-orb-butter) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 30% at 10% 90%, var(--lp-orb-mint) 0%, transparent 72%);
+}
+
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme]::before {
+  opacity: 0.22;
+}
+
+/* 主光晕保留的缓慢呼吸动画：仅靠 transform（合成层变换，不触发重绘）。
+   默认关闭；需要氛围感时给 body 加 data-lp-motion="on" 才启用。 */
+body[data-dsh-style-liquid-pistachio][data-lp-motion="on"]::before {
+  animation: lp-aurora-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes lp-aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.6%, -1.2%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-1.4%, 1.4%, 0) scale(1.01);
+  }
+}
+
+/* --- 5. 液态玻璃材质层（全部基于 app.asar 实扫真实类名） --- */
+/* 安全红线：绝不给侧边栏/布局祖先加 backdrop-filter，以免破坏 position: fixed 折叠键 */
+
+/* 5.1 悬浮菜单 / 弹窗 / 下拉框：高通透液态玻璃 */
+body[data-dsh-style-liquid-pistachio] [role="menu"],
+body[data-dsh-style-liquid-pistachio] [role="listbox"],
+body[data-dsh-style-liquid-pistachio] [role="dialog"],
+body[data-dsh-style-liquid-pistachio] [class*="_dialog"],
+body[data-dsh-style-liquid-pistachio] [class*="_moreMenu"],
+body[data-dsh-style-liquid-pistachio] [class*="_viewsMoreMenu"],
+body[data-dsh-style-liquid-pistachio] [class*="_addMenu"] {
+  -webkit-backdrop-filter: var(--lp-glass-filter);
+  backdrop-filter: var(--lp-glass-filter);
+  box-shadow:
+    inset 0 1px 0 var(--lp-glass-edge-top),
+    inset 0 -1px 0 var(--lp-glass-edge-bottom),
+    inset 0 0 0 1px var(--lp-glass-hairline),
+    var(--lp-glass-shadow);
+}
+
+/* 5.2 核心焦点胶囊：整个圆角输入框卡片（同时覆盖对话态 _composerSeat 与新会话态 _composerHero） */
+body[data-dsh-style-liquid-pistachio] [class*="_composerSeat"] [class*="_card"],
+body[data-dsh-style-liquid-pistachio] [class*="_composerHero"] [class*="_card"],
+body[data-dsh-style-liquid-pistachio] [data-dsh-liquid-glass="composer"] {
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(90% 80% at 92% 100%, var(--lp-glass-glow) 0%, transparent 62%),
+    linear-gradient(135deg, var(--lp-glass-wash-a) 0%, rgba(255, 255, 255, 0.48) 48%, var(--lp-glass-wash-b) 100%) !important;
+  -webkit-backdrop-filter: var(--lp-glass-filter);
+  backdrop-filter: var(--lp-glass-filter);
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  /* 常驻态刻意比焦点态克制：保留顶部菲涅尔白边 + 底部一条折射色，去掉左右两条内阴影
+     （胶囊高度约 84–100px，2px 侧向内阴影大半被圆角圆弧吃掉，只剩合成开销），
+     外投影走中性冷灰的两个旋钮。 */
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 5px rgba(var(--lp-primary-rgb), 0.12),
+    var(--lp-capsule-shadow-ambient),
+    var(--lp-capsule-shadow-near),
+    0 0 0 1px rgba(var(--lp-primary-rgb), 0.14) !important;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] [class*="_composerSeat"] [class*="_card"],
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] [class*="_composerHero"] [class*="_card"],
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] [data-dsh-liquid-glass="composer"] {
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgba(var(--lp-primary-rgb), 0.20) 0%, transparent 56%),
+    radial-gradient(90% 80% at 92% 100%, var(--lp-glass-glow) 0%, transparent 62%),
+    linear-gradient(135deg, var(--lp-glass-wash-a) 0%, var(--lp-glass-surface) 52%, var(--lp-glass-wash-b) 100%) !important;
+  border: 1.5px solid rgba(var(--lp-primary-rgb), 0.32) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(var(--lp-primary-rgb), 0.30),
+    inset 0 -2px 5px rgba(var(--lp-melon-rgb), 0.20),
+    0 14px 36px rgba(2, 10, 8, 0.56),
+    0 0 0 1px rgba(var(--lp-primary-rgb), 0.24) !important;
+}
+
+body[data-dsh-style-liquid-pistachio] [class*="_composerSeat"] [class*="_card"]:focus-within,
+body[data-dsh-style-liquid-pistachio] [class*="_composerHero"] [class*="_card"]:focus-within,
+body[data-dsh-style-liquid-pistachio] [data-dsh-liquid-glass="composer"]:focus-within {
+  border-color: rgba(255, 255, 255, 0.96) !important;
+  /* 焦点态保留主色——它是瞬时反馈，且这条规则明暗共用，换成中性灰会让深色下的焦点光消失。
+     只做两件事：删掉第三层（蜜瓜色 4px/14px）避免与下面两层叠成「发光」，
+     并把主投影从 16/40@0.18 收到 13/32@0.15。 */
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -2px 6px rgba(var(--lp-melon-rgb), 0.26),
+    inset 2px 0 5px rgba(var(--lp-primary-rgb), 0.28),
+    0 0 0 3px rgba(var(--lp-primary-rgb), 0.13),
+    0 13px 32px rgba(var(--lp-primary-rgb), 0.15) !important;
+}
+
+/* 5.3 Chromium 真实 SVG 边缘折射增强层（由 refract.js 动态生成 SDF 位移贴图后开启） */
+body[data-dsh-style-liquid-pistachio] [data-dsh-liquid-refract="on"] {
+  -webkit-backdrop-filter: var(--lp-glass-refract-filter) !important;
+  backdrop-filter: var(--lp-glass-refract-filter) !important;
+}
+
+/* 5.4 用户消息气泡：浅开心果蜜瓜渐变玻璃 + 深松墨绿文字（浅底深字）
+   性能取舍：气泡数量随会话增长（N 个），逐个 backdrop-filter 会让每一帧多 N 次背读+模糊，
+   属于典型的「数量级相乘」开销。这里改用不透明渐变 + 内高光模拟玻璃质感，视觉接近而成本为零。 */
+body[data-dsh-style-liquid-pistachio] [class*="_bubble"] {
+  background: var(--lp-bubble-grad) !important;
+  color: var(--lp-text-primary) !important;
+  border: 1px solid var(--lp-glass-hairline);
+  box-shadow:
+    inset 0 1px 0 var(--lp-glass-edge-top),
+    inset 0 -1px 0 rgba(var(--lp-melon-rgb), 0.16);
+}
+
+body[data-dsh-style-liquid-pistachio] [class*="_bubble"] a {
+  color: var(--lp-primary-hover) !important;
+}
+
+/* 深色链接色只由 --lp-primary-hover 一处决定：它自带深浅两档，三套配色（开心果/薄荷/樱花）
+   各自覆盖。这里原先写死 #6ee7b7，切到薄荷或樱花时会串成开心果绿，故删去单独规则。 */
+
+/* 5.5 思考过程、工具输入输出卡、文件卡：轻透奶油玻璃 */
+body[data-dsh-style-liquid-pistachio] [class*="_reasoning"],
+body[data-dsh-style-liquid-pistachio] [class*="_ioCard"],
+body[data-dsh-style-liquid-pistachio] [class*="_fileCard"] {
+  background: var(--lp-card-fill);
+  box-shadow:
+    inset 0 1px 0 var(--lp-glass-edge-top),
+    0 3px 12px rgba(var(--lp-primary-rgb), 0.05);
+}
+
+/* 5.6 侧边栏选中入口：水润玻璃胶囊感 */
+body[data-dsh-style-liquid-pistachio] [class*="_panelEntryActive"] {
+  background: linear-gradient(
+    120deg,
+    rgba(var(--lp-primary-rgb), 0.18),
+    rgba(var(--lp-melon-rgb), 0.14)
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lp-glass-edge-top),
+    0 2px 10px rgba(var(--lp-primary-rgb), 0.12);
+}
+
+/* 5.7 主操作按钮：果冻镜面高光（精准匹配 DSH 的 _primaryButton 与常规 primary 按钮） */
+body[data-dsh-style-liquid-pistachio] [class*="_primaryButton"]:not(:disabled),
+body[data-dsh-style-liquid-pistachio] button[class*="primary"]:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    var(--lp-btn-grad-a) 0%,
+    var(--lp-btn-grad-b) 55%,
+    var(--lp-btn-grad-c) 100%
+  ) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    0 6px 18px rgba(var(--lp-primary-rgb), 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+}
+
+body[data-dsh-style-liquid-pistachio] [class*="_primaryButton"]:not(:disabled):hover,
+body[data-dsh-style-liquid-pistachio] button[class*="primary"]:not(:disabled):hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 22px rgba(var(--lp-primary-rgb), 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* 5.8 插件页吸顶标题条：把宿主的实色封面换成玻璃
+   宿主（dsh-client-ui-plugin-manager 内联样式）给标题条画了一张实色底板，并把它抬到 z-index:2，
+   皮肤的柔光层是 z-index:1，照不进去，于是标题区永远是一块 --dsw-alias-bg-base 平色：
+     .…_pageBar[data-natural]::before{background:var(--dsw-alias-bg-base);height:var(--plugin-header-paint-height)}
+     .…_pageBody>.…_pageBar[data-natural]{position:sticky;z-index:2}
+   底板本来是为了盖住滚动上来的列表，不能直接透掉：静止态走「上实下渐隐」，压缩态整条保持半透，
+   两层都用 backdrop-filter 把底下的内容化成模糊底色，标题条与正文之间的硬接缝随之消失。
+   压缩态底板高度只剩 --plugin-header-compact-height，模糊必须常驻，否则列表文字会从标题底下穿出来。 */
+body[data-dsh-style-liquid-pistachio] [class*="_pageBar"][data-natural]::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--lp-bg-base) 94%, transparent) 0%,
+    color-mix(in srgb, var(--lp-bg-base) 70%, transparent) 58%,
+    transparent 100%
+  ) !important;
+  -webkit-backdrop-filter: var(--lp-glass-filter-strong, blur(18px) saturate(160%));
+  backdrop-filter: var(--lp-glass-filter-strong, blur(18px) saturate(160%));
+}
+
+body[data-dsh-style-liquid-pistachio] [class*="_pageBar"][data-natural][data-compact]::before {
+  background: color-mix(in srgb, var(--lp-bg-base) 84%, transparent) !important;
+}
+
+/* --- 6. 代码块：整块一张玻璃卡片（描边落在容器上，不落在 pre 上） ---
+   DSH 原生结构（app.asar 实扫 dsh-web-frontend/dist 得到）：
+     div.md-code-block               ← 外框：自带 background + border-radius，无描边
+       └ div[data-code-block-banner]     ← 顶栏，色阶取 --dsw-alias-markdown-code-block-banner
+       └ div[data-code-block-content]    ← display:contents，不产生盒子
+           └ pre
+   所以描边、玻璃底、外投影都必须挂在 .md-code-block 上；挂在 pre 上只会包住下半截，
+   顶栏与正文之间还会裂出一条接不上的硬边。
+   性能取舍同前：代码块每屏 N 个，不做 backdrop-filter，用半透渐变本体冒充玻璃。 */
+body[data-dsh-style-liquid-pistachio] .md-code-block {
+  background: var(--lp-code-block-bg) !important;
+  border: 1px solid var(--lp-code-block-border) !important;
+  border-radius: var(--dsl-code-block-border-radius, 12px) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lp-glass-edge-top),
+    0 3px 12px rgba(var(--lp-primary-rgb), 0.05);
+}
+
+/* 顶栏的底色容器原本铺整页底色（--dsw-alias-bg-base），会顶在卡片圆角里露出异色；
+   让它透出卡片自身的渐变，四个角才连成一整块玻璃。 */
+body[data-dsh-style-liquid-pistachio] .md-code-block > div:has(> [data-code-block-banner]) {
+  background-color: transparent !important;
+}
+
+/* 顶栏与正文之间只留一条极淡的主色发丝线做分层，不用硬分隔 */
+body[data-dsh-style-liquid-pistachio] .md-code-block [data-code-block-banner] {
+  border-bottom: 1px solid rgba(var(--lp-primary-rgb), 0.1);
+}
+
+/* 内层 pre 退回纯内容：底色、描边、圆角、投影全部交还给外层容器 */
+body[data-dsh-style-liquid-pistachio] .md-code-block pre,
+body[data-dsh-style-liquid-pistachio] .md-code-block pre code {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--lp-code-block-text) !important;
+}
+
+body[data-dsh-style-liquid-pistachio] :not(pre) > code,
+body[data-dsh-style-liquid-pistachio] .markdown-body :not(pre) > code {
+  background: var(--lp-inline-code-bg);
+  color: var(--lp-inline-code-text);
+  border: 1px solid var(--lp-inline-code-border);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* 同上：正文链接色随 --lp-primary-hover 走，深色档由色板变量自身切换，不再写死色值。 */
+body[data-dsh-style-liquid-pistachio] a {
+  color: var(--lp-primary-hover);
+}
+
+body[data-dsh-style-liquid-pistachio] blockquote {
+  border-left: 3px solid var(--lp-melon);
+  background: var(--lp-glass-surface);
+  color: var(--lp-text-secondary);
+}
+
+body[data-dsh-style-liquid-pistachio] ::selection {
+  background: rgba(var(--lp-primary-rgb), 0.24);
+  color: var(--lp-text-primary);
+}
+
+/* 滚动条：开心果到蜜瓜柔渐变 */
+body[data-dsh-style-liquid-pistachio] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+body[data-dsh-style-liquid-pistachio] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--lp-primary-rgb), 0.48),
+    rgba(var(--lp-melon-rgb), 0.48)
+  );
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body[data-dsh-style-liquid-pistachio] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--lp-primary-rgb), 0.75),
+    rgba(var(--lp-melon-rgb), 0.75)
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body[data-dsh-style-liquid-pistachio] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --- 7. 插件页配置区（配色选择卡片，由 client.js 的 PaletteSection 渲染） --- */
+body[data-dsh-style-liquid-pistachio] .lp-cfg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lp-text-primary);
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lp-text-tertiary);
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--lp-text-secondary);
+  background: var(--lp-card-fill);
+  border: 1px solid var(--lp-border-1);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-chip:hover {
+  border-color: var(--lp-primary-border);
+  background: var(--lp-card-fill-hover);
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-chip.is-active {
+  border-color: var(--lp-primary);
+  color: var(--lp-text-primary);
+  background: var(--lp-primary-soft);
+  box-shadow: 0 0 0 2px rgba(var(--lp-primary-rgb), 0.14);
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+body[data-dsh-style-liquid-pistachio] .lp-cfg-note {
+  font-size: 12px;
+  color: var(--lp-primary-hover);
+}
+
+/* 无障碍降级说明：系统开启「降低透明度」时，把半透明玻璃面板换成不透明等效底色，并关掉 blur 与折射。
+   这里有两个坑：
+   1) 原先写死 #eef8f2 / #13221e 等开心果色，切到薄荷或樱花时降级态会串色 —— 改为引用色板
+      自己的 --lp-bg-1，深浅两档与三套配色都自动成立，不再需要单独的深色分支。
+   2) 本块选择器只有 1 个属性选择器，而 build.mjs 注入的配色覆盖块是 2 个
+      （body[...][data-lp-palette="mint"]），特异性更高；不加 !important 的话，
+      非默认配色下这套降级根本不生效，玻璃仍是半透明。 */
+/* --- 8. 无障碍与降低透明度降级 --- */
+@media (prefers-reduced-transparency: reduce) {
+  body[data-dsh-style-liquid-pistachio] {
+    --lp-glass-surface: var(--lp-bg-1) !important;
+    --lp-glass-surface-strong: var(--lp-bg-1) !important;
+    --lp-glass-sidebar: var(--lp-bg-1) !important;
+    --lp-glass-overlay: var(--lp-bg-1) !important;
+    --lp-glass-filter: none !important;
+    --lp-glass-filter-strong: none !important;
+    --lp-glass-refract-filter: none !important;
+  }
+
+  /* 5.8 的吸顶标题条还给 `::before` 的底色要退回实色：降透明度时不能是半透渐变，
+     否则列表文字会从标题条底下透出来。模糊已由上面的 --lp-glass-filter-strong 关掉，
+     压缩态那条特异性更高（多一个 [data-compact]），所以两个选择器都要列出来。 */
+  body[data-dsh-style-liquid-pistachio] [class*='_pageBar'][data-natural]::before,
+  body[data-dsh-style-liquid-pistachio] [class*='_pageBar'][data-natural][data-compact]::before {
+    background: var(--lp-bg-base) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-style-liquid-pistachio]::before {
+    animation: none;
+  }
+}
+
+/* --- 9. 悬浮提示气泡与快捷键键帽 ---
+   气泡底色与文字已在上面的令牌表里接管，但 DSH 的 ShortcutKeys（variant="tooltip"）
+   根节点同时还带 `color: var(--dsw-alias-label-tertiary)`，两条单类规则谁后生成谁生效，
+   最终 `Ctrl+B` 这类键帽落在灰底上变成灰绿字——侧边栏折叠按钮上最明显。
+   这里把气泡以及其中的快捷键文字显式钉死，键帽只改颜色不碰尺寸与圆角。 */
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] {
+  background: var(--lp-tooltip-bg, #1f3b31) !important;
+  color: var(--lp-tooltip-label, #eafaf2) !important;
+}
+
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_label_'],
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_keys_'],
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_key_'],
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_separator_'],
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_joined_'] {
+  color: var(--lp-tooltip-label, #eafaf2) !important;
+}
+
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_key_'],
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_joined_'] {
+  background: var(--lp-tooltip-key-bg, #3a6152) !important;
+}
+
+/* 组合键整块共用一张键帽，里面的单个按键保持透明，别叠第二层底色 */
+body[data-dsh-style-liquid-pistachio] [role='tooltip'] [class*='_joined_'] [class*='_key_'] {
+  background: transparent !important;
+}
+
+/* --- 10. 品牌徽标：深色下补全「反相」 ---
+   结构（实扫 .wtg9ga_brandName 内联 SVG）：
+     <rect ... fill="currentColor">                          ← HARNESS 底板
+     <path ... fill="var(--dsw-alias-label-primary-inverted)"> ← HARNESS 字母
+   我们把 label-primary-inverted 统一映射成白色（按钮上的字要用它），于是深色下
+   currentColor 变成近白、底板跟着变白，白底白字，字就消失了。
+   这里不改那个全局令牌（会连累所有按钮文字），只在品牌徽标内把两者的明暗对调：
+   深色下给浅底板 + 深字母，正好和亮色下的深底白字互为反相。 */
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] [class*='brandName'] svg rect[fill='currentColor'] {
+  fill: var(--lp-text-primary) !important;
+}
+
+body[data-dsh-style-liquid-pistachio][data-ds-dark-theme] [class*='brandName'] svg [fill='var(--dsw-alias-label-primary-inverted)'] {
+  fill: var(--lp-bg-base) !important;
+}
+

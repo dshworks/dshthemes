@@ -1,0 +1,75 @@
+/* Mr-Y-LYB/liquid-glass-skin — lib/client.js
+   fetched 2026-12-08 from https://raw.githubusercontent.com/Mr-Y-LYB/liquid-glass-skin/main/lib/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ── Liquid Glass ─────────────────────────────────────────────────────────
+   The backdrop is ours; the surfaces stay the theme's. With claude-style
+   installed its own opacity attribute does the tinting, so nothing here
+   re-declares a colour it owns. */
+
+html[data-dsh-glass] { background: transparent; }
+
+/* Wallpaper canvas: fixed, behind everything, no children. */
+#lg-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#lg-wallpaper[data-kind='preset'] { background: var(--lg-preset, none); }
+#lg-wallpaper[data-kind='image'] { background-image: var(--lg-image, none); }
+
+/* The single blur layer.
+   NOT a filter on the app frame: backdrop-filter makes an element a containing
+   block for fixed-position descendants, which would re-anchor every menu and
+   dialog to that frame. One empty fixed sibling cannot capture anyone. */
+html[data-dsh-glass] #lg-blur {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html:not([data-dsh-glass]) #lg-blur { display: none; }
+
+/* Users who ask the OS for less transparency get flat surfaces, not blur. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-dsh-glass] #lg-blur { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+
+.lg-section { display: flex; flex-direction: column; gap: 12px; max-width: 720px; color: var(--dsw-alias-label-primary); }
+.lg-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.lg-intro { margin: 0; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-tertiary); }
+.lg-notice { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-state-warn-label); }
+.lg-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.lg-group-title { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--dsw-alias-label-tertiary); }
+.lg-card { border: 0.5px solid var(--dsw-alias-settings-card-stroke); background: var(--dsw-alias-settings-card-fill); border-radius: var(--dsw-radius-xl); padding: 4px 14px; display: flex; flex-direction: column; }
+.lg-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.lg-row + .lg-row { border-top: 0.5px solid var(--dsw-alias-border-l1, rgba(0,0,0,.08)); }
+.lg-row-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lg-row-title { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); }
+.lg-row-desc { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.lg-control { flex: none; display: flex; align-items: center; gap: 10px; }
+.lg-value { font-size: 12px; line-height: 18px; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
+.lg-range { width: 160px; accent-color: var(--dsw-alias-brand-primary); }
+.lg-switch { flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: var(--dsw-alias-state-idle-primary, rgba(127,130,135,.4)); transition: background-color 120ms ease-out; }
+.lg-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }
+.lg-switch:disabled { cursor: not-allowed; opacity: .5; }
+.lg-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.lg-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--dsw-alias-label-primary-inverted, #fff); transition: transform 120ms ease-out; }
+.lg-switch[aria-checked='true'] .lg-thumb { transform: translateX(16px); }
+.lg-seg { display: inline-flex; border: 0.5px solid var(--dsw-alias-border-l1, rgba(0,0,0,.12)); border-radius: 999px; padding: 2px; gap: 2px; }
+.lg-seg-btn { border: 0; background: transparent; font-size: 12px; line-height: 18px; padding: 4px 12px; border-radius: 999px; cursor: pointer; color: var(--dsw-alias-label-secondary); }
+.lg-seg-btn[aria-pressed='true'] { background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary-inverted, #fff); }
+.lg-drop { border: 1px dashed var(--dsw-alias-border-l2, rgba(0,0,0,.18)); border-radius: var(--dsw-radius-xl); padding: 20px; text-align: center; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); cursor: pointer; margin: 10px 0; }
+.lg-drop[data-active='true'] { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); }
+.lg-thumbs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+.lg-thumb-item { width: 72px; height: 48px; border-radius: 8px; overflow: hidden; border: 0.5px solid var(--dsw-alias-settings-card-stroke); cursor: pointer; background-size: cover; background-position: center; padding: 0; }
+.lg-thumb-item[data-selected='true'] { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.lg-preset-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+.lg-preset { width: 72px; height: 48px; border-radius: 8px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); cursor: pointer; padding: 0; }
+.lg-preset[data-selected='true'] { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.lg-link { border: 0; background: transparent; padding: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-brand-primary); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .lg-switch, .lg-thumb { transition: none; } }
