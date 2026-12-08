@@ -44,12 +44,18 @@ function clientUi(v, work) {
   return out;
 }
 
-/** Hashed module prefixes (`gdEzaW_`) in the compiled CSS strings, -> package. */
-function prefixes(pkgs) {
+/**
+ * Hashed module prefixes (`gdEzaW_`) in the compiled CSS strings, -> package.
+ * From 0.2.2-rc.2 the client bundles are minified to one line with a source
+ * map and no `dsh-css:` region comments, so a package with no region is read
+ * whole. Without that, every prefix read as gone against rc.5.
+ */
+export function prefixes(pkgs) {
   const out = new Map();
   for (const [pkg, js] of pkgs) {
-    for (const m of js.matchAll(/dsh-css:[^\n]*\n[^\n]*?=\s*"((?:[^"\\]|\\.)*)"/g)) {
-      for (const c of m[1].matchAll(/\.([A-Za-z0-9_-]{6}_)[A-Za-z]/g)) out.set(c[1], pkg);
+    const regions = [...js.matchAll(/dsh-css:[^\n]*\n[^\n]*?=\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+    for (const css of regions.length ? regions : [js]) {
+      for (const c of css.matchAll(/\.([A-Za-z0-9_-]{6}_)[A-Za-z]/g)) out.set(c[1], pkg);
     }
   }
   return out;
