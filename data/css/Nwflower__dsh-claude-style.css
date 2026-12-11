@@ -1,7 +1,6 @@
 /* Nwflower/dsh-claude-style — packages/client/src/theme/sidebar.css
-   fetched 2026-12-03 from https://raw.githubusercontent.com/Nwflower/dsh-claude-style/master/packages/client/src/theme/sidebar.css
+   fetched 2026-12-11 from https://raw.githubusercontent.com/Nwflower/dsh-claude-style/master/packages/client/src/theme/sidebar.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
-/* ---------- Claude Code layout: sidebar brand ---------- */
 /* The shipped whale and wordmark give way to the selected brand, each painted as
    an alpha mask in --dsh-claude-logo-ink: that value is the brand palette's, or
    the reader's mark-colour choice written onto <body> (features/brand/brand.ts),
@@ -62,7 +61,6 @@ body[data-dsh-claude-style][data-dsh-claude-brand="deepseek"] :is([data-dsh-clau
   color: var(--dsh-claude-logo-ink);
 }
 
-/* ---------- Claude Code layout: the brand area's switch ---------- */
 /* The Appearance tab's Brand row hides the sidebar's brand area. The host gives
    its logo row a height of its own — 60px on the web, 40px in the desktop
    window's titlebar — and the sidebar toggle stands in that row beside the brand
@@ -78,7 +76,6 @@ body[data-dsh-claude-style][data-dsh-claude-sidebar-brand="off"] [data-dsh-claud
   height: auto;
 }
 
-/* ---------- Claude Code layout: new session button ---------- */
 /* A narrow, left-aligned row with a leading 20px icon box, flat until the pointer is
    on it. The row treatment holds while the column is expanded: collapsed, the host
    re-seats this button as its own icon control, where a full-width plate would
@@ -172,7 +169,6 @@ body[data-dsh-claude-style] button[data-dsh-claude-part~="new-session"]::before 
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'><line x1='12' y1='4' x2='12' y2='20'></line><line x1='4' y1='12' x2='20' y2='12'></line></svg>") center / 16px 16px no-repeat;
 }
 
-/* ---------- the sidebar's panel rows (插件 + plugin entries) ---------- */
 /* The panel entries live in a `nav.panelList` whose own gap stacks on the row
    margin, so the rows' 6px margin is the only spacing, and each row takes the
    new-session metrics — including the 20px icon box, so both labels start at the
@@ -180,15 +176,17 @@ body[data-dsh-claude-style] button[data-dsh-claude-part~="new-session"]::before 
 body[data-dsh-claude-style] nav[data-dsh-claude-part~="panel-list"] {
   gap: 0;
 }
-/* The host's scroll viewport keeps an empty 8px grid row above the panel list.
-   Collapse that row on the viewport itself and take the scroll region's own 4px
-   top margin out, so the plate's 6px foot alone sets the first row's distance.
-   Moving the list with a negative margin leaves the grid's own track in place. */
+/* The host's scroll viewport keeps an empty 8px first grid row above the panel
+   list, and host versions differ on total track count (4-track vs 5-track with
+   explicit grid-row/grid-area on panel-list and region-area). Clearing explicit
+   row templates with max-content auto-rows collapses the empty ::before spacer
+   while preserving every content track regardless of track count. */
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) [data-dsh-claude-part~="sidebar-scroll-region"] {
   margin-top: 0;
 }
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) [data-dsh-claude-part~="sidebar-scroll-area"] {
-  grid-template-rows: 0 max-content 2px max-content;
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
 }
 /* The expanded list's first row stands 6px under the New session plate. */
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) > [data-dsh-claude-part~="sidebar-column"] button[data-dsh-claude-part~="new-session"] {
@@ -310,7 +308,6 @@ body[data-dsh-claude-style] button[data-dsh-claude-part~="panel-row"][aria-haspo
   background-repeat: repeat-x;
 }
 
-/* ---------- the collapsed rail: the host's 36px icon buttons ---------- */
 /* Collapsed, the host re-seats every panel row as a 36px icon button with a 12px
    plate and asks its glyph for 18px; the workspace's own add-folder and search
    controls beside it carry the same pair, and the frame's marker scopes this
@@ -341,7 +338,6 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"][data-sidebar-
   margin: 0;
 }
 
-/* ---------- sidebar rows: the icon turns a quarter on hover ---------- */
 /* Both glyphs are four-fold symmetric, so the turn ends where it started and the
    transition turns it back when the pointer leaves. */
 body[data-dsh-claude-style] button[data-dsh-claude-part~="new-session"]::before,
@@ -354,8 +350,6 @@ body[data-dsh-claude-style] button[data-dsh-claude-part~="panel-row"]:hover svg 
   transform: rotate(90deg);
 }
 
-/* ---------- Claude Code layout: workspace & session sidebar ---------- */
-/* Typography: Anthropic Sans and compact sizes */
 body[data-dsh-claude-style] :is([data-pane="sidebar"], [data-dsh-claude-part~="sidebar-column"], [data-dsh-claude-part~="tree-body"], [role="tree"]) :is([data-dsh-claude-part~="row-title"], [data-dsh-claude-part~="row-project-text"], [data-dsh-claude-part~="section-label"], [data-dsh-claude-part~="session-row"], [data-dsh-claude-part~="project-row"], [data-dsh-claude-part~="row-time"]) {
   font-family: var(--dsw-font-family);
 }
@@ -387,7 +381,6 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="section-label"] {
   color: var(--dsw-alias-label-tertiary, #91888a);
 }
 
-/* Compact scale: shrunken heights, margins and paddings */
 /* The host indents rows through `--dsh-workspace-indent`, written inline on each
    group container as `depth * 12px`; the shipped row rule carries
    `padding-inline-start: calc(8px + var(--dsh-workspace-indent, 0px))`. This
@@ -433,7 +426,6 @@ body[data-dsh-claude-style] :is([data-dsh-claude-part~="project-row"], [data-dsh
   margin: 0;
 }
 
-/* ---------- the sidebar-layout choice: the compact scale ---------- */
 /* Every rule here restates one above with less air, so the reader's own choice
    (the Sidebar tab's row, SIDEBAR_LAYOUT_ATTR) only ever takes space away: the
    foot under the top block's rows, the panel list's own foot — which is what
@@ -500,7 +492,6 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="project-row"][data-dsh-claud
   background: transparent;
 }
 
-/* Folder header: muted label, no folder icon, dropdown arrow instead */
 body[data-dsh-claude-style] [data-dsh-claude-part~="project-row"] [data-dsh-claude-part~="row-title"] {
   color: var(--dsw-alias-label-secondary, #70686a);
   font-weight: 500;
@@ -584,19 +575,26 @@ body[data-dsh-claude-style] [data-dsh-claude-part~="session-row"] [data-dsh-clau
   box-sizing: border-box;
 }
 
-/* Session status ongoing indicator: the host's own spinner, repainted as the
-   mark the Motion tab picks. Its glyph is a `<g>` of two circles and is hidden
-   below, so the box itself is the whole paint. The idle seat's hollow circle
-   stays 6px, so the shipped look is a filled dot of the same size breathing in
-   place — filled against hollow is what reads a row as running, and the breath
-   is what tells it from a state the host paints filled and still. The other
-   look is the 10px ring the skin drew before the dot: a track with one lit head
-   turning through it. The settings page's two preview cards carry the same
-   looks on `.dsh-claude-ongoing-mark`, which is why every rule below names both
-   boxes. */
-body[data-dsh-claude-style] :is(svg[data-state="ongoing"], .dsh-claude-ongoing-mark) {
+/* Session status ongoing indicator: the host's own spinner (`svg` on earlier
+   hosts, `span.spinner` from 0.2.3-alpha.4 onward), repainted as the mark the
+   Motion tab picks. Min/max bounds override the span loader's inline diameter
+   without `!important` (D9), and its inner elements are hidden below so the box
+   itself is the whole paint. The idle seat's hollow circle stays 6px, so the
+   shipped look is a filled dot of the same size breathing in place — filled
+   against hollow is what reads a row as running, and the breath is what tells
+   it from a state the host paints filled and still. The other look is the 10px
+   ring: a track with one lit head turning through it. The settings page's two
+   preview cards carry the same looks on `.dsh-claude-ongoing-mark`, which is
+   why every rule below names all boxes. */
+body[data-dsh-claude-style] svg[data-state="ongoing"],
+body[data-dsh-claude-style] span[data-state="ongoing"][data-dsh-claude-part~="state-spinner"],
+body[data-dsh-claude-style] .dsh-claude-ongoing-mark {
   width: 6px;
   height: 6px;
+  min-width: 6px;
+  max-width: 6px;
+  min-height: 6px;
+  max-height: 6px;
   box-sizing: border-box;
   border: none;
   border-radius: 50%;
@@ -614,9 +612,14 @@ body[data-dsh-claude-style] :is(svg[data-state="ongoing"], .dsh-claude-ongoing-m
    preview card's own `data-look`. The track is the theme's own, kept apart from
    the head on top of it, which is what the rotation carries. */
 body[data-dsh-claude-style] .dsh-claude-ongoing-mark[data-look="ring"],
-body[data-dsh-claude-style][data-dsh-claude-ongoing-indicator="ring"] svg[data-state="ongoing"] {
+body[data-dsh-claude-style][data-dsh-claude-ongoing-indicator="ring"] svg[data-state="ongoing"],
+body[data-dsh-claude-style][data-dsh-claude-ongoing-indicator="ring"] span[data-state="ongoing"][data-dsh-claude-part~="state-spinner"] {
   width: 10px;
   height: 10px;
+  min-width: 10px;
+  max-width: 10px;
+  min-height: 10px;
+  max-height: 10px;
   border: 1.5px solid rgba(255, 255, 255, 0.18);
   border-top-color: var(--dsw-alias-label-primary);
   background: transparent;
@@ -624,7 +627,8 @@ body[data-dsh-claude-style][data-dsh-claude-ongoing-indicator="ring"] svg[data-s
   transform-origin: center center;
 }
 body[data-dsh-claude-style]:not([data-ds-dark-theme]) .dsh-claude-ongoing-mark[data-look="ring"],
-body[data-dsh-claude-style]:not([data-ds-dark-theme])[data-dsh-claude-ongoing-indicator="ring"] svg[data-state="ongoing"] {
+body[data-dsh-claude-style]:not([data-ds-dark-theme])[data-dsh-claude-ongoing-indicator="ring"] svg[data-state="ongoing"],
+body[data-dsh-claude-style]:not([data-ds-dark-theme])[data-dsh-claude-ongoing-indicator="ring"] span[data-state="ongoing"][data-dsh-claude-part~="state-spinner"] {
   border-color: rgba(20, 20, 19, 0.12);
   border-top-color: var(--dsw-alias-label-secondary);
 }
@@ -632,16 +636,19 @@ body[data-dsh-claude-style]:not([data-ds-dark-theme])[data-dsh-claude-ongoing-in
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-body[data-dsh-claude-style] svg[data-state="ongoing"] * {
+body[data-dsh-claude-style] svg[data-state="ongoing"] *,
+body[data-dsh-claude-style] span[data-state="ongoing"][data-dsh-claude-part~="state-spinner"] > span {
   display: none;
 }
 /* The reader's animation choice (D40): Reduced holds both looks still — the lit
-   dot and the ring's lit head still read a row as running — so neither needs the
-   exception the ring carried while it was the only mark. The system's own
+   dot and the ring's lit head still read a row as running — so neither needs an
+   exception. The system's own
    setting reaches this rule through the resolved attribute, and the host's
-   reduced-motion block reaches its spinner's `<g>` and arc, hidden above, and
+   reduced-motion block reaches its spinner's inner layers, hidden above, and
    never this box. */
-body[data-dsh-claude-style][data-dsh-claude-motion="reduced"] :is(svg[data-state="ongoing"], .dsh-claude-ongoing-mark) {
+body[data-dsh-claude-style][data-dsh-claude-motion="reduced"] svg[data-state="ongoing"],
+body[data-dsh-claude-style][data-dsh-claude-motion="reduced"] span[data-state="ongoing"][data-dsh-claude-part~="state-spinner"],
+body[data-dsh-claude-style][data-dsh-claude-motion="reduced"] .dsh-claude-ongoing-mark {
   animation: none;
 }
 

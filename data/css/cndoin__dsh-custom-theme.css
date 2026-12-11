@@ -1,5 +1,5 @@
 /* cndoin/dsh-custom-theme — client.js
-   fetched 2026-12-03 from https://raw.githubusercontent.com/cndoin/dsh-custom-theme/main/client.js
+   fetched 2026-12-11 from https://raw.githubusercontent.com/cndoin/dsh-custom-theme/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 background-color: transparent !important; }
   position: absolute;
@@ -102,6 +102,151 @@ background-color: transparent !important; }
   transform-origin: center top;
   perspective: 620px;
 }
+
+
+
+.cctEffort {
+  --effort-blue: #4d93f8;
+  --effort-violet: #9333ea;
+  --effort-highlight: var(--dsw-alias-brand-primary, #a881ff);
+  --effort-nebula: color-mix(in srgb, #ad49ea 78%, var(--effort-highlight));
+  --effort-ink: var(--dsw-alias-label-primary, CanvasText);
+  --effort-text-blue: #235daa;
+  --effort-text-violet: #6633a8;
+  margin: 6px 4px 4px;
+  padding: 9px 10px 3px;
+  border: 1px solid color-mix(in srgb, var(--effort-violet) 27%, transparent);
+  border-radius: 12px;
+  color: var(--effort-ink);
+  background: color-mix(in srgb, var(--effort-ink) 6%, transparent);
+}
+body[data-ds-dark-theme] .cctEffort {
+  --effort-text-blue: #78b2ff;
+  --effort-text-violet: #bd9bff;
+}
+.cctEffortHeader {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 0 1px; border: 0; background: transparent;
+  text-align: start; color: inherit; font: inherit; font-size: 13px;
+  cursor: pointer;
+}
+.cctEffortHeader:focus-visible,
+.cctEffortRail:has(.cctEffortRange:focus-visible):not(:has(.cctEffortThumb)) {
+  outline: 2px solid var(--effort-text-blue); outline-offset: 2px; border-radius: 5px;
+}
+.cctEffort:not([data-dragging="true"]) .cctEffortRail:has(.cctEffortRange:focus-visible) .cctEffortThumb {
+  outline: 2px solid var(--effort-text-blue); outline-offset: 2px;
+}
+.cctEffortValue {
+  min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--dsw-alias-label-secondary, var(--effort-ink)); font-weight: 600;
+}
+.cctEffort[data-colored="true"] .cctEffortValue {
+  color: color-mix(in srgb, var(--effort-text-blue), var(--effort-text-violet) var(--effort-depth));
+}
+.cctEffortRail { position: relative; height: 40px; }
+.cctEffortVisual {
+  --effort-tone: color-mix(in srgb, var(--effort-blue), var(--effort-violet) var(--effort-depth));
+  position: absolute; inset: 0 4px;
+  pointer-events: none;
+}
+.cctEffortTrack {
+  position: absolute; inset: 50% 0 auto; height: 20px;
+  overflow: hidden; transform: translateY(-50%);
+  border-radius: 999px; corner-shape: round;
+  background: color-mix(in srgb, var(--effort-ink) 11%, transparent);
+}
+.cctEffortFill {
+  position: absolute; inset: 0 auto 0 0; width: var(--effort-offset);
+  background: linear-gradient(90deg, var(--effort-blue), var(--effort-tone));
+}
+.cctEffort[data-max="true"] .cctEffortFill {
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 69% 56%, #e1b9ff63, transparent 52%),
+    linear-gradient(90deg, #3789f5, #6964fb 48%, var(--effort-nebula));
+}
+.cctEffort[data-colored="false"] .cctEffortFill { display: none; }
+.cctEffortStars, .cctEffortSweep { position: absolute; inset: 0; }
+.cctEffortSweep {
+  background: linear-gradient(100deg, transparent 24%, #fff5 54%, transparent 83%);
+  opacity: 0;
+}
+.cctEffortSpark { position: absolute; inset-inline: 0; height: 3px; opacity: 0; }
+.cctEffortSpark::after {
+  content: ""; position: absolute; left: 100%; top: 0; width: 3px; height: 3px;
+  transform: translateX(-50%) scale(var(--effort-brightness));
+  border-radius: 50%; corner-shape: round;
+  background: #fff;
+  box-shadow: 0 0 5px color-mix(in srgb, #ede0ff 65%, var(--effort-highlight));
+  opacity: var(--effort-brightness);
+}
+.cctEffortStop {
+  position: absolute; top: 50%; width: 3px; height: 3px;
+  transform: translate(-50%, -50%); border-radius: 50%; corner-shape: round;
+  background: color-mix(in srgb, var(--effort-ink) 38%, transparent);
+}
+.cctEffortStop[data-filled="true"] { background: #ffffff94; }
+.cctEffort[data-max="true"] .cctEffortStop { visibility: hidden; }
+.cctEffortThumb {
+  position: absolute; top: 50%; left: var(--effort-offset);
+  width: 26px; height: 26px; box-sizing: border-box;
+  transform: translate(-50%, -50%); border-radius: 50%; corner-shape: round;
+  background: linear-gradient(150deg, #fff 62%, #eff3fa);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 4px #0003, 0 0 0 1px #0001;
+}
+.cctEffort[data-max="true"] .cctEffortThumb {
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #0001,
+    0 0 10px color-mix(in srgb, var(--effort-nebula) 62%, transparent), 0 2px 4px #0002;
+}
+.cctEffortRange {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box;
+  margin: 0; appearance: none; background: transparent; outline: none;
+  cursor: grab; touch-action: none;
+}
+.cctEffortRange::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; }
+.cctEffortRange::-moz-range-thumb { width: 26px; height: 26px; border: 0; background: transparent; }
+.cctEffort[data-dragging="true"] .cctEffortRange { cursor: grabbing; }
+.cctEffortRange[aria-disabled="true"], .cctEffortHeader:disabled { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .cctEffortSweep { animation: cctEffortNebula 2400ms linear infinite; opacity: 1; }
+  .cctEffortSpark { animation: cctEffortStarDrift linear infinite; }
+  @keyframes cctEffortNebula {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+  }
+  @keyframes cctEffortStarDrift {
+    0% { transform: translate3d(0,0,0); opacity: 0; }
+    6%, 94% { opacity: 1; }
+    100% { transform: translate3d(-100%,0,0); opacity: 0; }
+  }
+}
+@media (forced-colors: active) {
+  .cctEffortTrack, .cctEffortStop { forced-color-adjust: none; background: GrayText; }
+  .cctEffortFill, .cctEffortThumb, .cctEffortStop[data-filled="true"] {
+    forced-color-adjust: none; background: Highlight;
+  }
+  .cctEffortThumb { outline: 1px solid CanvasText; }
+  .cctEffortStars, .cctEffortSweep { display: none; }
+}
+
+
+
+.cctConversationRow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-top: 1px solid var(--dsw-alias-border-l2);
+}
+.cctConversationRowText { min-width: 0; overflow-wrap: anywhere; }
+.cctConversationRow button { flex: none; }
+.cctConversationMenuAction {
+  display: block; width: 100%; padding: 7px 9px; border: 0; border-radius: 6px;
+  background: none; color: var(--dsw-alias-state-error-primary, #c53647);
+  font: inherit; text-align: start; cursor: pointer;
+}
+.cctConversationMenuAction:hover, .cctConversationMenuAction:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.cctConversationError { color: var(--dsw-alias-state-error-primary, #c53647); }
 
 
 /* Claude — copied from https://tweakcn.com (Tailwind v4 / oklch export shape). */
