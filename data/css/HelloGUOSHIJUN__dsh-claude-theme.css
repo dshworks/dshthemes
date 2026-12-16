@@ -1,5 +1,5 @@
 /* HelloGUOSHIJUN/dsh-claude-theme — theme.css
-   fetched 2026-12-08 from https://raw.githubusercontent.com/HelloGUOSHIJUN/dsh-claude-theme/main/theme.css
+   fetched 2026-12-16 from https://raw.githubusercontent.com/HelloGUOSHIJUN/dsh-claude-theme/main/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ==========================================================================
    Claude theme for DeepSeek Harness — generated, do not edit by hand.
@@ -488,17 +488,16 @@ body[data-ds-dark-theme] [data-composer-card] {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 var(--claude-ring) var(--dsw-alias-border-l2) !important;
 }
 
-/* CDS composer states: hover lifts the ring to border-strong, focus-within adds
-   the outer ring as well. */
+/* CDS composer states: hover lifts the ring to border-strong. Focus-within
+   deliberately stays on the resting hairline and soft shadow: clicking into
+   the composer must not add an outer halo. The focus rule follows the hover
+   rule and overrides it while the click also leaves the pointer inside. */
 [data-composer-card]:hover {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), inset 0 0 0 var(--claude-ring) rgba(11, 11, 11, 0.2) !important;
 }
 
 [data-composer-card]:focus-within {
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.08),
-    inset 0 0 0 var(--claude-ring) rgba(11, 11, 11, 0.2),
-    0 0 0 1px rgba(11, 11, 11, 0.2) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035), inset 0 0 0 var(--claude-ring) var(--dsw-alias-border-l2) !important;
 }
 
 body[data-ds-dark-theme] [data-composer-card]:hover {
@@ -506,10 +505,7 @@ body[data-ds-dark-theme] [data-composer-card]:hover {
 }
 
 body[data-ds-dark-theme] [data-composer-card]:focus-within {
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.65),
-    inset 0 0 0 var(--claude-ring) rgba(255, 255, 255, 0.22),
-    0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 var(--claude-ring) var(--dsw-alias-border-l2) !important;
 }
 
 /* Send: an ink disc in light, a cream disc in dark — never a saturated blue. */
@@ -555,23 +551,6 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   color: var(--dsw-alias-label-primary) !important;
 }
 
-/* The import trigger beside New session always paints the elevated fill, while
-   the host's New session switches to the macOS sidebar glass tokens. Match the
-   glass fill on the wide twin so the row reads as one control; the collapsed
-   rail trigger (no .wide) stays transparent like the collapsed New session. */
-html[data-platform='darwin'] body [class*='_newSessionRow'] button[class*='_wide'] {
-  background: var(--dsw-specific-sidebar-glass-fill) !important;
-}
-
-/* New session's own hover tint is suppressed below, so the twin follows the
-   same rule: it keeps its resting fill and drops it under the pointer. The
-   darwin selector repeats the platform prefix so it outranks the resting fill
-   above; the other platforms never got that fill. */
-html[data-platform='darwin'] body [class*='_newSessionRow'] button[class*='_wide']:hover,
-html:not([data-platform='darwin']) body [class*='_newSessionRow'] button[class*='_wide']:hover {
-  background: transparent !important;
-}
-
 /* The wordmark row is removed on request; the rail opens with New chat. */
 [class*='_logoRow'] {
   display: none !important;
@@ -580,6 +559,14 @@ html:not([data-platform='darwin']) body [class*='_newSessionRow'] button[class*=
 /* The account chip sits centred at the foot of the rail. */
 [class*='_footArea'] {
   align-items: center !important;
+}
+
+/* DSH 0.3.0-rc.2 limits its macOS glass fill to non-fullscreen windows, so
+   fullscreen falls back to the white elevated fill and leaves a white slab on
+   the warm rail. Restore the rail-coloured glass fill for the expanded button
+   in both states; the collapsed rail keeps the host's transparent icon. */
+html[data-platform='darwin'] body [class*='_root']:has(> [class*='_newSessionRow']):not([class*='_collapsed']):not([role='dialog']) button[class*='_newSession'] {
+  background-color: var(--dsw-specific-sidebar-glass-fill) !important;
 }
 
 /* The three section-header actions (search / filter / new workspace) keep their
@@ -607,14 +594,12 @@ body[data-ds-dark-theme] [class*='_panelEntryActive'] {
    row is not the control — the switch, button or link inside it is — so the
    hover affordance belongs on those, and they keep it through their own styles.
 
-   This also covers the host's two hover sources here: the flat
-   interactivity tint on rows, and the tint the Plugins tab paints on its
-   inner [_cardContent] box. */
+   The Plugins page paints its row tint on the [_cardLink] list item itself
+   (DSH 0.3.0-rc.2); the old inner content button no longer exists. */
 [class*='_panelEntry']:hover:not([class*='_panelEntryActive']),
 [class*='_panelRow']:hover,
 [class*='_newSession']:hover,
-[class*='_cardContent']:hover,
-[class*='_card'][data-open='true'] > [class*='_cardContent'] {
+[class*='_cardLink']:hover {
   background-color: transparent !important;
 }
 
@@ -622,8 +607,7 @@ body[data-ds-dark-theme] [class*='_panelEntryActive'] {
    stylesheet into <head> AFTER this theme mounts, so a same-specificity rule can
    lose the ordering race. Adding the element type raises specificity, which
    makes the suppression independent of injection order. */
-button[class*='_cardContent']:hover,
-button[class*='_cardContent']:focus,
+li[class*='_cardLink']:hover,
 a[class*='_panelEntry']:hover:not([class*='_panelEntryActive']),
 div[class*='_panelRow']:hover,
 button[class*='_newSession']:hover {
@@ -631,17 +615,14 @@ button[class*='_newSession']:hover {
   background-image: none !important;
 }
 
-/* Selected and expanded rows still need to read as selected — but as a state,
-   not as a hover. (_panelEntryActive keeps the clay tint defined above.) */
-[class*='_card'][data-open='true'] {
-  background-color: var(--dsw-alias-settings-card-fill) !important;
-}
-
-/* The Plugins card keeps its own 18px corners and clips its children, so an
-   expanded card's inner box can never paint outside the card edge. */
-[class*='_cards'] > [class*='_card']:not([class*='_cardContent']):not([class*='_cardMainRow']):not([class*='_cardTitle']) {
-  border-radius: var(--dsw-radius-xl) !important;
-  overflow: hidden !important;
+/* The Plugins row opens from a stretched [_cardOpen] button whose ::after draws
+   the host's whole-row focus ring. Let that ring be the only one: the generic
+   focus rule would otherwise draw a second, title-sized shadow around the text.
+   The card row is not clipped (the old inventory page clipped its own .card),
+   so this outline survives outside the row. */
+[class*='_cardLink'] [class*='_cardOpen']:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 /* Rail iconography takes the clay accent as well. */
@@ -994,21 +975,23 @@ button[class*='_newSession']:hover {
   padding-right: 16px;
 }
 
-/* Tooltips in the message action row flip upward: the primitive lays them out
-   below the button, where the sticky composer covers them. */
-[class*='_actions'] [role='tooltip'],
-[class*='_actions'] [data-side='bottom'],
-[data-conversation-content] [role='tooltip'][data-side='bottom'] {
+/* MessageIconActions puts data-clock on the row itself. It is the only
+   message-action marker that does not also hit the approval card's generic
+   _actions footer, queue docks, deliverables and other action containers.
+   Tooltips in this row flip upward: the primitive lays them out below the
+   button, where the sticky composer covers them. */
+[data-clock] [role='tooltip'],
+[data-clock] [data-side='bottom'] {
   transform: translateY(calc(-100% - 34px)) !important;
 }
 
 /* 4 · Message actions: quiet 28px ghost buttons. */
-[data-conversation-content] [class*='_actions'] {
+[data-conversation-content] [data-clock] {
   gap: 2px;
   opacity: 0.8;
 }
 
-[data-conversation-content] [class*='_actions'] button {
+[data-conversation-content] [data-clock] button {
   width: 28px;
   height: 28px;
   border-radius: 8px;
@@ -1581,12 +1564,11 @@ body[data-ds-dark-theme] {
 }
 
 /* [class*=_card] is a SUBSTRING match, so it also selects the card group's own
-   grid (_cards) and every inner box (_cardContent, _cardMainRow, _cardTitle,
-   ...). And :hover matches an ancestor whenever the pointer is over a child, so
-   a shadow on this rule lights up the whole slab as soon as one card inside is
-   hovered — the Plugins tab is exactly _cards > _card > _cardContent. Block-
-   level surfaces do not lift: they are not controls. The rule holds in both
-   schemes; the dark-only shadow that used to follow it re-created the slab. */
+   grid (_cards) and every inner _card* box (_cardTitle, _cardHead, ...). And
+   :hover matches an ancestor whenever the pointer is over a child, so a shadow
+   on this rule lights up the whole slab as soon as one card inside is hovered.
+   Block-level surfaces do not lift: they are not controls. The rule holds in
+   both schemes; the dark-only shadow that used to follow it re-created the slab. */
 [class*='_card']:not([class*='_card'] [class*='_card']):hover {
   transform: none;
   box-shadow: none;
@@ -1595,20 +1577,20 @@ body[data-ds-dark-theme] {
 /* Message actions: quiet tertiary icons that warm to secondary on hover or
    keyboard focus, over CDS's 120ms curve (single source for colour, opacity and
    the motion list that used to live in two other blocks). */
-[data-chat-turn] [class*='_actions'] {
+[data-chat-turn] [data-clock] {
   color: var(--dsw-alias-label-tertiary);
   opacity: 0.8;
 }
 
-[data-chat-turn]:hover [class*='_actions'],
-[data-chat-turn]:focus-within [class*='_actions'],
-[class*='_actions']:hover,
-[class*='_actions']:focus-within {
+[data-chat-turn]:hover [data-clock],
+[data-chat-turn]:focus-within [data-clock],
+[data-clock]:hover,
+[data-clock]:focus-within {
   color: var(--dsw-alias-label-secondary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-chat-turn] [class*='_actions'] {
+  [data-chat-turn] [data-clock] {
     transition: color 120ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
@@ -1639,16 +1621,19 @@ body[data-ds-dark-theme] {
 
   /* Touch taps latch :hover. The message-action row is the one place the
      resting colour must already be readable. */
-  [data-chat-turn] [class*='_actions'] {
+  [data-chat-turn] [data-clock] {
     color: var(--dsw-alias-label-secondary);
   }
 
   /* Any surviving tint would stick to whatever was last tapped. Belt and
      braces: the block-level rows are already untinted. */
+  [class*='_cardLink']:hover {
+    background-color: transparent !important;
+  }
+
   [class*='_panelEntry']:hover,
   [class*='_panelRow']:hover,
-  [class*='_newSession']:hover,
-  [class*='_cardContent']:hover {
+  [class*='_newSession']:hover {
     background-color: transparent !important;
     border-radius: var(--dsw-radius-lg) !important;
   }
@@ -1783,8 +1768,8 @@ input {
 /* CDS 4.4212 documents the action-row reveal with @starting-style: the first
    frame after the row becomes hovered starts low and transparent. */
 @starting-style {
-  [data-chat-turn]:hover [class*='_actions'],
-  [data-chat-turn]:focus-within [class*='_actions'] {
+  [data-chat-turn]:hover [data-clock],
+  [data-chat-turn]:focus-within [data-clock] {
     opacity: 0.4;
     transform: translateY(2px);
   }

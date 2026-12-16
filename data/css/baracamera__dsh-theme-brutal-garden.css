@@ -1,163 +1,253 @@
-/* baracamera/dsh-theme-brutal-garden — client.shape.js
-   fetched 2026-12-08 from https://raw.githubusercontent.com/baracamera/dsh-theme-brutal-garden/main/client.shape.js
+/* baracamera/dsh-theme-brutal-garden — client.components.js
+   fetched 2026-12-16 from https://raw.githubusercontent.com/baracamera/dsh-theme-brutal-garden/main/client.components.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
-/* ---------- silhouette: nothing curves ---------- */
-/* The source theme zeroes every radius it can name (pill, toggle, checkbox,
-   scrollbar, callout) and forces the rest with !important. Same here: the
-   literal 999px pills and 50% circles in the component sheets are exactly the
-   softness this look removes, and a token override cannot reach them. */
-:root:root {
-  --dsw-radius-xs: 0px;
-  --dsw-radius-sm: 0px;
-  --dsw-radius-md: 0px;
-  --dsw-radius-lg: 0px;
-  --dsw-radius-xl: 0px;
-  --dsw-radius-panel: 0px;
-  /* corner-shape.css deforms every corner along superellipse(1.5); with square
-     corners there is nothing to deform, and plain arcs elsewhere stay plain. */
-  --dsw-corner-shape: round;
+/* ===================== markdown: typography ===================== */
+/* Source: "5. ЗАГОЛОВКИ — гигантский слэб, uppercase". iA Writer tops out at
+   weight 700, so density is carried by size, uppercase and negative tracking
+   instead of a heavier weight. The stock rule sets only
+   font: var(--dsw-font-markdown-h1), so these three are additive. */
+body [class*="_markdown"] h1 {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
-*,
-*::before,
-*::after {
+/* Source: "H2 — подчёркнут жирной линией, как на сайте". */
+body [class*="_markdown"] h2 {
+  border-bottom: 3px solid var(--dsw-alias-border-l3);
+  padding-bottom: 0.25em;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+/* ===================== markdown: quote ===================== */
+/* Source: "9. ЦИТАТЫ — страница книги": secondary fill plus a 6px blue rule.
+   --dsw-alias-link carries that blue on paper and lime on stone, which is this
+   theme's adaptation of --neo-blue for the dark scheme (raw #2e5cff sits at
+   ~2.5:1 against #26211e). */
+body [class*="_markdown"] blockquote {
+  border-left: 6px solid var(--dsw-alias-link);
+  background: var(--dsw-alias-bg-layer-2);
+  padding: 1rem 1.25rem;
+  font-style: normal;
+}
+
+/* ===================== markdown: rules and separators ===================== */
+/* Stock: height .5px. A hairline is not a separator in this identity. */
+body [class*="_markdown"] hr {
+  height: 3px;
+  background: var(--dsw-alias-border-l3);
+}
+
+/* ===================== code ===================== */
+/* Stock inline code: border .5px solid var(--dsw-alias-border-l1) at padding
+   0 5px — on stone a #2a2623 hairline is invisible. Source wants 2px. */
+body [class*="_markdown"] :not(pre) > code {
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--dsw-alias-border-l3);
+  padding-inline: 6px;
+}
+
+/* Fenced block: the stock panel is flat (background only). Source:
+   pre { border: 3px; box-shadow: var(--shadow-brutal-sm) }.
+   The banner is sticky inside this box, so the frame has to live here rather
+   than on the inner pre — otherwise the banner scrolls out of the frame. */
+body .md-code-block {
+  border: 3px solid var(--dsw-alias-border-l3);
+  box-shadow: 3px 3px 0 var(--dsh-hard-shadow);
+}
+
+/* ===================== markdown: tables ===================== */
+/* Source: "10. ТАБЛИЦЫ — brutal-контейнер". Stock is borderless by design
+   (.5px rules, padding-left: 0 on the first cell), so this one overrides both
+   the box and the cell padding.
+   Specificity: body [class*="_markdown"] table th (0,1,3) beats the stock
+   ._tableScroll th (0,1,1); the first-child padding override needs the extra
+   :first-child pseudo-class against ._tableScroll th:first-child (0,2,1), which
+   is why those two rules are spelled out instead of using padding shorthand. */
+body [class*="_markdown"] table {
+  border: 3px solid var(--dsw-alias-border-l3);
+  box-shadow: 4px 4px 0 var(--dsh-hard-shadow);
+}
+
+body [class*="_markdown"] table th,
+body [class*="_markdown"] table td {
+  border: 2px solid var(--dsw-alias-border-l2);
+  padding: 8px 12px;
+}
+
+body [class*="_markdown"] table th:first-child,
+body [class*="_markdown"] table td:first-child {
+  padding-left: 12px;
+}
+
+body [class*="_markdown"] table td:last-child {
+  padding-right: 12px;
+}
+
+body [class*="_markdown"] table th {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+/* Dark scheme adaptation from the source (lime at 18% with a stone border,
+   label-primary text on top). */
+body[data-ds-dark-theme] [class*="_markdown"] table th {
+  background: rgba(194, 249, 112, 0.18);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* ===================== markdown: links ===================== */
+/* Source signature is an underline-fill under the link (section 6). On text of
+   unknown length a gradient fill fights the background, so the fill becomes a
+   thick underlined rule in the link colour: same reading, no layout surprise.
+   Stock declares text-decoration: none plus invisible 3px side borders used as
+   the focus target; those are left alone. */
+body [class*="_markdown"] a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--dsw-alias-link) 55%, transparent);
+}
+
+@media (hover: hover) {
+  body [class*="_markdown"] a:hover {
+    text-decoration-color: var(--dsw-alias-link);
+  }
+}
+
+/* ===================== markdown: highlight ===================== */
+/* Source: "==ВЫДЕЛЕНИЕ== — [3Э] Третий Элемент: лайм + тонкая рамка". */
+body [class*="_markdown"] mark {
+  border: 1px solid #000000;
+  padding: 0 0.15em;
+}
+
+body[data-ds-dark-theme] [class*="_markdown"] mark {
+  background: rgba(194, 249, 112, 0.25);
+  color: var(--dsw-alias-label-primary);
+  border-color: rgba(194, 249, 112, 0.5);
+}
+
+/* ===================== scrollbar ===================== */
+/* The stock sheet draws a 5px pill: border-radius 999px plus
+   corner-shape: round. The shape layer's universal reset covers "*::before" and
+   "*::after" but not element pseudo-elements, so a scrollbar thumb stays round
+   unless it is named. Geometry comes from these three variables, which the
+   stock ::-webkit-scrollbar rules consume directly.
+   12px with a 2px transparent border paints an 8px solid bar — the source theme
+   asks for a chunky square thumb (--scrollbar-radius: 0) and, unlike a 10px bar,
+   this one is measurable in a screenshot against the stock 5px. */
+body {
+  --dsh-scrollbar-width: 12px;
+  --dsh-scrollbar-thumb-border: 2px;
+}
+
+::-webkit-scrollbar-thumb {
   border-radius: 0 !important;
 }
 
-/* ---------- material: hard offsets, no blur ---------- */
-/* Custom properties are substituted where they are *used*, so defining the
-   shadow colour once on body is enough: both the ladder below and every
-   component reading --dsw-shadow-lv* resolve it in the element's own context,
-   which is what keeps the dark scheme lime-tinted without a second rule. */
-body {
+/* ===================== text selection ===================== */
+/* No stock sheet declares ::selection (checked: zero rules in the bundle), so
+   it is whatever the OS highlight is. Source: paper paints black-on-white,
+   stone paints lime at 28%. */
+::selection {
+  background-color: #000000;
+  color: #ffffff;
+}
 
-  --dsw-shadow-lv1: 2px 2px 0 var(--dsh-hard-shadow);
-  --dsw-shadow-lv1-blur: 3px 3px 0 var(--dsh-hard-shadow);
-  --dsw-shadow-lv2: 3px 3px 0 var(--dsh-hard-shadow);
-  --dsw-shadow-lv3: 6px 6px 0 var(--dsh-hard-shadow);
+body[data-ds-dark-theme] ::selection {
+  background-color: rgba(194, 249, 112, 0.28);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* ===================== composer send button ===================== */
+/* On paper the send button is ink and its hover state is also ink
+   (--dsw-alias-button-primary-hover is #000000 in the light scheme), so hovering
+   it changes nothing — the button reads as permanently black. On stone it is
+   lime with a lighter lime on hover, which is the intended feel.
+   The component reads --dsw-alias-button-info-fill for the fill and
+   --dsw-alias-label-on-color for the icon (046-root.css), and both are single
+   per-scheme tokens: a token cannot express "on hover". So the hover state is
+   written as a rule, scoped to the light scheme only — dark already behaves.
+   Selector: the send button is the only [class*="_primary"] inside the composer
+   card (verified in the live DOM: 1 match under [data-phase]), and
+   [data-composer-card] is a stable data attribute, unlike the hashed class
+   GRgSLq_primary whose prefix changes per build.
+   Colours: brand lime for the fill, the stone canvas for the icon — the same
+   pairing the dark scheme uses (measured in the live dark UI: rgb(33,25,18)).
+   Contrast 12.8:1, so the arrow stays legible. */
+@media (hover: hover) {
+  body:not([data-ds-dark-theme]) [data-composer-card] [class*="_primary"]:hover:not(:disabled) {
+    color: #211912;
+  }
+}
+
+/* ===================== buttons: physical press ===================== */
+/* Source, section 15 "КНОПКИ — эффект физического нажатия":
+     button:not(.clickable-icon), .mod-cta {
+       border: 3px solid var(--background-modifier-border) !important;
+       box-shadow: var(--shadow-brutal-sm);       // 3px 3px 0
+       font-weight: 700;
+       transition: transform .05s, box-shadow .05s;
+     }
+     button:not(.clickable-icon):active { transform: translate(2px, 2px); box-shadow: none }
+   The press is the point: the button sinks by the shadow's offset and the shadow
+   disappears, so it reads as physically pushed into the paper.
+   Scope. Only text-button variants, listed explicitly: DSH's icon buttons (rail,
+   toolbar, copy, zoom, info, panel) live in 28px rows where a 3px frame plus a
+   3px shadow wrecks the layout, and the source excludes its icon buttons for the
+   same reason (.clickable-icon). The list below is the CSS-modules *names*:
+   0.2.x called them secondaryButton / primaryButton / linkButton / dangerButton
+   and the _outline_ primitive; 0.3.0 rebuilt the Button primitive around
+   variant classes (hash_primary, hash_outline, hash_ghost) and the old names
+   survive only in a few packages, so both spellings are matched. The composer's
+   send button is also hash_primary, but it is an icon button that already has
+   its own hover rule — it is excluded by its data-composer-card ancestor.
+   Legacy button-* hooks from the fortune sheets stay.
+   Colours. The source uses pure black on paper and #57534e on stone; ours follow
+   the warmed palette (ink #1a1a1a, border-l3 #605445), and the shadow uses the
+   theme's hard-shadow variable, which is lime-tinted on stone.
+   The inset ring an outline button paints in the shape layer is replaced rather
+   than doubled: box-shadow is one property, so the offset wins. */
+body {
+  --dsh-button-frame: #1a1a1a;
 }
 
 body[data-ds-dark-theme] {
+  --dsh-button-frame: #605445;
 }
 
-/* Elevation is a stroke plus a shadow. The stock sheets declare the trio on
-   "body, body *" so components can rebind --dsw-elevation-stroke-color per
-   surface; redeclaring on the same selector pair, later in the cascade, keeps
-   that rebinding working while swapping the 0.5px hairline for a 2px frame and
-   the blurred glow for a hard offset. */
-body,
-body * {
-  --dsw-elevation-stroke: 0 0 0 2px var(--dsw-elevation-stroke-color);
-  --dsw-elevation-panel:
-    0 0 0 2px var(--dsw-elevation-stroke-color), 4px 4px 0 var(--dsh-hard-shadow);
-  --dsw-elevation-prominent:
-    0 0 0 2px var(--dsw-elevation-stroke-color), 6px 6px 0 var(--dsh-hard-shadow);
-  --dsw-elevation-soft:
-    0 0 0 2px var(--dsw-elevation-stroke-color), 3px 3px 0 var(--dsh-hard-shadow);
+button:not([data-composer-card] *):is(
+  [class*="secondaryButton"],
+  [class*="primaryButton"],
+  [class*="linkButton"],
+  [class*="dangerButton"],
+  [class*="_outline"],
+  [class*="_primary"],
+  .button-basic,
+  .button-default,
+  .button-danger
+) {
+  border: 3px solid var(--dsh-button-frame) !important;
+  box-shadow: 3px 3px 0 var(--dsh-hard-shadow);
+  font-weight: 700;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
 }
 
-/* ---------- focus: a detached ring you cannot miss ---------- */
-/* The stock ring is 2px and, under pointer input, transparent. Keyboard focus
-   is the one case left, so give it a square offset ring instead of Chromium's
-   rounded auto outline. */
-:root:root {
-  --dsw-focus-ring-width: 3px;
-}
-
-:focus-visible {
-  outline-style: solid;
-  outline-offset: 2px;
-}
-
-/* ---------- form controls: 1px literals become frames ---------- */
-/* The elevation tokens cover surfaces, but a control's own outline is a literal
-   in the component sheets: a .5px solid border on secondary buttons, 1px solid
-   on inputs, and the delete button carries its colour through
-   --dsh-button-outline-color with the width set elsewhere.
-   None of that is reachable from a token, so the width is raised here.
-   Only the width changes: an element whose border-style is none paints nothing,
-   and border-box keeps every outer box the same size, so this cannot shift a
-   layout. Checked in the stand on a real 36x20 switch and on a border:none
-   button.
-   The class fragments are the CSS-modules *names* (jrmgQW_secondaryButton,
-   _6qcDqa_linkButton) — the hash prefix changes per build, the suffix does not. */
-button,
-[role="button"],
-input,
-select,
-textarea,
-[class*="Button"],
-[class*="button"] {
-  border-width: 2px;
-}
-
-/* Outline buttons do not use a border at all: the ring is an inset shadow whose
-   width is the DPR-aware hairline variable, so it is ~1 device px at any scale.
-   The stock rule in dist/index.css is
-     ._outline_1ulci_56 { border: .5px solid transparent; box-shadow: inset 0 0 0
-       var(--dsh-hairline-width, .5px) var(--dsh-button-outline-color, ...) }
-   border-width cannot reach that, which is why the delete button kept its 1 px
-   ring. Repaint the ring at 2px in the same colour variable, so per-button
-   colours (danger red) still apply.
-   The selector matches the CSS-modules name _outline_; the hash tail varies per
-   build. Checked across the bundle: only this one component uses the name. */
-[class*="_outline_"] {
-  box-shadow: inset 0 0 0 2px var(--dsh-button-outline-color, var(--dsw-alias-border-l3));
-}
-
-/* ---------- dotted canvas ---------- */
-/* The canvas is paper, and paper in this look has a dot grid on it.
-   Where the dots have to go was measured, not guessed. Painting the app frame
-   (mP3x-q_frame, the element that carries background: var(--dsw-alias-bg-base))
-   produces nothing: two opaque children sit on top of it and cover every pixel
-   of it — the sidebar root and the conversation root. A probe that walked the
-   DOM for elements whose computed background equals the canvas colour returned
-   exactly those two as the large painters, and each carries a stable hook: the
-   data-shortcut-modal="sidebar" attribute and the data-phase attribute. So the
-   pattern goes there, and the frame keeps it as a fallback for the gaps between
-   them.
-   background-attachment: fixed is the part that matters: with per-element
-   origins the grid would restart at every box, and the seam between the sidebar
-   and the conversation would show a phase break as soon as the sidebar is
-   resized. Fixed puts the whole window on one grid, and the texture stays put
-   while the conversation scrolls — like a desk under the paper.
-   Dots are copied from the source theme, not eyeballed: radial-gradient with a
-   1px core and a 1px stop (a hard dot, no soft halo) at a 24px pitch, in a flat
-   colour that sits ~1.1:1 against the canvas. The first attempt here used a 14px
-   pitch and a 20% overlay — twice as dense and twice as loud as the original,
-   which is why it read as texture instead of paper. */
-[class*="frame"]:has([class*="sidebarCol"]),
-[data-shortcut-modal="sidebar"],
-[data-phase] {
-  /* Source theme: --grid-dot #e0e0d6 on paper, #292524 on stone, both ~1.1:1.
-     Values below keep that relationship against this theme's warmer canvas. */
-  --dsh-dot: #f1eade;
-  background-image: radial-gradient(var(--dsh-dot) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-attachment: fixed;
-}
-
-body[data-ds-dark-theme] [class*="frame"]:has([class*="sidebarCol"]),
-body[data-ds-dark-theme] [data-shortcut-modal="sidebar"],
-body[data-ds-dark-theme] [data-phase] {
-  --dsh-dot: #2c241c;
-}
-
-/* ---------- structural frame ---------- */
-/* The sidebar/centre separator is the app's one structural line; at the stock
-   0.5px it reads as a seam rather than a frame.
-   It must be a border, not an inset shadow. The sidebar column paints its fill
-   on the column and then SidebarRoot — a full-size child with an opaque
-   background: var(--dsw-specific-sidebar-fill) — covers the whole padding box,
-   so an inset shadow on the column is painted *under* that child and never
-   reaches the screen. Measured in the live window: no seam anywhere in 1938 px
-   of width. A border lives in the border box, outside the child, so nothing can
-   cover it, and an !important declaration beats the Windows-titlebar sheet, which
-   removes the stock border outright:
-   [data-windows-titlebar] .sidebarCol { border-right: none } — specificity 0,2,0
-   against 0,1,0 here.
-   Class names are CSS-modules hashes (mP3x-q_sidebarCol) whose prefix changes
-   per build, so the match is the stable sidebarCol substring, not the whole name. */
-[class*="sidebarCol"] {
-  border-right: 2px solid var(--dsw-alias-border-l3) !important;
+button:not([data-composer-card] *):is(
+  [class*="secondaryButton"],
+  [class*="primaryButton"],
+  [class*="linkButton"],
+  [class*="dangerButton"],
+  [class*="_outline"],
+  [class*="_primary"],
+  .button-basic,
+  .button-default,
+  .button-danger
+):active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }

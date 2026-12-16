@@ -1,5 +1,5 @@
 /* KhalilYamber/dsh-ZZZagent-skins — styles/theme.css
-   fetched 2026-12-08 from https://raw.githubusercontent.com/KhalilYamber/dsh-ZZZagent-skins/main/styles/theme.css
+   fetched 2026-12-16 from https://raw.githubusercontent.com/KhalilYamber/dsh-ZZZagent-skins/main/styles/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ============================================================
    Remielle Dan — 运行时样式（生成产物，勿手改）
@@ -26,7 +26,18 @@ html[data-remielle-dan] {
   --dsw-glass-high: rgba(10, 18, 31, 0.78);
   --dsw-glass-float: rgba(28, 31, 47, 0.68);
 
-  /* ── Static palette ──────────────────────────────────────────────────────── */
+  /* ── Static palette ────────────────────────────────────────────────────────
+     这里只放**品牌色**（amber / blue / deepseek / green / red）：换色相是主题的自由。
+
+     neutral 与 neutral-bluish 两族（`--dsw-static-neutral-*` /
+     `--dsw-static-neutral-bluish-*`）**不在这里，也不要补回来**。它们表达「绝对明暗」：
+     00 最亮、1000 最暗，两套外观下取值相同，是常数而不是调色板。DSH 的别名层
+     （--dsw-alias-*）直接引用它们；重映射这一层，等于把一批主题没有显式覆盖的
+     别名整体翻面。0.3.3 及以前的「Tooltip / Toast 黑字深底」「卡片浅底浅字」就是这么来的；
+     事故与规则见 `ARCHITECTURE.md` 第五节之二「静态色阶是常数，不是调色板」。
+
+     主题要的颜色一律写在别名层（下面的 Alias palette），并且由
+     `scripts/check-contrast.mjs` 兜底检查。 */
   --dsw-static-amber-100: #fcead3;
   --dsw-static-amber-400: #f7cb8b;
   --dsw-static-amber-500: #F3B75F;
@@ -59,41 +70,6 @@ html[data-remielle-dan] {
   --dsw-static-green-400: #d6ee9a;
   --dsw-static-green-500: #CBE77D;
   --dsw-static-green-900: #5a6f2e;
-  --dsw-static-neutral-00: #071321;
-  --dsw-static-neutral-1000: #F8F3F5;
-  --dsw-static-neutral-100: #0d1a2e;
-  --dsw-static-neutral-150: #111927;
-  --dsw-static-neutral-200: #14243b;
-  --dsw-static-neutral-250: #172a43;
-  --dsw-static-neutral-300: #1d334f;
-  --dsw-static-neutral-400: #2a4463;
-  --dsw-static-neutral-500: #385678;
-  --dsw-static-neutral-50: #0a1424;
-  --dsw-static-neutral-550: #446289;
-  --dsw-static-neutral-600: #52709a;
-  --dsw-static-neutral-700: #6885ad;
-  --dsw-static-neutral-800: #849dbf;
-  --dsw-static-neutral-850: #97adca;
-  --dsw-static-neutral-900: #adbfd6;
-  --dsw-static-neutral-bluish-00: #071321;
-  --dsw-static-neutral-bluish-1000: #F8F3F5;
-  --dsw-static-neutral-bluish-100: #102033;
-  --dsw-static-neutral-bluish-150: #13253a;
-  --dsw-static-neutral-bluish-200: #162a41;
-  --dsw-static-neutral-bluish-300: #1f3a56;
-  --dsw-static-neutral-bluish-400: #2c4c6e;
-  --dsw-static-neutral-bluish-500: #3a6086;
-  --dsw-static-neutral-bluish-50: #0a1626;
-  --dsw-static-neutral-bluish-600: #4f759e;
-  --dsw-static-neutral-bluish-60: #0b1929;
-  --dsw-static-neutral-bluish-700: #648ab2;
-  --dsw-static-neutral-bluish-750: #7498bd;
-  --dsw-static-neutral-bluish-75: #0d1c2e;
-  --dsw-static-neutral-bluish-800: #86a6c8;
-  --dsw-static-neutral-bluish-850: #98b4d1;
-  --dsw-static-neutral-bluish-875: #aac1da;
-  --dsw-static-neutral-bluish-900: #bdcfe4;
-  --dsw-static-neutral-bluish-950: #d3e0ee;
   --dsw-static-red-100: #fbdde0;
   --dsw-static-red-400: #f58a95;
   --dsw-static-red-500: #F1717F;
@@ -189,6 +165,28 @@ html[data-remielle-dan] {
   --dsw-alias-state-warn-tertiary: #7a5220;
   --dsw-alias-toast-bg: rgba(20, 26, 42, 0.92);
   --dsw-alias-tooltip-bg: rgba(20, 26, 42, 0.92);
+
+  /* ── 静态色阶解耦（0.3.4）──────────────────────────────────────────────────
+     中性静态色阶回到 DSH 原值之后，下面 10 条别名必须由主题自己给值。
+     两类原因，都别当成冗余删掉：
+
+     1. 主题的浅色状态色（错误 #F1717F、警告 #F3B75F）上要压深字。
+        DSH 暗色给的 label-on-color 是白字，白字在这两块上只有 2.8 / 1.8:1；
+        而恢复静态色阶之前它是黑的，所以这条的坏恰恰藏在「修好之后」。
+     2. 卡片、加载扫光、文档预览、引导页在**浅色外观**下会取 DSH 的浅色默认值，
+        于是退回「浅底浅字」。这里给的是与外观无关的深色值，两套外观都成立。
+
+     每一行都对应一组具体的读者；配对关系与阈值在 scripts/check-contrast.mjs。 */
+  --dsw-alias-bg-document-preview: rgba(13, 22, 39, 0.64);      /* 配 label-document-preview */
+  --dsw-alias-label-document-preview: #C0CAD5;                   /* 配 bg-document-preview */
+  --dsw-alias-card-fill: rgba(24, 31, 46, 0.60);                 /* 配 label-primary / label-tertiary */
+  --dsw-alias-card-fill-hover: rgba(31, 40, 60, 0.68);           /* 卡片 hover，同上 */
+  --dsw-alias-card-tile-fill: rgba(255, 255, 255, 0.06);         /* 卡片内小图标砖 */
+  --dsw-alias-label-on-color: #071321;                           /* 配 state-error-primary / state-warn-primary */
+  --dsw-alias-label-shimmer: rgba(248, 243, 245, 0.45);          /* 加载扫光，两套外观都可见 */
+  --dsw-alias-onboarding-card-fill: rgba(24, 31, 46, 0.80);      /* 配 onboarding-secondary-fill */
+  --dsw-alias-onboarding-secondary-fill: rgb(72, 73, 76);        /* 引导次级填充（DSH 暗色原值 #48494c） */
+  --dsw-alias-onboarding-checkbox-border: var(--dsw-alias-border-l2); /* DSH 暗色原值就是这样取的 */
   --dsw-specific-bubble-highlight: #1f3a56;
   --dsw-specific-bubble: #1d334f;
   --dsw-specific-input-major: rgba(10, 17, 31, 0.44);
@@ -263,7 +261,18 @@ html[data-remielle-dan] body {
   --dsw-glass-high: rgba(10, 18, 31, 0.78);
   --dsw-glass-float: rgba(28, 31, 47, 0.68);
 
-  /* ── Static palette ──────────────────────────────────────────────────────── */
+  /* ── Static palette ────────────────────────────────────────────────────────
+     这里只放**品牌色**（amber / blue / deepseek / green / red）：换色相是主题的自由。
+
+     neutral 与 neutral-bluish 两族（`--dsw-static-neutral-*` /
+     `--dsw-static-neutral-bluish-*`）**不在这里，也不要补回来**。它们表达「绝对明暗」：
+     00 最亮、1000 最暗，两套外观下取值相同，是常数而不是调色板。DSH 的别名层
+     （--dsw-alias-*）直接引用它们；重映射这一层，等于把一批主题没有显式覆盖的
+     别名整体翻面。0.3.3 及以前的「Tooltip / Toast 黑字深底」「卡片浅底浅字」就是这么来的；
+     事故与规则见 `ARCHITECTURE.md` 第五节之二「静态色阶是常数，不是调色板」。
+
+     主题要的颜色一律写在别名层（下面的 Alias palette），并且由
+     `scripts/check-contrast.mjs` 兜底检查。 */
   --dsw-static-amber-100: #fcead3;
   --dsw-static-amber-400: #f7cb8b;
   --dsw-static-amber-500: #F3B75F;
@@ -296,41 +305,6 @@ html[data-remielle-dan] body {
   --dsw-static-green-400: #d6ee9a;
   --dsw-static-green-500: #CBE77D;
   --dsw-static-green-900: #5a6f2e;
-  --dsw-static-neutral-00: #071321;
-  --dsw-static-neutral-1000: #F8F3F5;
-  --dsw-static-neutral-100: #0d1a2e;
-  --dsw-static-neutral-150: #111927;
-  --dsw-static-neutral-200: #14243b;
-  --dsw-static-neutral-250: #172a43;
-  --dsw-static-neutral-300: #1d334f;
-  --dsw-static-neutral-400: #2a4463;
-  --dsw-static-neutral-500: #385678;
-  --dsw-static-neutral-50: #0a1424;
-  --dsw-static-neutral-550: #446289;
-  --dsw-static-neutral-600: #52709a;
-  --dsw-static-neutral-700: #6885ad;
-  --dsw-static-neutral-800: #849dbf;
-  --dsw-static-neutral-850: #97adca;
-  --dsw-static-neutral-900: #adbfd6;
-  --dsw-static-neutral-bluish-00: #071321;
-  --dsw-static-neutral-bluish-1000: #F8F3F5;
-  --dsw-static-neutral-bluish-100: #102033;
-  --dsw-static-neutral-bluish-150: #13253a;
-  --dsw-static-neutral-bluish-200: #162a41;
-  --dsw-static-neutral-bluish-300: #1f3a56;
-  --dsw-static-neutral-bluish-400: #2c4c6e;
-  --dsw-static-neutral-bluish-500: #3a6086;
-  --dsw-static-neutral-bluish-50: #0a1626;
-  --dsw-static-neutral-bluish-600: #4f759e;
-  --dsw-static-neutral-bluish-60: #0b1929;
-  --dsw-static-neutral-bluish-700: #648ab2;
-  --dsw-static-neutral-bluish-750: #7498bd;
-  --dsw-static-neutral-bluish-75: #0d1c2e;
-  --dsw-static-neutral-bluish-800: #86a6c8;
-  --dsw-static-neutral-bluish-850: #98b4d1;
-  --dsw-static-neutral-bluish-875: #aac1da;
-  --dsw-static-neutral-bluish-900: #bdcfe4;
-  --dsw-static-neutral-bluish-950: #d3e0ee;
   --dsw-static-red-100: #fbdde0;
   --dsw-static-red-400: #f58a95;
   --dsw-static-red-500: #F1717F;
@@ -426,6 +400,28 @@ html[data-remielle-dan] body {
   --dsw-alias-state-warn-tertiary: #7a5220;
   --dsw-alias-toast-bg: rgba(20, 26, 42, 0.92);
   --dsw-alias-tooltip-bg: rgba(20, 26, 42, 0.92);
+
+  /* ── 静态色阶解耦（0.3.4）──────────────────────────────────────────────────
+     中性静态色阶回到 DSH 原值之后，下面 10 条别名必须由主题自己给值。
+     两类原因，都别当成冗余删掉：
+
+     1. 主题的浅色状态色（错误 #F1717F、警告 #F3B75F）上要压深字。
+        DSH 暗色给的 label-on-color 是白字，白字在这两块上只有 2.8 / 1.8:1；
+        而恢复静态色阶之前它是黑的，所以这条的坏恰恰藏在「修好之后」。
+     2. 卡片、加载扫光、文档预览、引导页在**浅色外观**下会取 DSH 的浅色默认值，
+        于是退回「浅底浅字」。这里给的是与外观无关的深色值，两套外观都成立。
+
+     每一行都对应一组具体的读者；配对关系与阈值在 scripts/check-contrast.mjs。 */
+  --dsw-alias-bg-document-preview: rgba(13, 22, 39, 0.64);      /* 配 label-document-preview */
+  --dsw-alias-label-document-preview: #C0CAD5;                   /* 配 bg-document-preview */
+  --dsw-alias-card-fill: rgba(24, 31, 46, 0.60);                 /* 配 label-primary / label-tertiary */
+  --dsw-alias-card-fill-hover: rgba(31, 40, 60, 0.68);           /* 卡片 hover，同上 */
+  --dsw-alias-card-tile-fill: rgba(255, 255, 255, 0.06);         /* 卡片内小图标砖 */
+  --dsw-alias-label-on-color: #071321;                           /* 配 state-error-primary / state-warn-primary */
+  --dsw-alias-label-shimmer: rgba(248, 243, 245, 0.45);          /* 加载扫光，两套外观都可见 */
+  --dsw-alias-onboarding-card-fill: rgba(24, 31, 46, 0.80);      /* 配 onboarding-secondary-fill */
+  --dsw-alias-onboarding-secondary-fill: rgb(72, 73, 76);        /* 引导次级填充（DSH 暗色原值 #48494c） */
+  --dsw-alias-onboarding-checkbox-border: var(--dsw-alias-border-l2); /* DSH 暗色原值就是这样取的 */
   --dsw-specific-bubble-highlight: #1f3a56;
   --dsw-specific-bubble: #1d334f;
   --dsw-specific-input-major: rgba(10, 17, 31, 0.44);

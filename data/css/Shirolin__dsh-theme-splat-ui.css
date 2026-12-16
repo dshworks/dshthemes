@@ -1,5 +1,5 @@
 /* Shirolin/dsh-theme-splat-ui — src/client/skin.css
-   fetched 2026-12-08 from https://raw.githubusercontent.com/Shirolin/dsh-theme-splat-ui/main/src/client/skin.css
+   fetched 2026-12-16 from https://raw.githubusercontent.com/Shirolin/dsh-theme-splat-ui/main/src/client/skin.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* SPLAT-STREET DSH skin. Production selectors are either plugin-owned classes,
    semantic elements/roles, or a small reviewed DSH data-hook allowlist. */
@@ -139,6 +139,42 @@ html[data-dsh-splat-ui-skin] body {
   background-attachment: fixed;
   font-family: var(--splat-font-family);
   font-weight: 500;
+}
+
+/* DSH 0.3.0+ additive compatibility tokens (inert on 0.2.x).
+   Higher specificity beats macOS vibrancy `html[data-platform='darwin'] body[data-ds-dark-theme]`,
+   and maps new sidebar glass/wash, card, hovercard, appearance & trajectory tokens onto active theme vars. */
+html[data-dsh-splat-ui-skin]:root body,
+html[data-dsh-splat-ui-skin]:root body[data-ds-dark-theme] {
+  --dsw-specific-sidebar-glass-fill: rgba(255, 255, 255, 0.14);
+  --dsw-specific-sidebar-glass-hover: rgba(255, 255, 255, 0.22);
+  --dsw-specific-sidebar-glass-collapsed-fill: var(--dsw-specific-sidebar-glass-fill);
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--dsw-specific-sidebar-glass-hover);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 52%, transparent);
+  --dsw-specific-sidebar-wash-top: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 16%, transparent);
+  --dsw-specific-sidebar-wash-bottom: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 16%, transparent);
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+  --dsw-specific-sidebar-right-flash: var(--dsw-alias-brand-primary);
+  --dsw-alias-card-fill: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-card-fill-hover: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-card-tile-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 65%, transparent);
+  --dsw-alias-appearance-selected-border: var(--dsw-alias-brand-primary);
+  --dsw-alias-appearance-selected-fill: var(--dsw-alias-button-ghost-active-fill);
+  --dsw-alias-border-selected: var(--dsw-alias-brand-primary);
+  --dsw-specific-guide-hero: var(--dsw-alias-bg-layer-2);
+  --dsw-specific-file-upload-track: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+  --dsw-alias-hovercard-bg: var(--dsw-alias-tooltip-bg);
+  --dsw-alias-hovercard-label-primary: #fffbe7;
+  --dsw-alias-hovercard-label-secondary: rgba(255, 251, 231, 0.78);
+  --dsw-alias-hovercard-label-tertiary: rgba(255, 251, 231, 0.58);
+  --dsw-alias-hovercard-state-done: var(--dsw-alias-state-success-primary);
+  --dsw-alias-hovercard-state-error: var(--dsw-alias-state-error-primary);
+  --dsw-alias-tooltip-label: #fffbe7;
+  --dsw-alias-toast-action: color-mix(in srgb, var(--dsw-alias-brand-primary) 72%, #fffbe7);
+  --dsw-alias-trajectory-accent: var(--dsw-alias-brand-primary);
+  --dsw-alias-chart-messages: var(--dsw-alias-brand-primary);
+  --dsw-alias-chart-tools: var(--splat-secondary);
 }
 
 /* Windows parity block — the only platform branch in the theme. DSH's Windows
@@ -1236,16 +1272,19 @@ html[data-dsh-splat-ui-skin] [data-trigger-menu] {
   box-shadow: 0 7px 0 rgba(18, 18, 18, 0.86) !important;
 }
 
-html[data-dsh-splat-ui-skin] [data-trigger-menu] :where([role="menu"], [role="listbox"]) {
+html[data-dsh-splat-ui-skin] [data-trigger-menu] :where([role="menu"], [role="listbox"]),
+html[data-dsh-splat-ui-skin] [role="dialog"] [role="listbox"] {
   border: 0 !important;
   border-radius: 12px !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-/* The model picker replaces its outer menu with a group containing a menu.
-   The material surface owns the rim in both states, never the scrolling list. */
-html[data-dsh-splat-ui-skin] [data-menu-material][role="group"]:has(> [role="menu"]) {
+/* Searchable menus (0.2.x `[role="group"]` model picker and 0.3.0+ `MenuSurface`
+   workspace/model pickers) nest `[role="menu"]` or `[role="listbox"]` inside
+   `[data-menu-material]`. The outer material surface owns the single ink rim,
+   never the inner scrolling list or the searchbox input. */
+html[data-dsh-splat-ui-skin] [data-menu-material]:has(> :where([role="menu"], [role="listbox"])) {
   box-sizing: border-box;
   max-inline-size: min(440px, calc(100vw - 24px)) !important;
   border: 2px solid var(--splat-border) !important;
@@ -1253,22 +1292,24 @@ html[data-dsh-splat-ui-skin] [data-menu-material][role="group"]:has(> [role="men
   box-shadow: 0 5px 0 rgba(18, 18, 18, 0.82) !important;
 }
 
-html[data-dsh-splat-ui-skin] [data-menu-material][role="group"] > [role="menu"] {
+html[data-dsh-splat-ui-skin] [data-menu-material] > :where([role="menu"], [role="listbox"]) {
   border: 0 !important;
   border-radius: inherit !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-html[data-dsh-splat-ui-skin] body[data-ds-dark-theme] [data-menu-material][role="group"]:has(> [role="menu"]) {
+html[data-dsh-splat-ui-skin] body[data-ds-dark-theme] [data-menu-material]:has(> :where([role="menu"], [role="listbox"])) {
   border: 1.5px solid rgba(242, 242, 232, 0.18) !important;
+  background: var(--dsw-specific-menu) !important;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04),
     0 5px 0 rgba(0, 0, 0, 0.9) !important;
 }
 
 /* Search appears beside the model menu when the catalog has more than four
-   choices. Its material group owns one field shell, including keyboard focus. */
+   choices. Its 0.2.x material group owns one field shell; 0.3.0+ SearchField
+   owns its own top divider row, so bare searchbox inputs stay borderless. */
 html[data-dsh-splat-ui-skin] [data-menu-material][role="group"] span:has(> input[role="searchbox"]) {
   box-sizing: border-box;
   min-height: 36px;
@@ -1290,7 +1331,7 @@ html[data-dsh-splat-ui-skin] [data-menu-material][role="group"] span:has(> input
     0 2px 0 var(--splat-shadow-input) !important;
 }
 
-html[data-dsh-splat-ui-skin] [data-menu-material][role="group"] span > input[role="searchbox"] {
+html[data-dsh-splat-ui-skin] [data-menu-material] input[role="searchbox"] {
   min-width: 0;
   border: 0 !important;
   border-radius: 0 !important;

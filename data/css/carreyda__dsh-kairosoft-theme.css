@@ -1,71 +1,192 @@
-/* carreyda/dsh-kairosoft-theme — client.js
-   fetched 2026-12-08 from https://raw.githubusercontent.com/carreyda/dsh-kairosoft-theme/main/client.js
-   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
-/* Kairosoft theme pack: the tokens carry the palette, this only adds the
-   hand-drawn edges the token system cannot express. */
-:root {
-  --kairosoft-art-image: none;
-  --kairosoft-art-position: 38%;
-}
-html {
-  background-color: var(--kairosoft-page-bg, #F6EEDC);
-}
-html:has(body[data-ds-dark-theme]) {
-  background-color: var(--kairosoft-page-bg-dark, #141A24);
-}
+/* carreyda/dsh-kairosoft-theme — src/components.css
+   fetched 2026-12-16 from https://raw.githubusercontent.com/carreyda/dsh-kairosoft-theme/main/src/components.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 body {
-  background-color: transparent !important;
-  /* The window's drag strip sits above the app frame and stays unpainted, so the
-     artwork would show through it untouched and read brighter than every pane
-     below. src/runtime.js measures that strip into --kairosoft-titlebar; a hard
-     stop gradient in the pane colour washes exactly that band, in the same layer
-     as the picture (a ::before sat behind it and never showed). */
-  background-image:
-    linear-gradient(var(--dsw-alias-bg-base), var(--dsw-alias-bg-base)),
-    var(--kairosoft-art-image);
-  background-size:
-    100% var(--kairosoft-titlebar, 0px),
-    cover;
-  background-position:
-    left top,
-    center var(--kairosoft-art-position);
-  background-repeat: no-repeat, no-repeat;
-  background-attachment: fixed, fixed;
-}
-/* The frame is the outermost grid and paints its own fill; leaving it on top
-   of the artwork multiplies the two alphas and washes the picture out. Each
-   column already paints its own surface, so the frame can go transparent. */
-[class*="_frame"] {
-  background: transparent !important;
-}
-/* Windows rounds the content column's top-left corner by 16px; that cut-out
-   shows the raw artwork, which reads brighter than every washed pane around it. */
-html[data-windows-titlebar] [class*="_frame"] {
-  --dsh-windows-content-radius: 0px;
-}
-html[data-windows-titlebar] [class*="_centerCol"],
-html[data-windows-titlebar] [class*="_rightbarCol"] {
-  border-radius: 0 !important;
-}
-/* The shell paints the caption strip itself from a hidden probe that reads
-   --dsw-specific-sidebar-fill; a solid band cannot follow the artwork, so the
-   runtime samples the picture and hands that colour to the probe instead. */
-body > span[style*="--dsw-specific-sidebar-fill"] {
-  background-color: var(--kairosoft-caption, var(--dsw-specific-sidebar-fill)) !important;
-}
-::selection {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent);
-  color: inherit;
-}
-:focus-visible {
-  outline: 2px solid var(--dsw-focus-ring-color);
-  outline-offset: 2px;
+  --kr-rail: rgb(255 253 248 / 86%);
+  --kr-bar: rgb(255 253 248 / 82%);
+  --kr-input: rgb(255 254 251 / 89%);
+  --kr-panel: rgb(255 254 250 / 92%);
+  --kr-glint: rgb(255 255 255 / 80%);
+  --kr-title: #3f291e;
+  --kr-selected: var(--dsw-alias-label-primary-bluish);
+  --kr-active: var(--dsw-alias-interactive-bg-active);
+  --kr-edge: var(--dsw-alias-border-l2);
+  --kr-soft-glass: blur(20px) saturate(.85);
+  --kr-thin-glass: blur(16px) saturate(.85);
 }
 
-.kf-sheet h2{margin:0 0 2px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+body[data-ds-dark-theme] {
+  --kr-rail: rgb(14 22 37 / 83%);
+  --kr-bar: rgb(16 24 40 / 78%);
+  --kr-input: rgb(32 43 62 / 86%);
+  --kr-panel: rgb(28 38 54 / 92%);
+  --kr-glint: rgb(210 225 255 / 19%);
+  --kr-title: #fff6e6;
+}
 
-.kf-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--kf-line,rgba(0,0,0,.16));padding-top:9px;margin-top:2px}
+/* The host remains in control of all column widths, scrolling and hitboxes. */
+#root :has(> [data-kairosoft-scene]) > [class*="_centerCol"],
+#root [data-phase]:has([data-conversation-content]:not([data-conversation-variant="embedded"])),
+#root [data-content-phase="active"]:not([data-conversation-variant="embedded"]) [data-composer-seat] {
+  background: transparent;
+}
 
-.kf-foot button{font:inherit;cursor:pointer;border-radius:4px;padding:4px 9px;border:1px solid var(--kf-line,rgba(0,0,0,.16));background:transparent;color:var(--kf-text,#392D23)}
+#root :has(> [data-kairosoft-scene]) > [class*="_sidebarCol"] {
+  --dsw-specific-sidebar-fill: transparent;
+  background: var(--kr-rail);
+  backdrop-filter: var(--kr-soft-glass);
+  border-color: var(--kr-glint);
+}
 
-.kf-sheet .kf-close{border:0;background:transparent;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px}
+html[data-windows-titlebar] #root :has(> [data-kairosoft-scene])::before,
+#root header:has(> [data-conversation-header-leading]) {
+  background: var(--kr-bar);
+  backdrop-filter: var(--kr-thin-glass);
+  border-color: var(--kr-edge);
+}
+
+#root [data-content-phase="hero"] [class*="_headline"] {
+  color: var(--kr-title);
+}
+
+#root [data-composer-card] {
+  background: var(--kr-input);
+  backdrop-filter: var(--kr-soft-glass);
+  box-shadow: inset 0 0 0 1px var(--kr-glint), var(--dsw-elevation-panel);
+}
+
+#root [data-composer-card]:focus-within {
+  box-shadow: inset 0 0 0 1px var(--dsw-focus-ring-color), var(--dsw-elevation-panel);
+}
+
+/* Soften rows scrolling behind the usage footer without painting over the room. */
+#root [data-content-phase="active"]:not([data-conversation-variant="embedded"]) [data-composer-seat]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin-inline: auto;
+  max-width: calc(var(--dsh-composer-card-max-width) + 64px);
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(90deg, transparent, black 32px, black calc(100% - 32px), transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+#root [data-global-panel] {
+  background: var(--kr-panel);
+}
+
+#root [data-rightbar-col] {
+  background: var(--kr-panel);
+  backdrop-filter: var(--kr-thin-glass);
+}
+
+#root [data-rightbar-col] [data-dockkit-host="dock"] > [class*="_tabHost"],
+#root [data-rightbar-col] :is([data-dockkit-empty], [data-files-navigator]) {
+  background-color: transparent;
+}
+
+#root [data-row-key][aria-selected="true"],
+#root [data-files-entry] button[aria-current="true"],
+[data-shortcut-modal="settings"] :is(nav button[data-modal-autofocus], button[aria-pressed="true"]) {
+  background-color: var(--kr-active);
+  color: var(--kr-selected);
+}
+
+#root [data-row-key^="workspace:"] > span:first-child,
+#root [data-sidebar-workspace-header] button:not(:disabled) svg {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+/* Portal surfaces inherit DSH tokens from body, even outside #root. */
+[data-shortcut-modal="settings"] > :is(nav, [class*="_navTitle"]) {
+  background: var(--dsw-alias-bg-base);
+}
+
+[data-shortcut-modal="settings"] button[aria-pressed="true"] {
+  border-color: var(--dsw-alias-appearance-selected-border);
+}
+
+:is([role="dialog"], [data-global-panel], [data-menu-popup]) :is(input, select, textarea) {
+  accent-color: var(--dsw-alias-button-primary-fill);
+  caret-color: var(--dsw-alias-label-primary);
+}
+
+:is([role="dialog"], [data-global-panel]) select {
+  background-color: var(--dsw-specific-selector);
+  border-color: var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+:is([role="menuitem"], [role="option"])[aria-selected="true"] {
+  color: var(--kr-selected);
+  background-color: var(--kr-active);
+}
+
+/* Only compact previews have data-markdown-variant. Full replies are
+   scoped to the chat flow so these rules don't reach embedded editors. */
+:is([data-chat-flow] [class*="_markdown"], [data-markdown-variant]) :is(h1, h2, h3, h4, h5, h6, strong) {
+  color: var(--dsw-alias-label-primary);
+}
+:is([data-chat-flow] [class*="_markdown"], [data-markdown-variant]) blockquote {
+  color: var(--dsw-alias-label-secondary);
+  border-inline-start-color: var(--dsw-alias-border-l4);
+}
+:is([data-chat-flow], [data-markdown-variant]) :is(th, td) { border-color: var(--kr-edge); }
+:is([data-chat-flow], [data-markdown-variant]) th { background: var(--dsw-alias-bg-layer-3); }
+[data-message-bubble] { color: var(--kr-selected); }
+[data-diff-hunk-header] {
+  background: var(--dsw-alias-state-warn-tertiary);
+  color: var(--dsw-alias-state-warn-label);
+}
+
+[data-code-block-content] {
+  --shiki-foreground: var(--dsw-alias-label-primary);
+  --shiki-background: var(--dsw-alias-markdown-code-block);
+  --shiki-token-constant: var(--dsw-alias-link);
+  --shiki-token-string: var(--dsw-alias-state-success-primary);
+  --shiki-token-string-expression: var(--shiki-token-string);
+  --shiki-token-comment: var(--dsw-alias-label-secondary);
+  --shiki-token-parameter: var(--dsw-alias-state-warn-label);
+  --shiki-token-punctuation: var(--dsw-alias-label-secondary);
+  --shiki-token-link: var(--dsw-alias-link);
+  --shiki-token-keyword: #99355a;
+  --shiki-token-function: #684199;
+}
+
+body[data-ds-dark-theme] [data-code-block-content] {
+  --shiki-token-keyword: #f3a7c5;
+  --shiki-token-function: #c6b4f6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-shortcut-modal="settings"] :is(nav button, button[aria-pressed]),
+  [data-row-key], [data-files-entry] button {
+    transition: background-color 160ms, color 160ms, border-color 160ms;
+  }
+  #root [data-composer-card], #root [data-rightbar-col] {
+    transition: background-color 230ms, box-shadow 160ms;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  body, body[data-ds-dark-theme] {
+    --kr-rail: var(--dsw-alias-bg-base);
+    --kr-bar: var(--dsw-alias-bg-layer-2);
+    --kr-input: var(--dsw-alias-bg-layer-1);
+    --kr-panel: var(--dsw-alias-bg-layer-2);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body, body[data-ds-dark-theme] {
+    --kr-rail: var(--dsw-alias-bg-base);
+    --kr-bar: var(--dsw-alias-bg-layer-2);
+    --kr-input: var(--dsw-alias-bg-layer-1);
+    --kr-panel: var(--dsw-alias-bg-layer-2);
+    --kr-thin-glass: none;
+    --kr-soft-glass: none;
+  }
+}
+

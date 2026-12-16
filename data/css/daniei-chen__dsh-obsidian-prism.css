@@ -1,5 +1,5 @@
 /* daniei-chen/dsh-obsidian-prism — src/theme/client/styles/prism-core.css
-   fetched 2026-12-08 from https://raw.githubusercontent.com/daniei-chen/dsh-obsidian-prism/main/src/theme/client/styles/prism-core.css
+   fetched 2026-12-16 from https://raw.githubusercontent.com/daniei-chen/dsh-obsidian-prism/main/src/theme/client/styles/prism-core.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* Prism Core Optical Stylesheet for DeepSeek Harness (100% ASCII, 0 pseudo-has) */
 
@@ -334,6 +334,34 @@ html[data-ag-cs-style] body[data-has-drawer-browser-hole="true"] {
   --body-background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
+}
+
+/* Obsidian Prism beta.10 three-tier custom.css bridge. Limit selectors to the
+   declared tier, preserving host defaults, terminal metrics and icon glyphs. */
+html[data-ag-prism-native][data-ag-prism-custom-css="active"][data-prism-css-ui]
+  :is([data-sidebar-root], [role="dialog"], [role="menu"], [role="listbox"]) {
+  --dsh-font-family-text: var(--ag-prism-ui-font) !important;
+  --dsw-font-family: var(--ag-prism-ui-font) !important;
+  --font-sans: var(--ag-prism-ui-font);
+  font-family: var(--ag-prism-ui-font) !important;
+}
+html[data-ag-prism-native][data-ag-prism-custom-css="active"][data-prism-css-chat]
+  :is([data-conversation-content], [data-chat-flow], [data-composer-root], [data-composer-input], .ag-prism-thought-body) {
+  --dsh-font-family-text: var(--ag-prism-chat-font) !important;
+  --dsw-font-family: var(--ag-prism-chat-font) !important;
+  --font-sans: var(--ag-prism-chat-font);
+  font-family: var(--ag-prism-chat-font) !important;
+}
+html[data-ag-prism-native][data-ag-prism-custom-css="active"][data-prism-css-code]
+  :is(pre, code, kbd, .md-code-block, .ag-cs-inline-diff-body, [data-md-code-block]) {
+  --ag-cs-mono-stack: var(--ag-prism-code-font);
+  --dsh-font-family-code: var(--ag-prism-code-font) !important;
+  font-family: var(--ag-prism-code-font) !important;
+}
+html[data-ag-prism-native][data-ag-prism-custom-css="active"][data-prism-css-code]
+  :is(pre, code, kbd, .md-code-block, .ag-cs-inline-diff-body, [data-md-code-block])
+  :is(span, b, i, em, strong, a):not([data-icon-font], .codicon, [class*="codicon-"], .octicon, [data-icon-font] *) {
+  font-family: inherit !important;
 }
 
 /* Code Font & Ligatures */
@@ -763,6 +791,7 @@ html[data-ag-cs-style] .md-code-block [data-ag-cs-code-sticky="1"] {
 }
 
 html[data-ag-cs-style] .md-code-block[data-ag-cs-code-folded="1"] pre {
+  box-sizing: border-box;
   max-height: 156px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 56%, transparent);
@@ -1283,7 +1312,7 @@ html[data-ag-cs-style] .ag-cs-mascot-stage {
   left: 0;
   right: 0;
   /* The upstream main canvas has a 3px transparent footer below its feet. */
-  bottom: calc(100% - 3px);
+  bottom: calc(100% - 3px + var(--ag-cs-mascot-roof-offset, 0px));
   height: 84px;
   z-index: 22;
   pointer-events: none;
@@ -1306,7 +1335,7 @@ html[data-ag-cs-style]:not([data-ag-prism-native]) [data-composer-variant="hero"
 
 @media (max-width: 600px) {
   html[data-ag-cs-style] [data-composer-variant="hero"] .ag-cs-mascot-stage {
-    bottom: calc(100% + 28px);
+    bottom: calc(100% + 28px + var(--ag-cs-mascot-roof-offset, 0px));
   }
 
   html[data-ag-cs-style] [data-composer-variant="hero"] .ag-v2-mascot-actor {
@@ -1318,6 +1347,7 @@ html[data-ag-cs-style] .ag-cs-mascot-stage[data-ag-mascot-peek="1"] {
   z-index: 8 !important;
   pointer-events: none !important;
   opacity: 0.85;
+  clip-path: inset(-48px -24px 8px -24px) !important;
 }
 
 html[data-ag-cs-style] .ag-v2-mascot-actor {
@@ -1546,6 +1576,28 @@ html[data-ag-cs-style] .ag-cs-mascot-stage[data-prism-upstream-mascot] .ag-v2-ma
   border-radius: 12px;
 }
 
+/* Peek and native scroll-to-bottom yield lower the stage and pass clicks through
+   to Harness-owned controls without changing control z-index or ownership. */
+html[data-ag-cs-style] .ag-cs-mascot-stage[data-ag-mascot-peek="1"] :is(.ag-v2-mascot-actor, .ag-v2-mini-pile, .ag-v2-mini-crab-canvas, canvas) {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+html[data-ag-cs-style] .ag-cs-mascot-stage[data-ag-mascot-peek="1"] .ag-v2-mascot-actor::after {
+  opacity: 0 !important;
+}
+
+html[data-ag-cs-style] .ag-cs-mascot-stage[data-ag-mascot-sb-yield="1"] {
+  z-index: 8 !important;
+  pointer-events: none !important;
+  opacity: 0.34 !important;
+}
+
+html[data-ag-cs-style] .ag-cs-mascot-stage[data-ag-mascot-sb-yield="1"] :is(.ag-v2-mascot-actor, .ag-v2-mini-pile, .ag-v2-mini-crab-canvas, canvas) {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
 html[data-ag-cs-style][data-ag-cs-has-mascot="1"] [data-ag-cs-mascot-clearance="1"] {
   position: relative;
   z-index: 12;
@@ -1615,7 +1667,7 @@ html[data-ag-cs-style][data-ag-cs-home="studio"] [data-hero-headline] {
 }
 
 html[data-ag-cs-style] [data-phase="hero"] [data-composer-stack],
-html[data-ag-cs-style] [data-phase="active"] [data-conversation-scroll] {
+html[data-ag-cs-style]:not([data-ag-prism-native]) [data-phase="active"] [data-conversation-scroll] {
   position: relative;
   z-index: 2;
 }
@@ -1660,19 +1712,22 @@ html[data-ag-cs-style] .ag-cs-conv-aura-host {
 }
 
 html[data-ag-cs-style] .ag-cs-conv-glow {
+  position: absolute;
+  inset: 0;
+  image-rendering: auto;
   width: 100%;
   height: 100%;
   display: block;
   pointer-events: none;
 }
 
-/* Match the resting horizon across the native opaque transcript mask without
-   removing its text occlusion or changing the sticky composer's geometry. */
-html[data-ag-cs-style] [data-phase="active"] [data-composer-seat] {
+/* Standalone renderer: use its own resting image. Harness owns a sticky
+   composer and uses a transcript-only mask in native-layout.css. */
+html[data-ag-cs-style]:not([data-ag-prism-native]) [data-phase="active"] [data-composer-seat] {
   background: none;
 }
 
-html[data-ag-cs-style] [data-phase="active"] [data-composer-seat]::before {
+html[data-ag-cs-style]:not([data-ag-prism-native]) [data-phase="active"] [data-composer-seat]::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -2013,9 +2068,9 @@ html[data-ag-cs-style] [data-model-option] [data-model-indicator] {
 .ag-cs-orch-canvas,
 .ag-cs-orch-track canvas {
   position: absolute;
-  inset: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 999px;
   display: block;
   pointer-events: none;
@@ -2059,6 +2114,20 @@ html[data-ag-cs-style] [data-model-option] [data-model-indicator] {
   pointer-events: none;
 }
 
+/* Obsidian Prism beta.10 style.css:474. Pointer offsets are relative to the knob center. */
+.ces-ag-effort-row[data-effort-material="crystal"] .ces-knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.6px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(32px circle at calc(50% + var(--knob-px, -9999px)) calc(50% + var(--knob-py, -9999px)),
+    #fffffff0, var(--ag-prism-cobalt) 26%, var(--ag-prism-iris) 52%, var(--ag-prism-coral) 76%, var(--ag-prism-amber) 94%, transparent),
+    linear-gradient(#e2ecff85, #94a3c43d);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
 .ces-stars {
   position: absolute;
   inset: 0;
@@ -2077,17 +2146,16 @@ html[data-ag-cs-style] [data-model-option] [data-model-indicator] {
 
 .ces-star__dot {
   display: block;
-  width: 2px;
-  height: 2px;
+  width: 3px;
+  height: 3px;
   border-radius: 999px;
   background: #ffffff;
 }
 
 @keyframes ces-star-sweep {
-  0% { transform: translateX(0); opacity: 0; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { transform: translateX(-100%); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  6%, 94% { opacity: 1; }
+  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] {
@@ -2096,24 +2164,24 @@ html[data-ag-cs-style] [data-model-option] [data-model-indicator] {
   transition: background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.ces-ag-effort-row[data-effort-material="starfield"][data-ces-max] {
-  background: rgba(139, 92, 246, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.42), 0 0 14px -4px rgba(139, 92, 246, 0.45);
+.ces-ag-effort-row[data-prism-effort-color] {
+  background: color-mix(in srgb, var(--effort-base) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--effort-base) 17%, transparent), 0 0 12px -5px color-mix(in srgb, var(--effort-base) 34%, transparent);
+}
+
+.ces-ag-effort-row[data-prism-effort-color] .ces-track:focus-visible {
+  outline-color: var(--effort-ink);
+}
+
+.ces-ag-effort-row[data-prism-effort-color] .ces-ag-effort-value {
+  color: var(--effort-ink);
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-ag-effort-value {
   font-family: inherit;
   font-size: 12px;
   letter-spacing: normal;
-  color: var(--dsw-alias-label-primary);
-}
-
-.ces-ag-effort-row[data-effort-material="starfield"][data-ces-max] .ces-ag-effort-value {
-  color: #7c3aed;
-}
-
-html[data-ag-cs-theme="dark"] .ces-ag-effort-row[data-effort-material="starfield"][data-ces-max] .ces-ag-effort-value {
-  color: #c4a8ff;
+  color: var(--effort-ink, var(--dsw-alias-label-primary));
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-track {
@@ -2137,16 +2205,16 @@ html[data-ag-cs-theme="dark"] .ces-ag-effort-row[data-effort-material="starfield
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-fill {
-  background: linear-gradient(90deg, #3978d5, #599afa);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--effort-base) 80%, #16253d), var(--effort-base));
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-fill::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #3b1178, #6d28d9 30%, #9333ea 62%, #c084fc);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--effort-base) 58%, #1d1549), var(--effort-base) 57%, color-mix(in srgb, var(--effort-base) 68%, white));
+  /* The slider already advances this value once per admitted frame. */
   opacity: var(--ces-energy, 0);
-  transition: opacity 150ms ease;
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-track[data-ces-off] .ces-fill {
@@ -2176,7 +2244,7 @@ html[data-ag-cs-theme="dark"] .ces-ag-effort-row[data-effort-material="starfield
   height: 28px;
   margin: -14px 0 0 -14px;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(44, 17, 80, 0.44), inset 0 0 0 1px rgba(83, 38, 135, 0.16);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--effort-base) 46%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--effort-base) 24%, transparent);
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-ticks {
@@ -2202,7 +2270,7 @@ html[data-ag-cs-theme="dark"] .ces-ag-effort-row[data-effort-material="starfield
   height: 3px;
   margin-top: -1.5px;
   background: #f5f3ff;
-  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--effort-base) 50%, white);
 }
 
 .ces-ag-effort-row[data-effort-material="starfield"] .ces-star[hidden] {
@@ -2225,8 +2293,7 @@ html[data-ag-cs-motion="off"] .ces-ag-effort-row[data-effort-material="starfield
   animation: none;
 }
 
-.ces-ag-section[data-effort-suspended="true"] :is(.ces-star, .ces-energy-sheen),
-html[data-ag-cs-win-blur="1"] :is(.ces-star, .ces-energy-sheen) {
+.ces-ag-section[data-effort-suspended="true"] :is(.ces-star, .ces-energy-sheen) {
   animation-play-state: paused;
 }
 
@@ -2246,6 +2313,12 @@ html[data-ag-cs-win-blur="1"] :is(.ces-star, .ces-energy-sheen) {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
+}
+
+.ces-set-label {
+  margin-bottom: 4px;
+  color: var(--dsw-alias-label-secondary, #C4C4CE);
+  font-size: 11px;
 }
 
 .ces-set-btn {
