@@ -20,7 +20,7 @@ otherwise every `@deepseek-ai/dsh-*` peer must admit the running version
 version it reads, and it moved a minor.
 
 We read the `package.json` behind each listed third-party theme that is not
-marked gone, 1,004 of the 1,057 on the registry as of today, and applied the
+marked gone, 1,004 of the 1,057 on the registry before its 2026-12-19 update, and applied the
 rule at each version:
 
 | dsh | refuses |
