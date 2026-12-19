@@ -1,0 +1,1180 @@
+/* wanxi123w/dsh-theme-sparkle-sparxie — lib/client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/wanxi123w/dsh-theme-sparkle-sparxie/main/lib/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* 总开关关掉时 body 作用域整个撤掉，但节点还挂在 DOM 上：
+   先给一层"默认隐藏"，作用域内的规则优先级更高，打开时照常显示。 */
+.spk-bg,.spk-ornament,.spk-mark,.spk-hero{display:none}
+/* 所有选择器都在 body[data-dsh-sparxie] 之内：停用插件即整层消失。 */
+:is(body[data-dsh-sparxie],.spk-page){
+  --spk-dim-light:.42; --spk-dim-dark:.5;
+  --spk-sprig-color:#976579;
+  /* 装饰的比例尺：间距、不透明度、描边。所有装饰只从这里取值，不再各调各的。 */
+  --spk-gap-1:8px;
+  --spk-gap-2:16px;
+  --spk-gap-3:22px;
+  --spk-gap-4:34px;
+  --spk-o-ghost:.22;
+  --spk-o-quiet:.32;
+  --spk-o-soft:.58;
+  --spk-o-firm:.86;
+  --spk-hair:1px;
+  --spk-line:0.5px;
+  --spk-radius-control:10px;
+  --spk-radius-surface:18px;
+  --spk-motion-fast:140ms;
+  --spk-motion-normal:240ms;
+  --spk-motion-slow:1100ms;
+  /* 玻璃强度：由 data-spk-glass 覆盖，0 清淡 / 1 标准 / 2 厚重 */
+  --spk-glass-blur:16px;
+  --spk-glass-sat:160%;
+  /* 通透度乘子：大面铺底的 alpha 都乘它，JS 按设置写入 */
+  --spk-alpha-scale:1;
+  --spk-opacity-disabled:.48;
+  --spk-focus-ring:0 0 0 2px rgba(122,78,92,.45);
+  --spk-text-primary:#181319;
+  --spk-text-secondary:#3F363F;
+  --spk-text-tertiary:#6B6169;
+  --spk-surface:rgba(255,253,251,.72);
+  --spk-surface-hover:rgba(122,78,92,.09);
+  --spk-border:rgba(43,30,36,.12);
+  --spk-border-strong:rgba(43,30,36,.26);
+  --spk-accent:#7A4E5C;
+}
+body[data-dsh-sparxie][data-spk-glass="0"]{ --spk-glass-blur:9px; --spk-glass-sat:140% }
+body[data-dsh-sparxie][data-spk-glass="2"]{ --spk-glass-blur:24px; --spk-glass-sat:175% }
+:is(body[data-dsh-sparxie][data-dsh-sparxie="night"],body[data-dsh-sparxie="night"] .spk-page){
+  --spk-sprig-color:#F5D6E3;
+  --spk-focus-ring:0 0 0 2px rgba(224,185,196,.5);
+  --spk-text-primary:#FFFFFF;
+  --spk-text-secondary:#E6E0EA;
+  --spk-text-tertiary:#B4AABE;
+  --spk-surface:rgba(27,24,34,.72);
+  --spk-surface-hover:rgba(224,185,196,.10);
+  --spk-border:rgba(242,230,234,.16);
+  --spk-border-strong:rgba(242,230,234,.30);
+  --spk-accent:#E0B9C4;
+}
+
+/* ---- token 层：底色透明，面板半透明玻璃 ---- */
+body[data-dsh-sparxie][data-sparxie-skin="on"]{
+body[data-dsh-sparxie][data-sparxie-skin="on"][data-dsh-sparxie="night"]{
+
+/* ---- 窗口画布兜底：桌面版窗口带原生材质，html 不给底色会整屏发糊 ---- */
+html:has(body[data-dsh-sparxie][data-sparxie-skin="on"]){background:#FBF8F4}
+html:has(body[data-dsh-sparxie][data-sparxie-skin="on"][data-dsh-sparxie="night"]){background:#14111B}
+
+/* ---- 画布级容器显式透明 ----
+   DSH NEXT 把 bg-layer-1 铺到了比以前更大的面上（整页/整列），
+   同一份半透明白在新版就会"白一层"。这里把画布级容器清空，
+   玻璃只留给我们自己点名的面板；:where() 把特异性压到 0，不抢组件自己的底色。 */
+body[data-dsh-sparxie][data-sparxie-skin="on"] :where(#root, #app, main, [data-ds-app], [data-ds-shell], [data-slot="conversation"], [data-slot="main"], [data-slot="workspace"]) {
+  background-color: transparent;
+}
+
+/* ---- 背景层：body 的真实子元素，fixed + z-index:-1 ---- */
+body[data-dsh-sparxie] .spk-bg{
+  display:block;
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(1100px 760px at 12% -6%,rgba(255,196,226,.55),rgba(255,196,226,0) 62%),
+             radial-gradient(900px 700px at 88% 4%,rgba(214,190,255,.45),rgba(214,190,255,0) 60%),
+             linear-gradient(158deg,#fff8fc 0%,#fdf3ec 40%,#f7f0f6 100%);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-bg{
+  background:radial-gradient(1000px 720px at 14% -8%,rgba(150,72,124,.5),rgba(150,72,124,0) 62%),
+             radial-gradient(880px 680px at 86% 2%,rgba(104,86,168,.45),rgba(104,86,168,0) 60%),
+             linear-gradient(158deg,#1b1520 0%,#181420 46%,#12101a 100%);
+}
+body[data-dsh-sparxie][data-spk-bg="off"] :is(.spk-bg-veil,.spk-bg-read){display:none}
+body[data-dsh-sparxie] .spk-bg-img{
+  position:absolute;inset:0;background-position:var(--spk-focus-x,50%) var(--spk-focus-y,50%);
+  background-size:cover;background-repeat:no-repeat;
+  transform:scale(var(--spk-bg-zoom,1));
+  transform-origin:var(--spk-focus-x,50%) var(--spk-focus-y,50%);
+  opacity:0;transition:opacity var(--spk-motion-slow,1100ms) ease;
+}
+/* 「完整」适配：整张图都露出来，多出来的地方由渐变底填 */
+body[data-dsh-sparxie][data-spk-fit="contain"] .spk-bg-img{background-size:contain}
+body[data-dsh-sparxie] .spk-bg-img[data-active="1"]{opacity:1}
+/* 阅读衬底：从侧栏右边缘起，把正文那一侧压暗/压亮，人物一侧保持通透。
+   强度 = 色纱档位 × 阅读衬底滑杆，两层互相独立。 */
+body[data-dsh-sparxie] .spk-bg-read{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,
+    rgba(255,250,246,calc(var(--spk-dim-light,.42) * var(--spk-read-strength,.5) * 1.15)) 0%,
+    rgba(255,250,246,calc(var(--spk-dim-light,.42) * var(--spk-read-strength,.5) * .78)) 34%,
+    rgba(255,250,246,calc(var(--spk-dim-light,.42) * var(--spk-read-strength,.5) * .34)) 62%,
+    rgba(255,250,246,0) 84%);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-bg-read{
+  background:linear-gradient(90deg,
+    rgba(16,13,21,calc(var(--spk-dim-dark,.5) * var(--spk-read-strength,.5) * 1.25)) 0%,
+    rgba(16,13,21,calc(var(--spk-dim-dark,.5) * var(--spk-read-strength,.5) * .82)) 34%,
+    rgba(16,13,21,calc(var(--spk-dim-dark,.5) * var(--spk-read-strength,.5) * .38)) 62%,
+    rgba(16,13,21,0) 84%);
+}
+@media (prefers-reduced-motion:reduce){body[data-dsh-sparxie] .spk-bg-img{transition:none}}
+/* 色纱：浓度分白昼/长夜两档。CSS 按 color-scheme 各取一个，JS 不必订阅主题变化。 */
+body[data-dsh-sparxie] .spk-bg-veil{
+  position:absolute;inset:0;
+  background:radial-gradient(1200px 800px at 12% -6%,rgba(255,196,226,calc(var(--spk-dim-light,.45) * .5)),rgba(255,196,226,0) 62%),
+             radial-gradient(900px 700px at 88% 4%,rgba(206,190,255,calc(var(--spk-dim-light,.45) * .4)),rgba(206,190,255,0) 60%),
+             rgba(255,250,246,var(--spk-dim-light,.45));
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-bg-veil{
+  background:radial-gradient(1000px 720px at 14% -8%,rgba(150,72,124,calc(var(--spk-dim-dark,.45) * .5)),rgba(150,72,124,0) 62%),
+             radial-gradient(880px 680px at 86% 2%,rgba(104,86,168,calc(var(--spk-dim-dark,.45) * .45)),rgba(104,86,168,0) 60%),
+             rgba(20,17,27,var(--spk-dim-dark,.45));
+}
+
+/* ---- 侧栏立绘：底部对齐塞进侧栏那片空白。
+       宽度由 JS 实测 [data-slot="sidebar"] 后写进 --spk-side-w；
+       侧栏收成窄条时置 data-spk-side="narrow" 自动隐藏。 ---- */
+body[data-dsh-sparxie] .spk-side-figure{
+  position:fixed;left:0;bottom:calc(var(--spk-foot-inset,96px) + var(--spk-figure-inset,0px) + 4px);z-index:0;pointer-events:none;
+  width:var(--spk-side-w,260px);
+  height:min(62vh,460px);
+  background:var(--spk-figure-url) bottom center/contain no-repeat;
+  transform:scale(var(--spk-figure-scale,1));transform-origin:bottom center;
+  transition:opacity 300ms ease,transform 180ms ease;
+  opacity:var(--spk-figure-o,.62);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 100%);
+  filter:drop-shadow(0 6px 18px rgba(60,40,50,.10));
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-side-figure{
+  filter:drop-shadow(0 6px 22px rgba(0,0,0,.45)) brightness(1.06);
+}
+body[data-dsh-sparxie][data-spk-figure="off"] .spk-side-figure,
+body[data-dsh-sparxie][data-spk-side="narrow"] .spk-side-figure,
+body[data-dsh-sparxie][data-spk-figure="off"] .spk-side-shade,
+body[data-dsh-sparxie][data-spk-side="narrow"] .spk-side-shade{display:none}
+/* 落点：脚下一团极淡的椭圆阴影，让立绘"站"在侧栏底边上，而不是被窗口裁掉 */
+body[data-dsh-sparxie] .spk-side-figure::after{
+  content:"";position:absolute;left:6%;right:6%;bottom:-4px;height:28px;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(58,38,48,.26),rgba(58,38,48,0) 72%);
+  filter:blur(3px);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-side-figure::after{
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);
+}
+/* 侧栏底部的渐隐：把立绘的下沿化进背景，避免硬切的横线 */
+body[data-dsh-sparxie] .spk-side-shade{
+  position:fixed;left:0;bottom:0;z-index:0;pointer-events:none;
+  width:var(--spk-side-w,260px);height:64px;
+  background:linear-gradient(180deg,rgba(247,242,237,0),rgba(247,242,237,.55));
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-side-shade{
+  background:linear-gradient(180deg,rgba(23,20,30,0),rgba(23,20,30,.6));
+}
+
+/* ---- 「预览版」徽章：用和狐面徽记同款的玫瑰色花枝 ---- */
+body[data-dsh-sparxie] [class*="previewBadge"]{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:0;padding:3px 5px;line-height:0;
+  border-color:color-mix(in srgb, var(--spk-sprig-color) 42%, transparent);
+  background:color-mix(in srgb, var(--spk-sprig-color) 14%, transparent);
+  color:var(--spk-sprig-color);
+}
+body[data-dsh-sparxie] [class*="previewBadge"]::after{
+  content:"";display:block;width:25px;height:16px;
+  background-color:currentColor;
+  -webkit-mask:var(--spk-badge-sprig) center/contain no-repeat;
+  mask:var(--spk-badge-sprig) center/contain no-repeat;
+}
+
+/* ---- 欢迎页那句话：宿主把它渲染成 titleGroup 里一个没有 class 的 span（26px/500）。
+       注意：本段整体在 JS 模板字符串内，注释里不能出现反引号，否则会提前闭合字符串。 ---- */
+/* 书法字体：霞鹜文楷（OFL）的 10 字形子集，2.6 KB，由 Host 路由出图。
+   缺字（用户改了文案）会按 CSS 字体栈逐字回落，不会变豆腐块。 */
+body[data-dsh-sparxie][data-spk-headline="on"] [class*="titleGroup"] > span:first-child{font-size:0}
+body[data-dsh-sparxie][data-spk-headline="on"] [class*="titleGroup"] > span:first-child::after{
+  content:var(--spk-headline, "去找到你自己吧……");
+  font-family:"KaiTi","STKaiti","KaiTi","Songti SC",serif;
+  font-size:29px;font-weight:400;line-height:38px;letter-spacing:.06em;
+  max-width:18em;
+  color:var(--dsw-alias-label-primary,#181319);
+  text-shadow:0 1px 2px rgba(255,255,255,.55);
+}
+body[data-dsh-sparxie][data-spk-headline="on"][data-dsh-sparxie="night"] [class*="titleGroup"] > span:first-child::after{
+  text-shadow:0 1px 3px rgba(10,8,14,.6);
+}
+@media (max-width:1100px){
+  body[data-dsh-sparxie][data-spk-headline="on"] [class*="titleGroup"] > span:first-child::after{
+    font-size:26px;line-height:34px;letter-spacing:.05em;
+  }
+}
+
+/* ---- 落款印章 + 四角金线：都在 shell.overlay 里，纯装饰、不吃指针 ---- */
+body[data-dsh-sparxie] .spk-ornament{display:block;position:fixed;inset:0;pointer-events:none;z-index:0}
+body[data-dsh-sparxie][data-spk-seal="off"] .spk-seal,
+body[data-dsh-sparxie][data-spk-frame="off"] .spk-frame{display:none}
+/* 落款：左下角（避开右下角的小鲸鱼挂件），中文在上、英文在下，中间一条细金线。
+   左边距跟着实测的侧栏宽度走，所以它落在正文列的左边缘，不压侧栏底部的按钮。
+   两个签名都是「白 RGB + alpha」的蒙版：形状由文件给、颜色由主题给，
+   于是浅色/深色共用同一份素材，金色装饰也不会被吃掉。 */
+body[data-dsh-sparxie] .spk-seal{
+  position:absolute;left:calc(var(--spk-side-w,260px) + var(--spk-gap-4,34px));bottom:var(--spk-gap-4,34px);
+  display:flex;flex-direction:column;align-items:center;
+  gap:var(--spk-gap-1);opacity:var(--spk-o-firm);
+}
+body[data-dsh-sparxie] .spk-sig{position:relative;display:block}
+body[data-dsh-sparxie] .spk-sig-size{display:block;width:100%;height:auto;visibility:hidden}
+body[data-dsh-sparxie] .spk-sig-layer{
+  position:absolute;inset:0;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background-color:var(--dsw-alias-label-secondary,#3F363F);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-sig-layer{background-color:#EDE6EE}
+body[data-dsh-sparxie] .spk-sig-layer--gold{background-color:var(--dsw-alias-state-warn-primary,#B08234)}
+/* 分隔线只到中文宽度的 64%，居中——比通栏更像落款的分行，而不是表格的边框 */
+body[data-dsh-sparxie] .spk-seal-rule{
+  width:56%;height:1px;
+  background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#B08234) 55%, transparent);
+}
+/* 狐面徽记压在「假面放送室」中线上 */
+body[data-dsh-sparxie] .spk-seal-mark{
+  width:auto;display:flex;align-items:center;justify-content:center;
+  color:var(--dsw-alias-label-secondary,#3F363F);opacity:var(--spk-o-firm);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-seal-mark{color:#EDE6EE}
+body[data-dsh-sparxie] .spk-seal-text{
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  font-size:13px;letter-spacing:.34em;line-height:1;
+  color:var(--dsw-alias-label-secondary,#3F363F);
+  padding:11px 7px;border:1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary,#B08234) 45%, transparent);
+}
+/* 四角金线：双线 + 角钉。单线太像边界框，双线才有装裱的意味。 */
+body[data-dsh-sparxie] .spk-frame{
+  position:absolute;inset:var(--spk-gap-2);
+  opacity:var(--spk-o-ghost);color:var(--dsw-alias-state-warn-primary,#B08234);
+}
+body[data-dsh-sparxie] .spk-frame svg{position:absolute;width:40px;height:40px}
+body[data-dsh-sparxie] .spk-frame svg:nth-child(1){top:0;left:0}
+body[data-dsh-sparxie] .spk-frame svg:nth-child(2){top:0;right:0;transform:scaleX(-1)}
+body[data-dsh-sparxie] .spk-frame svg:nth-child(3){bottom:0;right:0;transform:scale(-1)}
+body[data-dsh-sparxie] .spk-frame svg:nth-child(4){bottom:0;left:0;transform:scaleY(-1)}
+@media (max-width:900px){
+  body[data-dsh-sparxie] .spk-seal{display:none}
+  body[data-dsh-sparxie] .spk-frame{display:none}
+}
+
+/* ---- 粒子：跟着背景层走，在内容之下，不再盖字 ---- */
+body[data-dsh-sparxie] .spk-petals{position:absolute;inset:0;display:block}
+body[data-dsh-sparxie] .spk-petal{
+  position:absolute;top:-12vh;width:30px;height:30px;opacity:0;
+  background:linear-gradient(140deg,#FFF1E8 7%,#D99BAD 47%,#724251 112%);
+  animation:spk-fall linear infinite;will-change:transform,opacity;
+  filter:blur(var(--spk-petal-blur,0));
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-petal{
+  background:linear-gradient(140deg,#FFF6EB 8%,#EDB6CE 50%,#A86C94 112%);
+}
+@keyframes spk-fall{
+  0%{transform:translate3d(0,0,0) rotate(-24deg) scaleX(.86);opacity:0}
+  14%{opacity:var(--spk-petal-o,.4)}
+  32%{transform:translate3d(calc(var(--spk-petal-drift,60px) * .65),41vh,0) rotate(calc(var(--spk-petal-spin,340deg) * .34)) scaleX(.63)}
+  66%{transform:translate3d(calc(var(--spk-petal-drift,60px) * .3),85vh,0) rotate(calc(var(--spk-petal-spin,340deg) * .65)) scaleX(1)}
+  85%{opacity:var(--spk-petal-o,.4)}
+  100%{transform:translate3d(var(--spk-petal-drift,60px),132vh,0) rotate(var(--spk-petal-spin,340deg)) scaleX(.8);opacity:0}
+}
+/* 三档景深：近（大、清晰、快）、中（略虚）、远（小、虚、慢）。
+   之前 14 片每片都不同，看着是噪声；分档之后才有纵深。 */
+body[data-dsh-sparxie] .spk-petal:nth-child(1){left:6%;--spk-petal-drift:70px;--spk-petal-spin:280deg;--spk-petal-o:.40;animation-duration:21s;animation-delay:-2s;width:40px;height:40px}
+body[data-dsh-sparxie] .spk-petal:nth-child(2){left:31%;--spk-petal-drift:-60px;--spk-petal-spin:-320deg;--spk-petal-o:.40;animation-duration:23s;animation-delay:-13s;width:44px;height:44px}
+body[data-dsh-sparxie] .spk-petal:nth-child(3){left:62%;--spk-petal-drift:90px;--spk-petal-spin:360deg;--spk-petal-o:.40;animation-duration:20s;animation-delay:-7s;width:38px;height:38px}
+body[data-dsh-sparxie] .spk-petal:nth-child(4){left:12%;--spk-petal-drift:-80px;--spk-petal-spin:-260deg;--spk-petal-o:.28;--spk-petal-blur:.3px;animation-duration:27s;animation-delay:-4s;width:28px;height:28px}
+body[data-dsh-sparxie] .spk-petal:nth-child(5){left:24%;--spk-petal-drift:55px;--spk-petal-spin:300deg;--spk-petal-o:.28;--spk-petal-blur:.3px;animation-duration:29s;animation-delay:-19s;width:26px;height:26px}
+body[data-dsh-sparxie] .spk-petal:nth-child(6){left:43%;--spk-petal-drift:-110px;--spk-petal-spin:-380deg;--spk-petal-o:.28;--spk-petal-blur:.3px;animation-duration:26s;animation-delay:-12s;width:30px;height:30px}
+body[data-dsh-sparxie] .spk-petal:nth-child(7){left:71%;--spk-petal-drift:60px;--spk-petal-spin:340deg;--spk-petal-o:.28;--spk-petal-blur:.3px;animation-duration:31s;animation-delay:-6s;width:24px;height:24px}
+body[data-dsh-sparxie] .spk-petal:nth-child(8){left:86%;--spk-petal-drift:-45px;--spk-petal-spin:-300deg;--spk-petal-o:.28;--spk-petal-blur:.3px;animation-duration:28s;animation-delay:-21s;width:27px;height:27px}
+body[data-dsh-sparxie] .spk-petal:nth-child(9){left:3%;--spk-petal-drift:100px;--spk-petal-spin:400deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:36s;animation-delay:-3s;width:16px;height:16px}
+body[data-dsh-sparxie] .spk-petal:nth-child(10){left:18%;--spk-petal-drift:-40px;--spk-petal-spin:-280deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:38s;animation-delay:-17s;width:18px;height:18px}
+body[data-dsh-sparxie] .spk-petal:nth-child(11){left:37%;--spk-petal-drift:80px;--spk-petal-spin:320deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:34s;animation-delay:-8s;width:14px;height:14px}
+body[data-dsh-sparxie] .spk-petal:nth-child(12){left:55%;--spk-petal-drift:-70px;--spk-petal-spin:-360deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:40s;animation-delay:-14s;width:17px;height:17px}
+body[data-dsh-sparxie] .spk-petal:nth-child(13){left:78%;--spk-petal-drift:50px;--spk-petal-spin:300deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:37s;animation-delay:-24s;width:15px;height:15px}
+body[data-dsh-sparxie] .spk-petal:nth-child(14){left:93%;--spk-petal-drift:-90px;--spk-petal-spin:-420deg;--spk-petal-o:.18;--spk-petal-blur:.8px;animation-duration:42s;animation-delay:-27s;width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){body[data-dsh-sparxie] .spk-petal{display:none}}
+
+/* 金线随欢迎徽记落定，光晕只展开一次。输入框始终保留可见焦点。 */
+body[data-dsh-sparxie] [data-composer-card]:focus-within{
+  outline:1px solid color-mix(in srgb,var(--spk-accent) 62%,transparent);
+  outline-offset:1px;
+}
+@media (prefers-reduced-motion:no-preference){
+  body[data-dsh-sparxie][data-spk-frame="on"] .spk-frame{
+    animation:spk-frame-in 950ms cubic-bezier(.2,.7,.3,1) both;
+  }
+  body[data-dsh-sparxie][data-spk-hero="on"] .spk-hero-crown{
+    animation:spk-crown-in 580ms cubic-bezier(.2,.7,.3,1) both;
+  }
+  body[data-dsh-sparxie][data-spk-hero="on"] .spk-hero-sprig{
+    animation:spk-sprig-in 790ms 130ms cubic-bezier(.2,.7,.3,1) both;
+  }
+  body[data-dsh-sparxie][data-spk-hero="on"] .spk-hero::before{
+    animation:spk-halo-in 1000ms ease-out both;
+  }
+  body[data-dsh-sparxie] [data-composer-card]{
+    transition:outline-color var(--spk-motion-normal) ease,outline-offset var(--spk-motion-normal) ease;
+  }
+  body[data-dsh-sparxie] [data-composer-card]:focus-within{outline-offset:3px}
+}
+body[data-dsh-sparxie][data-spk-paused] .spk-petal{animation-play-state:paused}
+@keyframes spk-frame-in{
+  from{opacity:0;scale:1.025}
+  to{opacity:var(--spk-o-ghost);scale:1}
+}
+@keyframes spk-crown-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes spk-sprig-in{
+  from{opacity:0;clip-path:inset(0 98% 0 0)}
+  to{opacity:1;clip-path:inset(0)}
+}
+@keyframes spk-halo-in{
+  from{opacity:0;scale:.8}
+  to{opacity:.85;scale:1}
+}
+
+/* ---- 毛玻璃：只给大面板。
+       对话列与 shell.overlay 宿主一律不加 —— 它们成为 fixed 后代的包含块时，
+       输入框、发送键的 Tooltip 会闪。 ---- */
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-slot="sidebar"],
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-slot="sidebar.settings"],
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-dockkit-pane],
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-dockkit-float],
+body[data-dsh-sparxie][data-sparxie-skin="on"] [role="dialog"],
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-shell-overlay] > *{
+  -webkit-backdrop-filter:blur(var(--spk-glass-blur,16px)) saturate(var(--spk-glass-sat,160%));
+  backdrop-filter:blur(var(--spk-glass-blur,16px)) saturate(var(--spk-glass-sat,160%));
+}
+
+/* ---- 正文可读性：给字加一圈光晕，而不是把图调淡 ----
+       只落在真正的文字块上；代码块自带底色，不受影响。 */
+body[data-dsh-sparxie][data-spk-bg="on"][data-sparxie-skin="on"]{--dsw-specific-bubble:rgba(255,255,255,.78)}
+body[data-dsh-sparxie][data-spk-bg="on"][data-sparxie-skin="on"][data-dsh-sparxie="night"]{--dsw-specific-bubble:rgba(66,44,62,.74)}
+body[data-dsh-sparxie][data-spk-bg="on"] [data-conversation-scroll] :is(p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th){
+  text-shadow:0 1px 2px rgba(255,255,255,calc(var(--spk-halo,.8) * .92)),0 0 10px rgba(255,250,246,calc(var(--spk-halo,.8) * .75));
+}
+body[data-dsh-sparxie][data-spk-bg="on"][data-dsh-sparxie="night"] [data-conversation-scroll] :is(p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th){
+  text-shadow:0 1px 2px rgba(12,8,16,calc(var(--spk-halo,.8) * .9)),0 0 10px rgba(20,17,27,calc(var(--spk-halo,.8) * .7));
+}
+
+/* ---- 徽记 ---- */
+body[data-dsh-sparxie] .spk-mark{display:flex;align-items:center;justify-content:center;color:currentColor}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-mark{color:#EDE6EE}
+body[data-dsh-sparxie][data-spk-crown="off"] .spk-mark,
+body[data-dsh-sparxie][data-spk-hero="off"] .spk-hero{display:none}
+body[data-dsh-sparxie] .spk-hero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--dsw-alias-state-warn-primary);
+}
+/* 欢迎页的狐面徽记：亮色下取墨色（"狐面徽记"就该是黑的），暗色下反白，
+   否则在深底上会看不见。 */
+body[data-dsh-sparxie] .spk-hero-crown{
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dsw-alias-label-secondary,#3F363F);
+}
+body[data-dsh-sparxie][data-dsh-sparxie="night"] .spk-hero-crown{color:#EDE6EE}
+body[data-dsh-sparxie] .spk-hero{
+  position:relative;width:110px;height:84px;isolation:isolate;
+}
+body[data-dsh-sparxie] .spk-hero::before{
+  content:"";position:absolute;inset:9px 23px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(205,156,118,.35),transparent 71%);
+  border:1px solid color-mix(in srgb,currentColor 32%,transparent);z-index:-1;
+}
+body[data-dsh-sparxie] .spk-hero-crown svg{filter:drop-shadow(0 3px 8px rgba(96,58,62,.27))}
+body[data-dsh-sparxie] .spk-hero-sprig{
+  position:absolute;left:21px;top:26px;width:83px;height:47px;pointer-events:none;
+  background-color:var(--spk-sprig-color);
+  -webkit-mask:var(--spk-hero-sprig) center/contain no-repeat;
+  mask:var(--spk-hero-sprig) center/contain no-repeat;
+}
+
+/* ---- 设置页：自带一套 --spk-* 语义层，所有 var 都带兜底 ---- */
+.spk-page{display:flex;flex-direction:column;gap:12px;padding:2px 0 28px}
+body:not([data-dsh-sparxie]) .spk-page{color:var(--spk-text-primary)}
+.spk-page .spk-preview{
+  position:relative;isolation:isolate;display:grid;align-content:end;min-height:168px;overflow:hidden;
+  padding:clamp(16px,4vw,26px);border:1px solid var(--spk-border);border-radius:20px;
+  background:radial-gradient(ellipse at 90% 0%,#ebc8d0,transparent 66%),linear-gradient(135deg,#fbefe8,#f7e5df);
+}
+body[data-dsh-sparxie="night"] .spk-page .spk-preview{
+  background:radial-gradient(ellipse at 90% 0%,#57394e,transparent 70%),linear-gradient(135deg,#241a2a,#3b2843);
+}
+.spk-page .spk-preview-art{position:absolute;inset:0;z-index:-2;background-repeat:no-repeat}
+.spk-page .spk-preview::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,246,241,.95),rgba(255,246,241,.64) 43%,transparent 94%);
+  opacity:calc(.58 + var(--spk-dim-light,.12) * .42 + var(--spk-read-strength,.25) * .27);
+}
+body[data-dsh-sparxie="night"] .spk-page .spk-preview::after{
+  background:linear-gradient(90deg,rgba(29,19,32,.98),rgba(29,19,32,.76) 43%,transparent 94%);
+  opacity:calc(.68 + var(--spk-dim-dark,.18) * .32 + var(--spk-read-strength,.25) * .22);
+}
+.spk-page .spk-preview-copy{
+  justify-self:start;max-width:min(34ch,100%);padding:10px 13px;border:1px solid var(--spk-border);
+  border-radius:12px;background:#fff6f1;color:#301f2c;overflow-wrap:anywhere;
+}
+body[data-dsh-sparxie="night"] .spk-page .spk-preview-copy{background:#2a1f30;color:#fff4f4}
+.spk-page .spk-preview-title{margin:0;font-size:clamp(18px,4vw,25px);line-height:1.25;font-weight:650}
+.spk-page .spk-preview-detail{margin-top:5px;font-size:12px;opacity:.86}
+.spk-page .spk-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.spk-page .spk-presets .spk-btn{text-align:left;display:grid;gap:3px;padding:10px;min-height:58px}
+.spk-page .spk-preset-label{font-weight:650}
+.spk-page .spk-presets .spk-btn[data-on="1"]{background:#f6e5e9;color:#63384c}
+body[data-dsh-sparxie="night"] .spk-page .spk-presets .spk-btn[data-on="1"]{background:#50354b;color:#ffe2ec}
+@media(max-width:360px){.spk-page .spk-presets{grid-template-columns:1fr}}
+.spk-page .spk-section{
+  border:1px solid var(--spk-border);border-radius:var(--spk-radius-surface,16px);
+  background:var(--spk-surface);overflow:hidden;
+}
+.spk-page .spk-section>summary{padding:13px 15px;font-size:14px;font-weight:600;cursor:pointer;color:var(--spk-text-primary)}
+.spk-page .spk-section>summary:focus-visible{outline:2px solid var(--spk-accent);outline-offset:-3px}
+.spk-page .spk-section>.spk-card{border:0;border-top:1px solid var(--spk-border);border-radius:0;background:none}
+.spk-page .spk-file-action{position:relative}
+.spk-page .spk-file-action:focus-within{box-shadow:var(--spk-focus-ring)}
+.spk-page .spk-file-action input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.spk-page .spk-thumb:focus-within{border-color:var(--spk-accent)}
+.spk-page .spk-page img{max-width:100%}
+.spk-page .spk-card{
+  background:var(--spk-surface,rgba(255,253,251,.72));
+  border:1px solid var(--spk-border,rgba(43,30,36,.12));
+  border-radius:var(--spk-radius-surface,16px);
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+}
+.spk-page .spk-card-title{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--spk-text-tertiary,#6B6169)}
+.spk-page .spk-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px}
+.spk-page .spk-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.spk-page .spk-label{font-size:13px;color:var(--spk-text-primary,#181319)}
+.spk-page .spk-hint{font-size:11.5px;line-height:1.5;color:var(--spk-text-tertiary,#6B6169)}
+/* ---- 开屏动画：一次性全屏层，点击/按键即跳过 ---- */
+body[data-dsh-sparxie] .spk-opening{
+  position:fixed;inset:0;z-index:2147483000;cursor:pointer;
+  background:#14111B center/cover no-repeat;
+  opacity:1;
+  /* 退场时长由 JS 按"自然播完 / 手动跳过"分别写入 */
+  transition:opacity var(--spk-opening-fade,1800ms) ease;
+}
+body[data-dsh-sparxie] .spk-opening[data-out="1"]{opacity:0}
+body[data-dsh-sparxie] .spk-opening-video{
+  width:100%;height:100%;object-fit:cover;display:block;
+  opacity:0;transition:opacity 500ms ease;
+}
+body[data-dsh-sparxie] .spk-opening[data-ready="1"] .spk-opening-video{opacity:1}
+@media (prefers-reduced-motion:reduce){body[data-dsh-sparxie] .spk-opening{display:none}}
+
+.spk-page .spk-switch{
+  flex:none;width:42px;height:23px;border-radius:999px;border:1px solid var(--spk-border-strong,rgba(43,30,36,.26));
+  background:var(--spk-surface-hover,rgba(122,78,92,.09));position:relative;cursor:pointer;
+  transition:background var(--spk-motion-fast,120ms) ease,border-color var(--spk-motion-fast,120ms) ease;
+}
+.spk-page .spk-switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:999px;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--spk-motion-fast,120ms) ease;
+}
+.spk-page .spk-switch[aria-checked="true"]{background:var(--spk-accent,#7A4E5C);border-color:var(--spk-accent,#7A4E5C)}
+.spk-page .spk-switch[aria-checked="true"]::after{transform:translateX(19px)}
+.spk-page .spk-switch:focus-visible{outline:none;box-shadow:var(--spk-focus-ring,0 0 0 2px rgba(122,78,92,.45))}
+.spk-page .spk-range{display:grid;gap:4px;padding:7px 0}
+.spk-page .spk-range + .spk-range{border-top:1px solid var(--spk-border)}
+.spk-page .spk-range-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.spk-page .spk-range-head .spk-label{font-weight:600}
+.spk-page .spk-slider{display:block;box-sizing:border-box;width:100%;min-width:0;height:22px;margin:0;accent-color:var(--spk-accent,#7A4E5C);cursor:pointer}
+.spk-page .spk-slider:focus-visible{outline:2px solid var(--spk-accent);outline-offset:2px;border-radius:8px}
+.spk-page .spk-value{flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--spk-text-secondary,#3F363F)}
+.spk-page .spk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.spk-page .spk-thumb{
+  position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;padding:0;cursor:pointer;
+  border:2px solid transparent;background:var(--spk-surface-hover,rgba(122,78,92,.09));
+  transition:border-color var(--spk-motion-fast,120ms) ease,transform var(--spk-motion-fast,120ms) ease;
+}
+.spk-page .spk-thumb-pick{
+  display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;
+}
+.spk-page .spk-thumb-pick:focus-visible{outline:none;box-shadow:var(--spk-focus-ring,0 0 0 2px rgba(122,78,92,.45))}
+.spk-page .spk-thumb-del{
+  position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.5);background:rgba(20,16,24,.55);color:#fff;
+  font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;
+}
+.spk-page .spk-thumb-del:hover{background:rgba(142,59,74,.85)}
+.spk-page .spk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.spk-page .spk-thumb:hover{transform:translateY(-1px)}
+.spk-page .spk-thumb[data-selected="1"]{border-color:var(--spk-accent,#7A4E5C)}
+/* 立绘是透明底的，缩略图里用浅底 + contain，别被 cover 裁掉手脚 */
+.spk-page .spk-grid--figure{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.spk-page .spk-grid--figure .spk-thumb{aspect-ratio:3/4}
+.spk-page .spk-grid--figure .spk-thumb-pick{
+  background:
+    linear-gradient(0deg,var(--spk-surface-hover,rgba(122,78,92,.09)),var(--spk-surface-hover,rgba(122,78,92,.09)));
+}
+.spk-page .spk-grid--figure .spk-thumb img{object-fit:contain}
+.spk-page .spk-thumb:focus-visible{outline:none;box-shadow:var(--spk-focus-ring,0 0 0 2px rgba(122,78,92,.45))}
+.spk-page .spk-thumb-name{
+  position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:11px;text-align:left;
+  color:#fff;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55));
+}
+.spk-page .spk-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spk-page .spk-figure-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.spk-page .spk-file-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.spk-page .spk-input{
+  width:100%;box-sizing:border-box;padding:8px 11px;font:inherit;font-size:13px;
+  border-radius:var(--spk-radius-control,10px);
+  border:1px solid var(--spk-border-strong,rgba(43,30,36,.26));
+  background:var(--spk-surface,rgba(255,253,251,.72));color:var(--spk-text-primary,#181319);
+}
+.spk-page .spk-input:focus-visible{outline:none;box-shadow:var(--spk-focus-ring,0 0 0 2px rgba(122,78,92,.45))}
+.spk-page .spk-status{font-size:11.5px;line-height:1.5}
+/* 「检查遮挡层」的结果：等宽、可滚动、不占满整页 */
+.spk-page .spk-probe{
+  margin-top:8px;padding:8px 10px;border-radius:var(--spk-radius-control,10px);
+  border:1px solid var(--spk-border,rgba(43,30,36,.12));
+  background:var(--spk-surface,rgba(255,253,251,.72));
+  max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:4px;
+}
+.spk-page .spk-probe-line{
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.45;
+  color:var(--spk-text-secondary,#3F363F);white-space:pre-wrap;word-break:break-all;
+}
+.spk-page .spk-status[data-state="ok"]{color:var(--dsw-alias-state-success-primary,#4E7A5F)}
+.spk-page .spk-status[data-state="busy"]{color:var(--spk-text-tertiary,#6B6169)}
+.spk-page .spk-status[data-state="error"]{color:var(--dsw-alias-state-error-primary,#A8434F)}
+.spk-page .spk-btn{
+  padding:7px 13px;border-radius:var(--spk-radius-control,10px);font-size:12.5px;cursor:pointer;
+  border:1px solid var(--spk-border-strong,rgba(43,30,36,.26));
+  background:var(--spk-surface,rgba(255,253,251,.72));color:var(--spk-text-primary,#181319);
+  transition:background var(--spk-motion-fast,120ms) ease;
+}
+.spk-page .spk-btn:hover{background:var(--spk-surface-hover,rgba(122,78,92,.09))}
+.spk-page .spk-btn[data-on="1"]{
+  border-color:var(--spk-accent,#7A4E5C);
+  background:color-mix(in srgb, var(--spk-accent,#7A4E5C) 14%, transparent);
+  color:var(--spk-accent,#7A4E5C);
+}
+.spk-page .spk-btn:focus-visible{outline:none;box-shadow:var(--spk-focus-ring,0 0 0 2px rgba(122,78,92,.45))}
+@media (hover:none){.spk-page .spk-btn{padding:10px 14px}}
+html:has(body[data-dsh-sparxie]){background:#f7eef6}
+html:has(body[data-dsh-sparxie="night"]){background:#18101e}
+body[data-dsh-sparxie][data-sparxie-skin="on"][data-dsh-sparxie]{
+  color-scheme:light;
+  isolation:isolate;
+  --rx-label:#271f3c;
+  --rx-secondary:#493e5b;
+  --rx-muted:#635570;
+  --rx-brand:#874267;
+  --rx-on-brand:#fff8fc;
+  --rx-brand-hover:#713451;
+  --rx-link:#76345c;
+  --rx-border:rgba(84,41,91,.18);
+  --rx-hover:rgba(133,68,116,.10);
+  --rx-sidebar:rgba(255,248,254,.57);
+  --rx-glass:rgba(255,250,255,.68);
+  --rx-panel:#fdf8fe;
+  --rx-layer:#f0e5f5;
+  --rx-control:#f4eef7;
+  --rx-line:rgba(124,81,134,.34);
+  --rx-glow:rgba(255,255,255,.84);
+  --rx-error:#a33654;
+  --rx-warn:#805315;
+  --rx-success:#23665a;
+  --dsw-alias-bg-base:transparent;
+  --dsw-alias-bg-layer-1:color-mix(in srgb,var(--rx-glass) calc(100% * var(--spk-alpha-scale)),transparent);
+  --dsw-alias-bg-layer-2:var(--rx-layer);
+  --dsw-alias-bg-layer-3:var(--rx-panel);
+  --dsw-alias-bg-overlay:var(--rx-panel);
+  /* DSH setting selectors, active appearance tiles and plugin chips share this surface. */
+  --dsw-alias-bg-module-platform:var(--rx-control);
+  --dsw-alias-label-primary:var(--rx-label);
+  --dsw-alias-label-secondary:var(--rx-secondary);
+  --dsw-alias-label-tertiary:var(--rx-muted);
+  --dsw-alias-label-primary-foreground:var(--rx-on-brand);
+  --dsw-alias-border-l1:var(--rx-border);
+  --dsw-alias-border-l2:var(--rx-border);
+  --dsw-alias-border-l3:var(--rx-line);
+  --dsw-alias-border-l4:var(--rx-line);
+  --dsw-alias-border-selected:var(--rx-brand);
+  --dsw-alias-brand-primary:var(--rx-brand);
+  --dsw-alias-brand-text:var(--rx-on-brand);
+  --dsw-alias-button-info-fill:var(--rx-brand);
+  --dsw-alias-button-info-hover:var(--rx-brand-hover);
+  --dsw-alias-button-primary-fill:var(--rx-brand);
+  --dsw-alias-button-primary-hover:var(--rx-brand-hover);
+  --dsw-alias-link:var(--rx-link);
+  --dsw-alias-interactive-bg-hover:var(--rx-hover);
+  --dsw-alias-settings-card-fill:var(--rx-glass);
+  --dsw-alias-markdown-code-block:var(--rx-panel);
+  --dsw-alias-markdown-inline-code:var(--rx-layer);
+  --dsw-alias-scrollbar-bg-l1:var(--rx-line);
+  --dsw-alias-state-error-primary:var(--rx-error);
+  --dsw-alias-state-warn-primary:var(--rx-warn);
+  --dsw-alias-state-success-primary:var(--rx-success);
+  --dsw-alias-tooltip-bg:#2b2036;
+  --dsw-alias-toast-bg:#2b2036;
+  --dsw-specific-sidebar-fill:var(--rx-sidebar);
+  --dsw-specific-sidebar-nav-item-active:var(--rx-layer);
+  --dsw-specific-sidebar-nav-item-active-accent:var(--rx-brand);
+  --dsw-specific-sidebar-nav-item-hover:var(--rx-hover);
+  --dsw-specific-input-major:var(--rx-panel);
+  --dsw-specific-login-input:var(--rx-panel);
+  --dsw-specific-bubble:var(--rx-panel);
+  --dsw-specific-bubble-highlight:var(--rx-layer);
+  --dsw-specific-menu:var(--rx-panel);
+  --dsw-specific-selector:var(--rx-panel);
+  --dsw-specific-tip:var(--rx-panel);
+  color:var(--rx-label);
+  background:transparent;
+}
+body[data-dsh-sparxie="night"][data-sparxie-skin="on"][data-dsh-sparxie]{
+  color-scheme:dark;
+  --rx-label:#fff3fa;
+  --rx-secondary:#ead8e6;
+  --rx-muted:#c4afc7;
+  --rx-brand:#f5b9d7;
+  --rx-on-brand:#321623;
+  --rx-brand-hover:#ffcee4;
+  --rx-link:#aedbef;
+  --rx-border:rgba(255,212,237,.20);
+  --rx-hover:rgba(255,188,224,.12);
+  --rx-sidebar:rgba(28,18,33,.74);
+  --rx-glass:rgba(40,25,46,.82);
+  --rx-panel:#302239;
+  --rx-layer:#392842;
+  --rx-control:#493450;
+  --rx-line:rgba(242,175,213,.36);
+  --rx-glow:rgba(132,96,170,.25);
+  --rx-error:#ff9eb4;
+  --rx-warn:#f5cd93;
+  --rx-success:#9adcc7;
+}
+body[data-dsh-sparxie] :where(#root,#app,main,[data-ds-app],[data-ds-shell],[data-slot="conversation"],[data-slot="main"],[data-slot="workspace"],[data-conversation-scroll]){
+  background-color:transparent;
+}
+body[data-dsh-sparxie] [data-slot="sidebar"]{
+  background:var(--rx-sidebar);
+  border-inline-end:1px solid var(--rx-border);
+}
+body[data-dsh-sparxie] [data-slot="sidebar"] button[class*="_newSession"]{
+  color:var(--rx-label);
+  background:var(--rx-glass);
+  border-color:var(--rx-border);
+}
+body[data-dsh-sparxie] [data-slot="sidebar"] button[class*="_newSession"]:hover{
+  background:var(--rx-layer);
+}
+body[data-dsh-sparxie] [class*="_previewBadge"]{
+  background:var(--rx-layer);
+  border-color:var(--rx-border);
+  color:var(--rx-secondary);
+}
+body[data-dsh-sparxie] [data-composer-card]{
+  background:var(--rx-panel);
+  border-color:var(--rx-border);
+  box-shadow:0 13px 36px -25px var(--rx-brand);
+}
+body[data-dsh-sparxie] [data-composer-card]:focus-within{
+  outline:1px solid var(--rx-brand);
+  outline-offset:3px;
+}
+body[data-dsh-sparxie][data-sparxie-skin="on"] .spk-bg{
+  background:var(--rx-panel);
+}
+body[data-dsh-sparxie][data-sparxie-skin="on"] [data-slot="sidebar"]{
+  background:color-mix(in srgb,var(--rx-sidebar) calc(100% * var(--spk-alpha-scale)),transparent);
+  border-inline-end:1px solid var(--rx-border);
+}
+body[data-dsh-sparxie] .spk-preview{
+  background:linear-gradient(145deg,#ffc6de,#fff9fc 47%,#b9dcf1);
+}
+body[data-dsh-sparxie="night"] .spk-preview{
+  background:radial-gradient(ellipse at right,#7a3a52,#1b1424 65%,#283a52);
+}
+body[data-dsh-sparxie] .spk-preview-copy{
+  background:var(--rx-panel);
+  color:var(--rx-label);
+}
+body[data-dsh-sparxie] .spk-frame{color:var(--rx-brand)}
+body[data-dsh-sparxie] [data-slot="sidebar"] [class*="_brandName"]{
+  --dsw-alias-label-primary-inverted:var(--rx-panel);
+}
+/* Dual palettes. Preserve the host color semantics outside conversation surfaces. */
+body[data-dsh-sparxie][data-sparxie-skin=on][data-dsh-sparxie]{
+ --spk-hot:#fd2e6d;--spk-cool:#71ebf1;--spk-edge:#8f5df3;--spk-chalk:#f0d7fc;--spk-me:#ff96cf;--spk-space:19,13,48;
+ --spk-surface-2:#2c194d;--spk-shape:7px 19px 8px 14px;
+ --rx-brand:#9e2165;--rx-on-brand:#fff;--rx-control:#f1e9ff;--rx-panel:#fff9ff;--rx-label:#211738;--rx-secondary:#514567;--rx-sidebar:rgba(251,246,255,.93);
+ --spk-accent:var(--rx-brand);
+}
+body[data-dsh-sparxie=night][data-sparxie-skin=on][data-dsh-sparxie]{
+ --spk-hot:#d41a41;--spk-cool:#fdcf73;--spk-edge:#efb567;--spk-chalk:#fff1d5;--spk-me:#ff909e;--spk-space:32,13,24;
+ --spk-surface-2:#411726;--spk-shape:18px 10px;
+ --rx-brand:#ffc785;--rx-on-brand:#39131e;--rx-panel:#311d28;--rx-control:#54313f;--rx-layer:#462733;--rx-label:#fff4e3;--rx-secondary:#eed6ce;--rx-muted:#e3babc;--rx-sidebar:rgba(33,16,25,.94);--rx-glass:#301c27e8;--rx-border:#f6c1904a;--rx-line:#f6bf9066;--rx-hover:#ffb77621;
+}
+/* DSH routes plugin, market and task pages here, outside the conversation. */
+body[data-dsh-sparxie] [data-global-panel=true]{
+ --dsw-alias-bg-base:var(--rx-panel);
+ --dsw-alias-label-tertiary:var(--rx-secondary);
+ --dsw-alias-label-quaternary:var(--rx-muted);
+ background:var(--rx-panel);color:var(--rx-label);
+}
+/* Windows 的 AppFrame 默认把侧栏底色铺满窗口。保留标题栏伪元素与侧栏自身的填色。 */
+html[data-windows-titlebar] body[data-dsh-sparxie][data-spk-bg=on] [data-slot="root"][data-plugin="@deepseek-ai/dsh-client-ui-layout"] > :has(> [data-shell-overlay]){
+ background-color:transparent;
+}
+body[data-dsh-sparxie] [data-slot="sidebar"]{isolation:isolate}
+body[data-dsh-sparxie] header[data-window-drag]:has([data-conversation-header-leading]):not([class*="_headerBlank"]){background:linear-gradient(180deg,var(--rx-panel),color-mix(in srgb,var(--rx-panel) 78%,transparent));backdrop-filter:blur(9px)}
+body[data-dsh-sparxie] .spk-fox{display:inline-flex;align-items:center;justify-content:center;flex:none;filter:drop-shadow(0 2px 2px #300d2b44);width:26px;height:26px}
+.spk-fox svg,.spk-avatar svg{display:block;width:100%;height:100%}
+body[data-dsh-sparxie] .spk-fox--hero{width:46px;height:46px;transform:rotate(-11deg)}
+body[data-dsh-sparxie] .spk-fox--brand{transform:rotate(10deg)}
+body[data-dsh-sparxie] .spk-fox--seal{width:22px;height:22px;transform:rotate(-22deg)}
+/* Keep the signature out of the scrollable workspace list as well as the footer. */
+@media (min-width:901px) and (min-height:540px){
+ body[data-dsh-sparxie][data-spk-seal=on][data-spk-side=wide] [data-slot="sidebar"] :has(> [data-sidebar-scrollport]){
+  margin-bottom:112px;
+ }
+}
+@media (max-height:539px){
+ body[data-dsh-sparxie] .spk-seal{display:none}
+}
+body[data-dsh-sparxie] .rx-calligraphy{gap:3px;bottom:calc(var(--spk-foot-inset,96px) + 13px);left:20px;opacity:1;transform:rotate(-6deg);filter:drop-shadow(1px 2px 2px #140c25a8)}
+.rx-calligraphy-zh{font:1000 34px/1.17 'Microsoft YaHei',sans-serif;letter-spacing:.04em;color:white;-webkit-text-stroke:1.4px #321653;text-shadow:2px 2px #ff468b,4px 4px #6ae8ed;transform:skew(-10deg)}
+body[data-dsh-sparxie=night] .rx-calligraphy-zh{font-family:KaiTi,STKaiti,serif;font-size:40px;background:linear-gradient(150deg,#fff4bf 20%,#ffc470 56%,#f13451 82%);background-clip:text;color:transparent;-webkit-text-stroke:.4px #ffd3a4;text-shadow:none}
+.rx-calligraphy-en{font:italic 900 10px/1.6 Georgia,serif;letter-spacing:2px;color:var(--spk-cool);padding:0 6px;background:#241331ec;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+body[data-dsh-sparxie][data-spk-side=narrow] .spk-seal{display:none}
+body[data-dsh-sparxie]:not([data-spk-custom]) .spk-side-figure{
+ height:min(36vh,calc(var(--spk-side-w)*1.14));background-position:50% 49%;background-size:122% auto;
+ mask-image:radial-gradient(ellipse 58% 54% at 50% 50%,#000 29%,#000a 66%,transparent 94%);
+}
+body[data-dsh-sparxie=night]:not([data-spk-custom]) .spk-side-figure{background-position:50% 22%;background-size:136% auto}
+body[data-dsh-sparxie] .spk-side-shade{display:none}
+body[data-dsh-sparxie] .spk-bg-read{background:linear-gradient(0deg,rgba(var(--spk-space),.94),rgba(var(--spk-space),.54) 22%,transparent 50%),radial-gradient(ellipse 65% 70% at 22% 85%,rgba(var(--spk-space),.73),transparent 90%)}
+body[data-dsh-sparxie][data-spk-screen=chat] .spk-bg-read{background:radial-gradient(ellipse 75% 90% at 18% 86%,rgba(var(--spk-space),.99) 15%,rgba(var(--spk-space),.85) 47%,transparent 88%),linear-gradient(0deg,rgba(var(--spk-space),.96),transparent 44%)}
+body[data-dsh-sparxie] [data-spk-mode]{position:relative}
+body[data-dsh-sparxie] [data-spk-mode]:has(>.spk-channel)[data-content-phase=active]{padding-top:76px}
+.spk-channel{position:absolute;left:30px;top:13px;display:flex;align-items:center;gap:10px;color:#251333;z-index:2;isolation:isolate;transform:rotate(-1.3deg);pointer-events:none;user-select:none;font-family:'Microsoft YaHei',sans-serif}
+.spk-channel:before,.spk-audience:before{content:"";position:absolute;inset:2px -17px 2px 24px;z-index:-1;background:linear-gradient(115deg,#fff 50%,var(--spk-chalk));border:2px solid #fff;border-radius:6px 16px 4px 6px;box-shadow:2px 2px var(--spk-cool),-2px -2px var(--spk-hot),0 4px 12px #19032333}
+.spk-audience{
+ position:absolute;right:30px;top:19px;z-index:2;isolation:isolate;pointer-events:none;user-select:none;
+ display:flex;align-items:center;gap:5px;padding:0 14px;height:42px;transform:rotate(1.3deg);
+ color:#251333;font:800 13px/1 'Microsoft YaHei',sans-serif;white-space:nowrap;
+}
+.spk-audience:before{inset:0;border-radius:15px 6px 6px 4px;background:linear-gradient(115deg,var(--spk-chalk),#fff 70%)}
+.spk-audience svg{color:#b71755}
+body[data-dsh-sparxie=night] .spk-audience svg{color:#a22036}
+.spk-audience b{font:900 20px/1 Arial,sans-serif;letter-spacing:-.5px}
+@media(max-width:850px){.spk-audience{right:16px;transform:scale(.85) rotate(1.3deg);transform-origin:right top}}
+.spk-channel b{font-size:15px;line-height:21px;letter-spacing:1px;font-weight:900}
+.spk-channel b:after{content:' ✦';color:var(--spk-hot)}
+.spk-channel small{display:flex;align-items:center;gap:6px;font:800 9px/15px Arial;letter-spacing:.8px}
+.spk-channel strong{background:#c51752;color:white;padding:0 4px;border-radius:2px}
+.spk-channel em{font-style:normal}
+.spk-avatar{background:radial-gradient(circle at 38% 18%,var(--spk-hot),#1a0b29 105%);border:2px solid white;box-shadow:0 0 0 2px var(--spk-edge),2px 2px 0 2px var(--spk-cool);width:57px;height:57px;border-radius:50%;padding:5px;box-sizing:border-box;transform:rotate(-9deg);pointer-events:auto;cursor:pointer}
+.spk-avatar:before{content:"";position:absolute;left:0;top:-9px;width:20px;height:16px;background:var(--spk-hot);clip-path:polygon(0 17%,32% 44%,52% 0,71% 45%,100% 19%,80% 99%,18% 99%);transform:rotate(-22deg)}
+body[data-spk-air=on] .spk-channel strong{background:#aa0938;animation:spk-pulse 1.15s infinite alternate}
+body[data-spk-air=on] .spk-eyes{fill:var(--spk-cool);filter:drop-shadow(0 0 3px var(--spk-cool))}
+@keyframes spk-pulse{to{box-shadow:0 0 8px var(--spk-hot)}}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-seat]{--dsh-composer-card-max-width:100%;--dsw-alias-label-primary:white;--dsw-alias-label-secondary:#ece1fd;--dsw-alias-label-tertiary:#dbc6ee;--dsw-alias-label-quaternary:#d6c2ef;color:white}
+/* 输入条始终是深色，浮层按昼夜面板取色，不能继承输入条的白字。 */
+body[data-dsh-sparxie] :is([data-composer-overlay],[data-trigger-menu]){
+ --dsw-alias-label-primary:var(--rx-label);
+ --dsw-alias-label-secondary:var(--rx-secondary);
+ --dsw-alias-label-tertiary:var(--rx-secondary);
+ --dsw-alias-label-quaternary:var(--rx-secondary);
+ color:var(--rx-label);
+}
+body[data-dsh-sparxie] [data-trigger-menu]{
+ background-color:var(--rx-panel);
+ /* 宿主深浅色与主题可相反，MenuSurface 的子层也要使用同一底色。 */
+ --dsw-menu-surface-fill:var(--rx-panel);
+ --dsw-menu-backdrop-filter:none;
+ --dsw-specific-menu:var(--rx-panel);
+ --dsw-alias-menu-icon:var(--rx-label);
+ --dsw-alias-interactive-bg-hover:var(--rx-control);
+}
+body[data-dsh-sparxie] [data-trigger-menu] [role=option][aria-selected=true]{
+ box-shadow:inset 3px 0 var(--rx-brand);
+}
+body[data-dsh-sparxie] [data-spk-mode=live][data-content-phase=hero] [data-composer-seat]{margin-top:auto;margin-bottom:1.5vh}
+body[data-dsh-sparxie] [data-spk-mode=live] [class*="_heroWorkspaceRow"]{margin:0 20px 5px;align-self:flex-start;background:rgba(var(--spk-space),.78);border-radius:9px;padding:2px 10px;color:white}
+body[data-dsh-sparxie] [data-spk-mode=live] [class*="_headline"]:has([class*="titleGroup"]){justify-content:flex-start;margin:0 20px 8px;align-self:flex-start}
+body[data-dsh-sparxie] [data-spk-mode=live] [class*="titleGroup"]{background:rgba(var(--spk-space),.81);border-left:3px solid var(--spk-cool);border-radius:2px 16px 16px 2px;padding:6px 14px}
+body[data-dsh-sparxie][data-spk-headline=on] [data-spk-mode=live] [class*="titleGroup"]>span:first-child:after{font:800 clamp(17px,1.45vw,26px)/1.55 'Microsoft YaHei',sans-serif;color:#fff;text-shadow:1px 2px rgb(var(--spk-space))}
+body[data-dsh-sparxie=night][data-spk-headline=on] [data-spk-mode=live] [class*="titleGroup"]>span:first-child:after{font-family:KaiTi,serif;color:#ffeaca}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-card]{position:relative;gap:4px;background:linear-gradient(110deg,rgba(var(--spk-space),.98),var(--spk-surface-2));border:1.5px solid var(--spk-chalk);border-radius:var(--spk-shape);box-shadow:-2px -2px var(--spk-hot),2px 2px var(--spk-cool),0 8px 20px #0c011841;max-width:100%;color:white}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-card]:focus-within{outline:none;animation:spk-glow 1.5s ease-in-out alternate infinite}
+@keyframes spk-glow{to{box-shadow:-2px -2px var(--spk-cool),2px 2px var(--spk-hot),0 0 16px var(--spk-edge)}}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-card][data-spk-flat]{display:grid;grid-template-columns:minmax(0,1fr) 516px;align-items:center;padding:7px 8px;min-height:66px}
+[data-spk-flat]>[data-spk-input]{grid-column:1;grid-row:1;min-width:0;background:#10092070;border-radius:6px;box-shadow:inset 0 0 0 1px #ffdefa33}
+[data-spk-flat]>[data-spk-row]{grid-column:2;grid-row:1;min-width:0;padding:2px 4px;gap:6px}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] button{color:var(--spk-chalk)}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] button:is([class*="_trigger"],[class*="_add"]){background:#ffffff0d;border:1px solid #f3d3ff88;box-shadow:1px 1px var(--spk-edge);border-radius:6px 10px}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] button:hover{background:#ffffff29}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] button[class*="_primary"]{background:var(--spk-hot);color:#fff;border-radius:9px;border:1px solid var(--spk-chalk);box-shadow:1px 1px var(--spk-cool)}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] button[class*="_primary"]:active{transform:scale(.94)}
+[data-spk-flat] [class*="_trailing"]:before{content:'♥';color:#fa3e82;text-shadow:1px 1px var(--spk-cool);font-size:22px}
+[data-dsh-sparxie=night] [data-spk-flat] [class*="_trailing"]:before{content:'✿';color:#ffd578}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-placeholder]{color:#dfd2f2}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-input]{color:white;caret-color:var(--spk-cool)}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-dock]{background:rgba(var(--spk-space),.86);border-radius:8px;padding-inline:12px}
+/* Keep the transcript's actual scrollport and turn anchors. */
+body[data-dsh-sparxie] [data-spk-mode=live] [class*="_frame"]:has([data-spk-flow=live]){margin-top:auto}
+body[data-dsh-sparxie] [data-spk-flow=live]{margin-inline:0 auto;max-width:min(760px,100%);color:#fff}
+body[data-dsh-sparxie] [data-spk-flow=live] :is([data-chat-flow-kind=user],[data-chat-flow-kind=assistant-step]):not([data-chat-group-part=reasoning]){position:relative;box-sizing:border-box;padding-left:4.3em;max-width:100%;background:linear-gradient(95deg,rgba(var(--spk-space),.89),rgba(var(--spk-space),.72));border-radius:7px 15px;padding-block:6px;padding-right:14px;align-self:flex-start;width:fit-content;min-width:200px;--dsw-alias-label-primary:#fff;--dsw-alias-label-secondary:#f1e2fc;--dsw-alias-label-tertiary:#ddc7f1;color:white}
+body[data-dsh-sparxie] [data-spk-flow=live] [class*="_userRow"]{justify-content:flex-start;align-items:flex-start}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-message-bubble]{background:none;color:white;box-shadow:none;padding:2px 0}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=user]:before,body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=assistant-step]:not([data-chat-group-part=reasoning]):before{
+ content:"我  :";position:absolute;left:12px;top:7px;color:var(--spk-me);font-weight:900;font-size:15px;line-height:24px;pointer-events:none}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=assistant-step]:not([data-chat-group-part=reasoning]):before{content:"火花 :";color:var(--spk-cool)}
+body[data-dsh-sparxie=night] [data-spk-flow=live] [data-chat-flow-kind=assistant-step]:not([data-chat-group-part=reasoning]):before{content:"花火 :"}
+/* Let the host hide the toolbar and its fill together. Never paint the empty turn wrapper. */
+body[data-dsh-sparxie] [data-spk-flow=live] :is([data-clock=end],[data-turn-process],[data-step-process],[data-chat-running]){
+ --dsw-alias-label-primary:#fff;
+ --dsw-alias-label-secondary:#fff;
+ --dsw-alias-label-tertiary:var(--spk-chalk);
+ --dsw-alias-label-quaternary:var(--spk-chalk);
+ --dsw-alias-interactive-bg-hover:#ffffff20;
+ --dsw-alias-link:var(--spk-cool);
+ --dsw-alias-border-l2:#ffffff38;
+ color:var(--spk-chalk);
+}
+body[data-dsh-sparxie] [data-spk-flow=live] :is([data-clock=end],[data-turn-process],[data-chat-running]:not([data-holding])){
+ box-sizing:border-box;width:fit-content;max-width:100%;padding:0 9px;
+ background:rgba(var(--spk-space),.88);border:0;border-radius:7px 12px;
+}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-clock=end]{margin-left:0;min-height:32px}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-turn-process]:is(:hover,:focus-visible):enabled{color:var(--spk-cool);background:var(--spk-surface-2)}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-step-process]:not([hidden]){
+ box-sizing:border-box;max-width:100%;padding:7px 12px;background:rgba(var(--spk-space),.93);
+ border-radius:7px 13px;box-shadow:inset 2px 0 var(--spk-edge);
+}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-process-activity]{color:var(--spk-cool)}
+body[data-dsh-sparxie][data-spk-bg=on] [data-chat-flow] [data-chat-flow-kind] :is(p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th){text-shadow:none}
+body[data-dsh-sparxie][data-spk-screen] [data-chat-flow] [data-chat-flow-kind=assistant-step][data-spk-long]:not([data-chat-group-part=reasoning]){
+ background:rgba(var(--spk-space),.96);box-shadow:0 6px 26px #0d05153d;border:1px solid #ffffff42;border-left:3px solid var(--spk-cool);padding:16px 20px;border-radius:var(--spk-shape);
+ max-width:100%;width:100%;box-sizing:border-box;color:white;overflow-wrap:anywhere;
+ --dsw-alias-label-primary:white;--dsw-alias-label-secondary:#f3e6fc;--dsw-alias-label-tertiary:#ddcbe7;--dsw-alias-markdown-code-block:#110b21;--dsw-alias-markdown-inline-code:#432947}
+body[data-dsh-sparxie][data-spk-screen] [data-spk-flow=live] [data-chat-flow-kind=assistant-step][data-spk-long]:not([data-chat-group-part=reasoning]):before{position:static;display:block;content:'◆   DeepSeek';font:700 12px/24px Consolas,monospace;letter-spacing:1px;margin-bottom:5px}
+body[data-dsh-sparxie] [data-spk-long] :is(pre,code){color:var(--spk-cool)}
+body[data-dsh-sparxie] [data-spk-long] :is(strong,a){color:var(--spk-me)}
+body[data-dsh-sparxie] [data-spk-flow=base]{background:var(--rx-panel);border-radius:12px;padding:10px}
+body[data-dsh-sparxie] [data-spk-mode=live][data-content-phase=active] [data-composer-seat]{background:linear-gradient(110deg,rgba(var(--spk-space),.9),var(--spk-surface-2));border-top:2px solid var(--spk-edge);padding-block:10px 4px}
+.spk-effects{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:2000}
+.spk-glitch{position:absolute;inset:0 -25%;background:repeating-linear-gradient(0deg,transparent 0 28px,#8f5df39c 29px 31px,transparent 32px 58px,#71ebf199 58px 64px)}
+.spk-sweep{position:absolute;top:35%;width:min(22vw,270px);filter:drop-shadow(0 0 22px #ffb365)}
+.spk-bit{position:absolute;font:900 19px/1 Arial;filter:drop-shadow(0 0 4px currentColor)}
+body[data-dsh-sparxie] .spk-petal.rx-star{mask:none;clip-path:polygon(50% 5%,62% 35%,94% 50%,61% 61%,50% 94%,38% 62%,7% 50%,38% 37%);background:var(--spk-cool);scale:.68}
+body[data-dsh-sparxie=day] .spk-petal.rx-star:nth-child(even){background:var(--spk-hot);clip-path:polygon(0% 20%,15% 20%,15% 5%,40% 5%,40% 20%,60% 20%,60% 5%,85% 5%,85% 20%,100% 20%,100% 55%,50% 100%,0% 55%)}
+body[data-dsh-sparxie=night] .spk-petal.rx-star:nth-child(even){clip-path:none;mask:radial-gradient(circle at 50% 25%,black 0 21%,transparent 22%),radial-gradient(circle at 25% 45%,black 0 21%,transparent 22%),radial-gradient(circle at 75% 45%,black 0 21%,transparent 22%),radial-gradient(circle at 35% 75%,black 0 21%,transparent 22%),radial-gradient(circle at 65% 75%,black 0 21%,transparent 22%);background:linear-gradient(120deg,#fff1ad,#fa425d)}
+body[data-dsh-sparxie=night] .spk-petal.rx-star:nth-child(3n){mask:none;clip-path:polygon(1% 55%,25% 32%,44% 22%,67% 43%,100% 19%,88% 51%,99% 81%,65% 58%,42% 77%,24% 73%);background:linear-gradient(145deg,#fff1b1,#ff4a32)}
+body[data-spk-motion=no] :is(.spk-petal,.spk-frame,.spk-channel strong,[data-composer-card],.spk-bg-img){transition:none!important;animation:none!important}
+body[data-spk-motion=no] .spk-petal{display:none}
+body[data-spk-economy=yes]{--spk-glass-blur:0px!important}
+body[data-spk-paused] :is(.spk-petal,.spk-frame,.spk-channel strong,[data-composer-card]){animation-play-state:paused!important}
+@media(max-width:850px){.spk-channel{left:16px;transform:scale(.85);transform-origin:left top}body[data-dsh-sparxie] [data-spk-mode=live] [class*="_headline"]:has([class*="titleGroup"]){margin-left:6px}}
+
+
+body[data-dsh-sparxie] [data-spk-flow=live] [class*="_userStack"]{max-width:100%;align-items:flex-start}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=user] [class*="_userRow"]{gap:0}
+
+body[data-dsh-sparxie] [class*="previewBadge"]:after{content:"✦";color:var(--spk-hot);mask:none;background:none;font:900 14px/16px Arial;width:15px;text-align:center}
+body[data-dsh-sparxie] [data-spk-mode=live][data-content-phase=active] [data-composer-seat]{background-image:radial-gradient(#ef4a982d 1px,transparent 1.5px),linear-gradient(110deg,rgba(var(--spk-space),.95),var(--spk-surface-2));background-size:7px 7px,cover}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] [class*="_primary"]:disabled{opacity:.67}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] [class*="_primary"]:not(:disabled){box-shadow:1px 1px var(--spk-cool),0 0 10px #fd2e6d66}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] [class*="_primary"]:not(:disabled):hover{background:var(--spk-hot);filter:brightness(1.18)}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-card]:has([data-spk-input]) [data-slot="conversation.input.attachments"]{color:var(--spk-text-primary)}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] [class*="_trigger"] span{color:inherit}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-chip]{color:var(--spk-text-primary);background:var(--spk-surface)}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=user] [data-message-bubble] {color:#fff}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=assistant-step]:not([data-spk-long]):not([data-chat-group-part=reasoning]),body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=user]{background:linear-gradient(90deg,rgba(var(--spk-space),.9),rgba(var(--spk-space),.8));border-left:2px solid var(--spk-cool)}
+body[data-dsh-sparxie] [data-spk-flow=live] [data-chat-flow-kind=user]{border-left-color:var(--spk-me)}
+
+body[data-dsh-sparxie] [data-spk-mode=live] [data-composer-card]{background-color:rgb(var(--spk-space))}
+body[data-dsh-sparxie] [data-spk-mode=live] [data-spk-row] [class*="_trigger"]{min-height:30px}
+
+body[data-dsh-sparxie] .spk-bg-read{opacity:clamp(0,calc(var(--spk-read-strength, .25)*3.45),1)}
+body[data-dsh-sparxie][data-spk-screen] [data-chat-flow] [data-chat-flow-kind=assistant-step][data-spk-long]:not([data-chat-group-part=reasoning]){background:rgba(var(--spk-space),calc(.88 + .12 * var(--spk-read-strength,.25)))}
+body[data-dsh-sparxie=day] [data-spk-flat] [data-spk-row] [class*="_trailing"]:before{content:"";width:20px;height:18px;flex:none;display:block;background:linear-gradient(#ff88bb,#f01461);clip-path:polygon(0% 20%,15% 20%,15% 5%,40% 5%,40% 20%,60% 20%,60% 5%,85% 5%,85% 20%,100% 20%,100% 55%,50% 100%,0% 55%)}
+body[data-dsh-sparxie] [data-conversation-tabs] [aria-selected=true]{color:var(--rx-brand)}
+
+/* 思维链：原来没有卡片衬底，文字直接压在背景图上所以看不清 —— 补一层可读衬底与文字色 */
+body[data-dsh-sparxie] [data-chat-flow] [data-chat-group-part=reasoning]{
+  background:var(--spk-surface);
+  color:var(--spk-text-secondary);
+  border-left:2px solid var(--spk-cool);
+  border-radius:10px;
+  padding:8px 12px;
+  margin-block:2px;
+}
+body[data-dsh-sparxie] [data-chat-group-part=reasoning] :is(p,li,span,div,strong,em,td,th){color:inherit}
+/* 思维链里的代码不要跟主题强调色：白天强调色是浅青，压在浅底上看不见 */
+body[data-dsh-sparxie] [data-chat-group-part=reasoning] :is(pre,code){
+  color:var(--spk-text-primary);
+  background:var(--dsw-alias-markdown-code-block,rgba(245,240,234,.88));
+}
+/* 徽记：白天用玩偶图，黑夜保留狐狸；飞行物统一用玩偶图 */
+.spk-fox-svg,.spk-fox-plush{width:100%;height:100%;display:block;object-fit:contain}
+.spk-fox-plush{display:none}
+body[data-dsh-sparxie=day] .spk-fox-svg{display:none}
+body[data-dsh-sparxie=day] .spk-fox-plush{display:block}
+.spk-avatar-plush{display:none;width:100%;height:100%;object-fit:contain}
+body[data-dsh-sparxie=day] .spk-avatar svg{display:none}
+body[data-dsh-sparxie=day] .spk-avatar .spk-avatar-plush{display:block}
+.spk-sweep-img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(48,13,43,.35))}
+/* 消息里提到的文件 / 引用芯片：白天浅底深字、夜间深底浅字 */
+body[data-dsh-sparxie] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]){
+  background:var(--spk-surface);color:var(--spk-text-primary);
+  border:1px solid rgba(43,30,36,.14);border-radius:8px;padding-inline:6px;
+}
+body[data-dsh-sparxie=night] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]){
+  background:rgba(var(--spk-space),.88);color:var(--spk-text-primary);
+  border-color:rgba(255,255,255,.22);
+}
+body[data-dsh-sparxie] [data-slot="conversation.input.attachments"] :is([class*="attachment"],[class*="chip"]){
+  background:var(--spk-surface);color:var(--spk-text-primary);border-radius:10px;
+}
+body[data-dsh-sparxie=night] [data-slot="conversation.input.attachments"] :is([class*="attachment"],[class*="chip"]){
+  background:rgba(var(--spk-space),.88);color:var(--spk-text-primary);
+}
+
+/* ===== 宿主浅色容器的对比度兜底（v1.0.5） ===== */
+/* 工具 / 过程面板：宿主用浅色代码底，夜间白字压上去几乎看不见 */
+body[data-dsh-sparxie] :is([data-step-process-body],[data-step-process-content],[data-turn-process-tool-calls],[data-turn-process-messages],[data-inspect]){
+  background:var(--spk-surface)!important;
+  color:var(--spk-text-primary)!important;
+  border-radius:var(--spk-shape,10px);
+  padding:10px 12px;
+}
+body[data-dsh-sparxie] :is([data-step-process-body],[data-step-process-content],[data-turn-process-tool-calls],[data-turn-process-messages],[data-inspect]) *{color:inherit}
+body[data-dsh-sparxie] :is([data-step-process-body],[data-turn-process-tool-calls]) :is(pre,code){
+  background:rgba(var(--spk-space),.9);
+  color:var(--spk-text-primary);
+  border-radius:8px;
+}
+/* 消息里的文件引用 / 会话引用胶囊：统一成主题胶囊，内层文字继承外层颜色 */
+body[data-dsh-sparxie] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]){
+  background:var(--spk-surface)!important;
+  color:var(--spk-text-primary)!important;
+  border:1px solid rgba(43,30,36,.14);
+  border-radius:999px;
+  padding-inline:7px;
+}
+body[data-dsh-sparxie=night] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]){
+  border-color:rgba(255,255,255,.22);
+}
+body[data-dsh-sparxie] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]) *{color:inherit}
+/* 输入区附件芯片：圆角 + 主题底色，不再留宿主的白色直角块 */
+body[data-dsh-sparxie] [data-slot="conversation.input.attachments"] :is([class*="attachment"],[class*="chip"]){
+  background:var(--spk-surface)!important;
+  color:var(--spk-text-primary)!important;
+  border-radius:var(--spk-shape,10px)!important;
+}
+body[data-dsh-sparxie=night] [data-slot="conversation.input.attachments"] :is([class*="attachment"],[class*="chip"]){
+  background:rgba(var(--spk-space),.88)!important;
+}
+body[data-dsh-sparxie] [data-slot="conversation.input.attachments"] :is([class*="attachment"],[class*="chip"]) *{color:inherit}
+
+/* ===== v1.0.6：状态行闪光分隔条 + 白天模式的行内代码/文件路径对比度 ===== */
+/* CommandStatusRow 的 separator（data-shimmer-decoration）在主题里被继承成亮色，
+   会变成一整条灰白粗条；收成 1px 的淡线 */
+body[data-dsh-sparxie] [data-shimmer-decoration]{
+  background:none!important;
+  height:1px!important;min-height:0!important;align-self:center;
+  opacity:.28;border-radius:0!important;flex:1 1 auto!important;
+}
+/* 行内代码（文件路径、DOM 属性这类）：改成图三那种深底 + 主题青字，昼夜一致 */
+body[data-dsh-sparxie] [data-chat-flow] code:not(pre code),
+body[data-dsh-sparxie] [data-chat-flow] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]){
+  background:rgba(var(--spk-space),.9)!important;
+  color:var(--spk-cool)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  border-radius:6px!important;
+  padding-inline:6px;
+}
+body[data-dsh-sparxie] [data-chat-flow] :is([class*="fileMention"],[class*="reference-chip"],[class*="referenceChip"],[class*="referenceSummary"]) *{color:inherit!important}
+
+/* ===== v1.0.7：命令行空输出块（_3ip3HW_body）+ 补两个缺失的宿主 token ===== */
+body[data-dsh-sparxie]{
+  --dsw-alias-label-shimmer:var(--spk-cool);
+  --dsw-alias-label-caption:var(--spk-text-tertiary);
+}
+/* 命令输出区：跟随主题表面色，别用宿主的代码块浅灰底 */
+body[data-dsh-sparxie] [class*="_3ip3HW_body"]{
+  background:var(--spk-surface)!important;
+  color:var(--spk-text-primary)!important;
+  border-color:rgba(255,255,255,.18)!important;
+  border-radius:var(--spk-shape,10px)!important;
+  padding:8px 12px!important;
+  margin:4px 0 4px 4px!important;
+}
+body[data-dsh-sparxie=day] [class*="_3ip3HW_body"]{
+  border-color:rgba(43,30,36,.16)!important;
+}
+/* 空内容（纯空白）的输出块直接不显示，避免出现一条空白灰条 */
+body[data-dsh-sparxie] [class*="_3ip3HW_body"]:empty{
+  display:none!important;
+}
+/* 状态行的摘要文字用主题次要色 */
+body[data-dsh-sparxie] [class*="_3ip3HW_summary"]{color:var(--spk-text-secondary)!important}
+body[data-dsh-sparxie] [class*="_3ip3HW_summary"] *{color:inherit!important}
+
+/* ===== v1.0.8：撤回对过程面板容器本身的着色（空容器会被 padding 撑成一条灰条） ===== */
+body[data-dsh-sparxie] :is([data-step-process-body],[data-step-process-content],[data-turn-process-tool-calls],[data-turn-process-messages],[data-inspect]){
+  background:transparent!important;
+  padding:0!important;
+  border-radius:0!important;
+}
+body[data-dsh-sparxie] :is([data-step-process-body],[data-step-process-content],[data-turn-process-tool-calls],[data-turn-process-messages],[data-inspect]):empty{
+  display:none!important;
+}
+
+/* ===== v1.0.9：消息操作按钮常显（宿主默认 opacity:0，悬停才出现） ===== */
+body[data-dsh-sparxie] [data-chat-flow] :is([data-actions-reveal],[data-turn-tail],[data-turn-trigger]) [class*="_actions"],
+body[data-dsh-sparxie] [data-chat-flow] [data-actions-reveal='hover'] [class*="_actions"],
+body[data-dsh-sparxie] :is([data-chat-flow-kind='user'],[data-chat-flow-kind='steering']) [class*="_actions"]{
+  opacity:1!important;
+  transition:none!important;
+}
+
+/* ===== 思考正文：底色做实、文字提到主色，避免叠图后发灰 ===== */
+body[data-dsh-sparxie] [data-chat-flow] [data-chat-group-part=reasoning]{
+  background:rgba(255,253,251,.95)!important;
+  color:var(--spk-text-primary)!important;
+  border-left:2px solid var(--spk-cool);
+  border-radius:10px;
+  padding:8px 12px;
+}
+body[data-dsh-sparxie=night] [data-chat-flow] [data-chat-group-part=reasoning]{
+  background:rgba(27,24,34,.95)!important;
+  color:var(--spk-text-primary)!important;
+}
+body[data-dsh-sparxie] [data-chat-group-part=reasoning] *{
+  color:inherit!important;
+  opacity:1!important;
+}
+/* 思考行折叠时的摘要也提亮一档 */
+body[data-dsh-sparxie] [data-chat-group-part=reasoning] [class*="_summary"]{
+  color:var(--spk-text-secondary)!important;
+}
+
+/* ===== v1.0.10：飞行物按方向区分（黑夜=面具，白天=玩偶），并保证 svg 尺寸 ===== */
+.spk-sweep svg{display:block;width:100%;height:auto}
+
+/* ===== v1.0.16：过程行只白标题；终端/展示卡按真实节点兜底 ===== */
+/* 思考块：不加任何方框 */
+body[data-dsh-sparxie] [data-chat-flow] [data-chat-group-part=reasoning]{
+  background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
+}
+/* 行级文字（标题/摘要/图标）白色——不碰正文 */
+body[data-dsh-sparxie] :is([data-turn-process],[data-step-process],[data-clock=end],[data-chat-group-part=reasoning]){color:#fff!important}
+body[data-dsh-sparxie] :is([data-turn-process],[data-step-process],[data-clock=end],[data-chat-group-part=reasoning])
+  :is([data-disclosure-header],[data-step-process-icon],[data-step-process-chevron],[class*="_title"],[class*="_summary"],[class*="_leading"]){
+  color:#fff!important;
+}
+/* 终端 / 命令输出面板：深底白字（真实节点 data-inspect-scope / data-terminal） */
+body[data-dsh-sparxie] :is([data-inspect-scope],[data-terminal],[data-terminal-banner]){
+  background:rgba(var(--spk-space),.93)!important;
+  color:#fff!important;
+  border-radius:10px!important;
+}
+body[data-dsh-sparxie] :is([data-inspect-scope],[data-terminal]) *{color:#fff!important}
+body[data-dsh-sparxie] [data-command-text]{color:#fff!important}
+/* 展示出来的文件卡：不被行级白色牵连，跟随主题正文字色 */
+body[data-dsh-sparxie] :is([data-presented-file],[data-presented-files-row]){color:var(--spk-text-primary)!important}
+body[data-dsh-sparxie] :is([data-presented-file],[data-presented-files-row]) *{color:var(--spk-text-primary)!important}
+
+/* ===== v1.0.17：思考正文白字+柔光；代码块白天浅底 ===== */
+/* 思考正文：白色 + 轻描边，不加任何底色方框 */
+body[data-dsh-sparxie] [data-slot="conversation.chat.reasoning.body"],
+body[data-dsh-sparxie] [data-variant=think],
+body[data-dsh-sparxie] [data-variant=think] *{
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.62);
+}
+/* 行内代码在思考正文里保持可读（浅底不能配青字） */
+body[data-dsh-sparxie] [data-variant=think] :is(pre,code){
+  text-shadow:none;
+  background:rgba(0,0,0,.28)!important;
+  color:#fff!important;
+}
+/* 代码块：白天用浅底，shiki 的深色 token 才看得见 */
+body[data-dsh-sparxie=day] [data-spk-long]{
+  --dsw-alias-markdown-code-block:#f8f3ed;
+  --dsw-alias-markdown-inline-code:#efe7dd;
+}
+body[data-dsh-sparxie=day] :is([data-code-block-content],[data-markdown-fence]){
+  background:#f8f3ed!important;
+  color:#1f2328!important;
+}
+body[data-dsh-sparxie=day] :is([data-code-block-content],[data-markdown-fence]) :is(div,span,code,pre){
+  text-shadow:none;
+}
+
+/* ===== v1.0.18：复制按钮（终端面板 / 代码块）配色 ===== */
+/* 终端/命令面板：深底上给半透明胶囊 + 白色图标 */
+body[data-dsh-sparxie] :is([data-terminal-banner],[data-terminal],[data-inspect-scope]) button[class*="_copyButton"]{
+  background:rgba(255,255,255,.10)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+body[data-dsh-sparxie] :is([data-terminal-banner],[data-terminal],[data-inspect-scope]) button[class*="_copyButton"] *,
+body[data-dsh-sparxie] :is([data-terminal-banner],[data-terminal],[data-inspect-scope]) button[class*="_copyButton"] svg{
+  color:#fff!important;
+  fill:currentColor!important;
+}
+/* 白天浅色代码块里的复制键：深色图标 */
+body[data-dsh-sparxie=day] :is([data-markdown-fence],[data-code-block-content]) button[class*="_copyButton"]{
+  background:rgba(0,0,0,.06)!important;
+  color:#1f2328!important;
+  border:1px solid rgba(0,0,0,.15)!important;
+}
+body[data-dsh-sparxie=day] :is([data-markdown-fence],[data-code-block-content]) button[class*="_copyButton"] *{
+  color:#1f2328!important;
+}
+
+/* ===== v1.0.19：写文件/diff 面板恢复可读；发送占位气泡跟随主题 ===== */
+/* write/diff 面板：卡片自身是浅底，别在里面强制白字 */
+body[data-dsh-sparxie] [data-inspect-scope][data-variant=write]{
+  background:transparent!important;
+}
+body[data-dsh-sparxie] [data-inspect-scope][data-variant=write] :is([data-diff],[data-diff] *,.ofY3lq_line,.ofY3lq_body,.ofY3lq_line *){
+  color:var(--spk-text-primary)!important;
+}
+/* 发送瞬间的占位泡泡：用主题气泡色，不再闪白块 */
+body[data-dsh-sparxie] [data-submission-echo],
+body[data-dsh-sparxie] [data-chat-flow-kind=user]:empty{
+  background:linear-gradient(90deg,rgba(var(--spk-space),.90),rgba(var(--spk-space),.80))!important;
+  border-radius:var(--spk-shape);
+  color:#fff!important;
+  transition:none;
+}
+
+/* ===== v1.0.20：展示文件卡是浅色纸张组件，昼夜都用深字 ===== */
+body[data-dsh-sparxie] :is([data-presented-file],[data-presented-files-row],[data-presented-file] *,[data-presented-files-row] *){
+  color:#1b1620!important;
+  text-shadow:none!important;
+}
+/* 卡片自身的图标/次要文字别被压成纯黑，保留层次 */
+body[data-dsh-sparxie] :is([data-presented-file],[data-presented-files-row]) :is([class*="_meta"],[class*="_secondary"],[class*="_subtitle"],[class*="_hint"]){
+  color:#5c5560!important;
+}
+
+.rx-modes{display:grid;gap:9px}
+.rx-mode-control{display:flex;flex-wrap:wrap;gap:8px}
+.rx-mode-control .spk-btn[aria-pressed="true"]{background:var(--rx-brand,#874267);color:var(--rx-on-brand,#fff8fc)}
+body[data-dsh-sparxie] .spk-page{
+  --spk-text-primary:var(--rx-label);
+  --spk-text-secondary:var(--rx-secondary);
+  --spk-text-tertiary:var(--rx-muted);
+  --spk-surface:var(--rx-glass);
+  --spk-surface-hover:var(--rx-hover);
+  --spk-border:var(--rx-border);
+  --spk-border-strong:var(--rx-line);
+  --spk-accent:var(--rx-brand);
+}
+@media (max-width:900px){ body[data-dsh-sparxie] .rx-calligraphy{display:none} }

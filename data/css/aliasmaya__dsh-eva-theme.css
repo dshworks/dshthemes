@@ -1,0 +1,401 @@
+/* aliasmaya/dsh-eva-theme — client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/aliasmaya/dsh-eva-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+html {
+  --eva-font-display: 'Barlow Condensed', 'Helvetica Neue', 'Arial Narrow', system-ui, sans-serif;
+  --eva-font-mono: 'Share Tech Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --eva-font-serif: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Songti SC', serif;
+}
+html[data-eva-skin] {
+  --eva-scan: rgba(255, 255, 255, 0.05);
+  --eva-vignette: rgba(0, 0, 0, 0.55);
+  --eva-scan-opacity: 0.85;
+}
+html[data-eva-skin='light'] {
+  --eva-scan: rgba(20, 40, 110, 0.035);
+  --eva-vignette: rgba(77, 107, 254, 0.05);
+  --eva-scan-opacity: 0.5;
+}
+/* Neutral fallbacks: the options row must stay legible while the skin is off. */
+html:not([data-eva-skin]) {
+  --eva-accent: #4d6bfe;
+  --eva-accent-deep: #2f4bdd;
+  --eva-alert: #d92d20;
+  --eva-nominal: #0f9d6b;
+  --eva-ink: #0b1226;
+  --eva-dock-ink: rgba(11, 18, 38, 0.56);
+  --eva-line: rgba(77, 107, 254, 0.28);
+  --eva-line-soft: rgba(77, 107, 254, 0.14);
+  --eva-glow: none;
+  --eva-panel: #ffffff;
+  --eva-grid: rgba(77, 107, 254, 0.26);
+  --eva-selection: rgba(77, 107, 254, 0.18);
+}
+
+/* Text selection rides the skin accent; focus keeps the host ring, recoloured
+   through --dsw-focus-ring-color in the token layer. */
+html[data-eva-skin] ::selection { background: var(--eva-selection); }
+
+/* CRT texture: 1px scanlines, a soft warm vignette, no pointer capture. */
+html[data-eva-skin][data-eva-scanlines='on']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: var(--eva-scan-opacity);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--eva-scan) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 88% at 50% 0%, transparent 46%, var(--eva-vignette) 100%);
+}
+
+/* Composer card: the neutral 0.5px elevation hairline becomes a bright EVA
+   edge with a matching halo; focus adds a soft outer band. */
+html[data-eva-skin] [data-composer-card] {
+  --dsw-elevation-stroke-color: var(--eva-edge);
+  box-shadow:
+    var(--dsw-elevation-soft),
+    0 0 0 1px var(--eva-edge),
+    0 0 18px var(--eva-edge-glow);
+  transition: box-shadow 0.18s ease;
+}
+html[data-eva-skin] [data-composer-card]:focus-within {
+  box-shadow:
+    var(--dsw-elevation-soft),
+    0 0 0 1px var(--eva-edge),
+    0 0 0 3px var(--eva-edge-soft),
+    0 0 22px var(--eva-edge-glow);
+}
+
+/* Blank-home whale (brand plugin canvas): the host paints it at 0.18 opacity in
+   a greyscale secondary ink; the skin gives it the scheme accent at a readable
+   weight so the click easter egg is visible. */
+html[data-eva-skin] [data-home-whale] {
+  opacity: var(--eva-whale-opacity);
+  color: var(--eva-whale-ink);
+  filter: none;
+}
+
+/* ---------------------------------------------------------------- settings row */
+.dsh-eva-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: var(--dsh-hairline-width, 0.5px) solid var(--dsw-alias-border-l2);
+}
+.dsh-eva-row-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dsh-eva-row-title { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.dsh-eva-kicker {
+  font-family: var(--eva-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--eva-accent);
+}
+.dsh-eva-title { color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 22px; font-weight: 400; }
+.dsh-eva-row-desc { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+.dsh-eva-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dsh-eva-row[data-off='true'] .dsh-eva-cards { opacity: 0.6; }
+.dsh-eva-row[data-off='true'] .dsh-eva-cards:hover { opacity: 0.9; }
+.dsh-eva-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 3px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--eva-font-display);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.dsh-eva-card[data-scheme='dark'] { background: #0a0607; border-color: rgba(240, 135, 36, 0.24); color: #f4e8dc; }
+.dsh-eva-card[data-scheme='light'] { background: #ffffff; border-color: rgba(77, 107, 254, 0.2); color: #0b1226; }
+.dsh-eva-card:hover { transform: translateY(-1px); }
+.dsh-eva-card[data-scheme='dark']:hover { border-color: rgba(240, 135, 36, 0.55); box-shadow: 0 0 0 1px rgba(240, 135, 36, 0.16); }
+.dsh-eva-card[data-scheme='light']:hover { border-color: rgba(77, 107, 254, 0.5); box-shadow: 0 0 0 1px rgba(77, 107, 254, 0.14); }
+.dsh-eva-card[aria-pressed='true'] { border-color: var(--eva-accent); box-shadow: var(--eva-glow); }
+.dsh-eva-card[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--eva-accent);
+}
+.dsh-eva-card-head { display: flex; align-items: center; gap: 8px; }
+.dsh-eva-card-code { font-family: var(--eva-font-mono); font-size: 10px; letter-spacing: 0.12em; opacity: 0.72; }
+.dsh-eva-card-name { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; }
+.dsh-eva-card-badge {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  font-family: var(--eva-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+.dsh-eva-card[aria-pressed='true'] .dsh-eva-card-badge { opacity: 1; color: var(--eva-accent); }
+.dsh-eva-card-jp { margin-top: 8px; font-family: var(--eva-font-serif); font-size: 15px; letter-spacing: 0.08em; opacity: 0.9; }
+.dsh-eva-card-sub { font-size: 10.5px; letter-spacing: 0.06em; opacity: 0.6; }
+.dsh-eva-card-bars { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+.dsh-eva-card-bars i { display: block; height: 2px; }
+.dsh-eva-card[data-scheme='dark'] .dsh-eva-card-bars i:nth-child(1) { width: 62%; background: #f08724; }
+.dsh-eva-card[data-scheme='dark'] .dsh-eva-card-bars i:nth-child(2) { width: 38%; background: #5ee39b; }
+.dsh-eva-card[data-scheme='dark'] .dsh-eva-card-bars i:nth-child(3) { width: 22%; background: #e31c18; }
+.dsh-eva-card[data-scheme='light'] .dsh-eva-card-bars i:nth-child(1) { width: 62%; background: #4d6bfe; }
+.dsh-eva-card[data-scheme='light'] .dsh-eva-card-bars i:nth-child(2) { width: 38%; background: #0f9d6b; }
+.dsh-eva-card[data-scheme='light'] .dsh-eva-card-bars i:nth-child(3) { width: 22%; background: #d92d20; }
+
+.dsh-eva-toggles { display: flex; flex-direction: column; }
+.dsh-eva-toggles.is-off { opacity: 0.45; }
+.dsh-eva-switch:disabled { opacity: 0.55; cursor: not-allowed; }
+.dsh-eva-system {
+  margin: 0;
+  font-family: var(--eva-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-label-tertiary);
+}
+.dsh-eva-row-error {
+  margin: 0;
+  font-family: var(--eva-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-state-error-primary);
+}
+.dsh-eva-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.dsh-eva-switch-track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 16px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: 2px;
+  background: var(--dsw-alias-bg-layer-3);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.dsh-eva-switch-track::before,
+.dsh-eva-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--dsw-alias-label-tertiary);
+  opacity: 0.5;
+}
+.dsh-eva-switch-track::before { left: 3px; }
+.dsh-eva-switch-track::after { right: 3px; }
+.dsh-eva-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--dsw-alias-label-tertiary);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.dsh-eva-switch.is-on .dsh-eva-switch-track {
+  border-color: var(--eva-accent);
+  background: color-mix(in srgb, var(--eva-accent) 16%, transparent);
+  box-shadow: var(--eva-glow);
+}
+.dsh-eva-switch.is-on .dsh-eva-switch-thumb { transform: translateX(18px); background: var(--eva-accent); }
+.dsh-eva-switch-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dsh-eva-switch-label { font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-primary); }
+.dsh-eva-switch-hint { font-size: 11px; line-height: 15px; color: var(--dsw-alias-label-tertiary); }
+.dsh-eva-row-foot {
+  margin: 0;
+  font-family: var(--eva-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-label-caption);
+}
+
+/* ------------------------------------------------------------- tactical status */
+.dsh-eva-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 760px;
+  height: 22px;
+  margin: 4px auto 0;
+  padding: 0 12px;
+  font-family: var(--eva-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--eva-dock-ink);
+  user-select: none;
+}
+.dsh-eva-dock-unit { color: var(--eva-accent); }
+.dsh-eva-dock-mode { opacity: 0.55; }
+.dsh-eva-dock-sep {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: linear-gradient(to right, var(--eva-line), transparent);
+}
+.dsh-eva-dock-metric { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dsh-eva-dock-metric em { font-style: normal; font-size: 9px; opacity: 0.55; }
+.dsh-eva-dock-metric b { font-weight: 400; color: var(--eva-ink); font-variant-numeric: tabular-nums; }
+.dsh-eva-dock-metric b small { font-size: 9px; opacity: 0.6; }
+.dsh-eva-dock-bar {
+  position: relative;
+  width: 56px;
+  height: 3px;
+  background: var(--eva-line-soft);
+  overflow: hidden;
+}
+.dsh-eva-dock-bar i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: var(--eva-accent);
+  box-shadow: 0 0 8px var(--eva-accent);
+  transition: width 0.8s linear;
+}
+.dsh-eva-dock-hex { display: inline-flex; gap: 3px; margin-left: 2px; }
+.dsh-eva-dock-hex i {
+  width: 6px;
+  height: 7px;
+  background: var(--eva-line);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  animation: dsh-eva-hexpulse 2.4s ease-in-out infinite;
+}
+.dsh-eva-dock-hex i:nth-child(2) { animation-delay: 0.35s; }
+.dsh-eva-dock-hex i:nth-child(3) { animation-delay: 0.7s; }
+
+/* ---------------------------------------------------------------- hex-field HUD */
+.dsh-eva-hexfield {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  width: min(74vw, 780px);
+  height: min(56vh, 560px);
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(58% 56% at 50% 44%, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 30%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(58% 56% at 50% 44%, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 30%, #000 66%, transparent 100%);
+  opacity: 1;
+}
+.dsh-eva-hexfield-grid {
+  position: absolute;
+  inset: -20%;
+  background-color: var(--eva-grid);
+  opacity: 0.72;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='52' viewBox='0 0 46 52'%3E%3Cpath d='M23 1.5 44 13.5v26L23 51.5 2 39.5v-26Z' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='52' viewBox='0 0 46 52'%3E%3Cpath d='M23 1.5 44 13.5v26L23 51.5 2 39.5v-26Z' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 46px 52px;
+  mask-size: 46px 52px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.dsh-eva-hexfield-ring {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(52vw, 520px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px dashed var(--eva-line-strong);
+  border-radius: 50%;
+  corner-shape: round;
+  animation: dsh-eva-spin 90s linear infinite;
+}
+.dsh-eva-hexfield-ring::before {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  border: 1px solid var(--eva-line);
+  border-radius: 50%;
+  corner-shape: round;
+}
+.dsh-eva-hexfield-ring::after {
+  content: '';
+  position: absolute;
+  inset: 44%;
+  border: 1px solid var(--eva-line-strong);
+  border-radius: 50%;
+  corner-shape: round;
+  background: color-mix(in srgb, var(--eva-accent) 16%, transparent);
+}
+.dsh-eva-hexfield-brackets {
+  position: absolute;
+  inset: 36px;
+  opacity: 1;
+  background-image:
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong)),
+    linear-gradient(var(--eva-line-strong), var(--eva-line-strong));
+  background-repeat: no-repeat;
+  background-size: 28px 1px, 1px 28px, 28px 1px, 1px 28px, 28px 1px, 1px 28px, 28px 1px, 1px 28px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+}
+.dsh-eva-hexfield-label {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  font-family: var(--eva-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--eva-line-strong);
+}
+
+@keyframes dsh-eva-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes dsh-eva-hexpulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+
+@media (max-width: 640px) {
+  .dsh-eva-dock { flex-wrap: wrap; height: auto; justify-content: center; row-gap: 4px; }
+  .dsh-eva-dock-sep { display: none; }
+}
+@media (max-width: 520px) {
+  .dsh-eva-dock-clock { display: none; }
+}
+@media (max-width: 440px) {
+  .dsh-eva-dock-hex { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-eva-hexfield-ring,
+  .dsh-eva-dock-hex i { animation: none; }
+  .dsh-eva-dock-bar i { transition: none; }
+  .dsh-eva-card { transition: none; }
+}

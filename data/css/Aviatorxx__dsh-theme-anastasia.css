@@ -1,0 +1,2440 @@
+/* Aviatorxx/dsh-theme-anastasia — runtime/theme.css
+   fetched 2026-12-19 from https://raw.githubusercontent.com/Aviatorxx/dsh-theme-anastasia/main/runtime/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ============================================================================
+ * dsh-theme-anastasia v1.7.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * ============================================================================ */
+
+@property --ana-halo-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ana-halo-drift {
+  from { --ana-halo-angle: 0deg; }
+  to { --ana-halo-angle: 360deg; }
+}
+
+/* ── 1. 根画布透明与防闪底色 ── */
+html[data-ana="on"]:has(body[data-ds-dark-theme]) {
+  background-color: #070e1b !important;
+}
+
+html[data-ana="on"]:not(:has(body[data-ds-dark-theme])) {
+  background-color: #e9f2fc !important;
+}
+
+html[data-ana="on"],
+html[data-ana="on"] body {
+  background-color: transparent !important;
+}
+
+/* ── 2. 纯享赏图模式 (Alt+V)：优雅淡出整个 DSH UI，全屏赏图 ── */
+html[data-ana="on"][data-ana-showcase="1"] #root,
+html[data-ana="on"][data-ana-showcase="1"] body > div:not(#anastasia-backdrop):not(#anastasia-drawer):not(#anastasia-hero-quote):not(#anastasia-showcase-tip) {
+  opacity: 0.03 !important;
+  pointer-events: none !important;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html[data-ana="on"] #root {
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#anastasia-showcase-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 99992;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(8, 18, 34, 0.72);
+  border: 1px solid rgba(145, 220, 255, 0.36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #e6f5ff;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+html[data-ana-showcase="1"] #anastasia-showcase-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ── 3. 全屏动态壁纸背景层 (z-index:-1 永不遮挡 Portal 与任何交互) ── */
+#anastasia-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #070e1b;
+  contain: strict;
+}
+
+body:not([data-ds-dark-theme]) #anastasia-backdrop {
+  background: #e9f2fc;
+}
+
+/* 运镜与视差舞台：向外多留 6% 边距，3D 视差和缓慢缩放时绝不露黑边 */
+.ana-media-stage {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transform: translate3d(var(--ana-px, 0px), var(--ana-py, 0px), 0) scale(var(--ana-scale, 1.02));
+  transform-origin: center center;
+  will-change: transform;
+  filter: blur(var(--ana-blur, 0px)) brightness(var(--ana-brightness, 1)) saturate(1.06);
+  transition: filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 智能霜镜：长对话或滚动阅读时自动介入 +2.5px 轻电影景深虚化，首页与纯享赏图保持 100% 锐利 */
+html[data-ana="on"][data-ana-chat="smart"][data-ana-depth="1"]:not([data-ana-showcase="1"]) .ana-media-stage {
+  filter: blur(calc(var(--ana-blur, 0px) + 2.5px)) brightness(var(--ana-brightness, 1)) saturate(1.04);
+}
+
+/* 纯享赏图模式：暂时移除模糊，还原 100% 锐利原画 */
+html[data-ana-showcase="1"] .ana-media-stage {
+  filter: blur(0px) saturate(1.08);
+}
+
+.ana-media-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--ana-focus, 50% 24%);
+  opacity: 0;
+  transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), object-position 400ms ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ana-media-layer[data-active="1"] {
+  opacity: 1;
+}
+
+html[data-ana="on"][data-ana-kb="1"]:not([data-ana-paused="1"]) .ana-media-layer[data-active="1"]:not(video) {
+  animation: ana-kenburns 34s ease-in-out infinite alternate;
+}
+
+@keyframes ana-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.038) translate3d(-0.6%, -0.5%, 0); }
+  100% { transform: scale(1.018) translate3d(0.6%, 0.4%, 0); }
+}
+
+/* ── 4. 场景自适应至冬极光层 ── */
+.ana-aurora {
+  position: absolute;
+  inset: -12% -10%;
+  pointer-events: none;
+  opacity: var(--ana-aurora, 0.72);
+  transition: opacity 600ms ease, filter 600ms ease;
+  mix-blend-mode: screen;
+}
+
+body:not([data-ds-dark-theme]) .ana-aurora {
+  mix-blend-mode: soft-light;
+}
+
+.ana-aurora::before,
+.ana-aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.ana-aurora::before {
+  background:
+    radial-gradient(62% 38% at 24% 8%, var(--ana-aurora-a, rgba(114, 214, 255, 0.34)), transparent 68%),
+    radial-gradient(50% 34% at 78% 12%, var(--ana-aurora-b, rgba(154, 178, 255, 0.28)), transparent 70%),
+    radial-gradient(45% 28% at 52% 0%, var(--ana-aurora-c, rgba(215, 244, 255, 0.22)), transparent 65%);
+  animation: ana-aurora-drift-a 19s ease-in-out infinite alternate;
+}
+
+.ana-aurora::after {
+  background:
+    radial-gradient(52% 32% at 72% 86%, var(--ana-aurora-a, rgba(86, 186, 255, 0.22)), transparent 70%),
+    radial-gradient(46% 30% at 18% 76%, var(--ana-aurora-b, rgba(132, 168, 255, 0.18)), transparent 70%);
+  animation: ana-aurora-drift-b 24s ease-in-out infinite alternate;
+}
+
+/* AI 思考 / 生成态：至冬极光微妙提亮并加速呼吸 */
+html[data-ana="on"][data-ana-thinking="1"] .ana-aurora::before {
+  animation-duration: 7.5s;
+  filter: brightness(1.32) saturate(1.18);
+}
+
+html[data-ana="on"][data-ana-thinking="1"] .ana-aurora::after {
+  animation-duration: 9.5s;
+  filter: brightness(1.25);
+}
+
+html[data-ana-paused="1"] .ana-aurora::before,
+html[data-ana-paused="1"] .ana-aurora::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes ana-aurora-drift-a {
+  0% { transform: translate3d(-3%, -1.5%, 0) rotate(-1.2deg) scale(1); opacity: 0.72; }
+  50% { transform: translate3d(2.5%, 1.2%, 0) rotate(1.4deg) scale(1.05); opacity: 1; }
+  100% { transform: translate3d(-1%, 2%, 0) rotate(-0.8deg) scale(1.02); opacity: 0.8; }
+}
+
+@keyframes ana-aurora-drift-b {
+  0% { transform: translate3d(2%, 1%, 0) scale(1.03); opacity: 0.65; }
+  100% { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.95; }
+}
+
+/* ── 5. 双画布 60fps 三层景深飘雪 & 矢量六角冰晶 ── */
+#anastasia-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#anastasia-fg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* ── 6. 轻盈电影暗角与薄纱（克制不发灰，还原原画通透色彩） ── */
+.ana-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 96% 90% at 50% 48%, transparent 58%, rgba(195, 222, 248, 0.14) 100%),
+    linear-gradient(180deg, rgba(242, 248, 255, var(--ana-l-veil, 0.04)) 0%, rgba(238, 246, 255, var(--ana-l-veil, 0.04)) 100%);
+  transition: opacity 320ms ease, background 300ms ease;
+}
+
+body[data-ds-dark-theme] .ana-veil {
+  background:
+    radial-gradient(ellipse 94% 88% at 54% 46%, transparent 50%, rgba(4, 10, 24, 0.28) 100%),
+    linear-gradient(180deg, rgba(6, 13, 26, var(--ana-d-veil, 0.06)) 0%, rgba(5, 11, 22, var(--ana-d-veil, 0.06)) 100%);
+}
+
+html[data-ana-showcase="1"] .ana-veil {
+  opacity: 0.12;
+}
+
+.ana-frost-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 90px rgba(155, 216, 255, 0.11),
+    inset 0 1px 0 rgba(210, 242, 255, 0.22);
+}
+
+body[data-ds-dark-theme] .ana-frost-frame {
+  box-shadow:
+    inset 0 0 110px rgba(84, 186, 255, 0.1),
+    inset 0 1px 0 rgba(145, 220, 255, 0.18);
+}
+
+/* ── 7. 霜雪圣殿（亮色）全屏通透 --dsw-* Token ── */
+html[data-ana="on"] body {
+  --ana-accent: var(--ana-scene-light-accent, #0d63cc);
+  --ana-hairline: rgba(25, 88, 168, 0.16);
+  --ana-hairline-strong: rgba(14, 110, 214, 0.42);
+
+  --dsw-alias-bg-base: rgba(242, 248, 255, var(--ana-l-surface, 0.24)) !important;
+  --dsw-specific-sidebar-fill: rgba(238, 246, 255, var(--ana-l-sidebar, 0.34)) !important;
+  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 14%, rgba(255, 255, 255, 0.36)) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 20%, rgba(255, 255, 255, 0.42)) !important;
+  --dsw-alias-brand-primary: var(--ana-accent) !important;
+  --dsw-alias-brand-text: color-mix(in srgb, var(--ana-accent) 88%, #041b3d) !important;
+  --dsw-alias-link: var(--ana-accent) !important;
+  --dsw-alias-button-info-fill: var(--ana-accent) !important;
+  --dsw-alias-button-info-hover: color-mix(in srgb, var(--ana-accent) 86%, #000) !important;
+  --dsw-alias-button-primary-fill: var(--ana-accent) !important;
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--ana-accent) 84%, #000) !important;
+  --dsw-alias-border-l1: rgba(25, 86, 160, 0.12) !important;
+  --dsw-alias-border-l2: rgba(25, 86, 160, 0.19) !important;
+  --dsw-alias-border-l3: rgba(25, 86, 160, 0.27) !important;
+  --dsw-alias-border-selected: color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.34) !important;
+  --dsw-alias-interactive-bg-active: rgba(18, 96, 188, 0.16) !important;
+  --dsw-alias-bg-document-selection: rgba(56, 189, 248, 0.3) !important;
+  --dsw-specific-bubble: rgba(232, 244, 255, 0.74) !important;
+  --dsw-specific-bubble-highlight: rgba(210, 234, 255, 0.86) !important;
+  --dsw-specific-input-major: rgba(248, 252, 255, 0.56) !important;
+  --dsw-alias-card-fill: rgba(246, 251, 255, 0.74) !important;
+  --dsw-alias-card-fill-hover: rgba(238, 247, 255, 0.88) !important;
+  --dsw-alias-markdown-code-block: rgba(242, 248, 255, 0.84) !important;
+  --dsw-alias-markdown-code-block-banner: rgba(228, 240, 253, 0.92) !important;
+  --dsw-alias-markdown-inline-code: rgba(215, 233, 252, 0.72) !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(30, 108, 196, 0.26) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(18, 102, 200, 0.48) !important;
+  --dsw-alias-trajectory-accent: var(--ana-accent) !important;
+  --dsw-alias-label-primary: #081529 !important;
+  --dsw-alias-label-secondary: #1e3858 !important;
+  --dsw-alias-label-tertiary: #3b587c !important;
+  --dsw-alias-bg-layer-1: rgba(247, 251, 255, var(--ana-panel-1, 0.92)) !important;
+  --dsw-alias-bg-layer-2: rgba(249, 252, 255, var(--ana-panel-2, 0.95)) !important;
+  --dsw-alias-bg-layer-3: rgba(241, 247, 255, var(--ana-panel-3, 0.97)) !important;
+}
+
+/* ── 8. 至冬极夜（暗色）全屏通透 --dsw-* Token ── */
+html[data-ana="on"] body[data-ds-dark-theme] {
+  --ana-accent: var(--ana-scene-dark-accent, #78d8ff);
+  --ana-hairline: rgba(150, 218, 255, 0.22);
+  --ana-hairline-strong: rgba(128, 220, 255, 0.52);
+
+  --dsw-alias-bg-base: rgba(6, 14, 28, var(--ana-d-surface, 0.12)) !important;
+  --dsw-specific-sidebar-fill: rgba(7, 16, 32, var(--ana-d-sidebar, 0.22)) !important;
+  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 18%, rgba(10, 22, 44, 0.26)) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 24%, rgba(10, 22, 44, 0.3)) !important;
+  --dsw-alias-brand-primary: var(--ana-accent) !important;
+  --dsw-alias-brand-text: var(--ana-scene-dark-accent-soft, #a8e8ff) !important;
+  --dsw-alias-link: var(--ana-accent) !important;
+  --dsw-alias-button-info-fill: var(--ana-accent) !important;
+  --dsw-alias-button-info-hover: var(--ana-scene-dark-accent-soft, #a8e8ff) !important;
+  --dsw-alias-button-primary-fill: var(--ana-accent) !important;
+  --dsw-alias-button-primary-hover: var(--ana-scene-dark-accent-soft, #a8e8ff) !important;
+  --dsw-alias-label-primary-foreground: #061324 !important;
+  --dsw-alias-border-l1: rgba(145, 215, 255, 0.13) !important;
+  --dsw-alias-border-l2: rgba(145, 215, 255, 0.22) !important;
+  --dsw-alias-border-l3: rgba(145, 215, 255, 0.3) !important;
+  --dsw-alias-border-selected: color-mix(in srgb, var(--ana-accent) 72%, transparent) !important;
+  --dsw-alias-interactive-bg-hover: rgba(140, 212, 255, 0.12) !important;
+  --dsw-alias-interactive-bg-active: rgba(140, 212, 255, 0.2) !important;
+  --dsw-alias-bg-document-selection: rgba(86, 196, 255, 0.34) !important;
+  --dsw-specific-bubble: rgba(12, 28, 56, 0.56) !important;
+  --dsw-specific-bubble-highlight: rgba(22, 48, 88, 0.72) !important;
+  --dsw-specific-input-major: rgba(9, 19, 38, 0.36) !important;
+  --dsw-alias-card-fill: rgba(10, 22, 44, 0.56) !important;
+  --dsw-alias-card-fill-hover: rgba(16, 32, 60, 0.72) !important;
+  --dsw-alias-markdown-code-block: rgba(8, 17, 34, 0.78) !important;
+  --dsw-alias-markdown-code-block-banner: rgba(13, 25, 48, 0.88) !important;
+  --dsw-alias-markdown-inline-code: rgba(30, 58, 96, 0.66) !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(135, 216, 255, 0.28) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(135, 216, 255, 0.52) !important;
+  --dsw-alias-trajectory-accent: var(--ana-accent) !important;
+  --dsw-alias-label-primary: #f4f9ff !important;
+  --dsw-alias-label-secondary: #c9dff7 !important;
+  --dsw-alias-label-tertiary: #aac8e8 !important;
+  --dsw-alias-bg-layer-1: rgba(10, 20, 38, var(--ana-panel-1, 0.92)) !important;
+  --dsw-alias-bg-layer-2: rgba(12, 24, 44, var(--ana-panel-2, 0.94)) !important;
+  --dsw-alias-bg-layer-3: rgba(16, 30, 54, var(--ana-panel-3, 0.96)) !important;
+}
+
+/* ── 9. 全屏浑然一体架构：消除多层叠加黑墙，侧栏与画布无缝融为一张流动霜境 ── */
+/* 外框 _frame 完全透明，杜绝与内部主画布/侧栏双层叠暗 */
+html[data-ana="on"] div[class*="_frame"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 侧栏本体与内部 _root 全部清零底色，仅由 ::before 承担唯一一层轻柔霜玻璃（同时保护内部 fixed 弹窗！） */
+html[data-ana="on"] [class*="_sidebarCol"],
+html[data-ana="on"] [class*="_sidebarCol"] [class*="_root"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-ana="on"] [class*="_sidebarCol"] {
+  position: relative;
+  border-right: 1px solid rgba(25, 98, 184, 0.12) !important;
+  box-shadow: none !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"] {
+  border-right: 1px solid rgba(155, 224, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+html[data-ana="on"] [class*="_sidebarCol"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(242, 248, 255, calc(var(--ana-l-sidebar, 0.32) * 1.12)) 0%,
+    rgba(238, 246, 255, calc(var(--ana-l-sidebar, 0.32) * 0.86)) 100%
+  );
+  -webkit-backdrop-filter: blur(4px) saturate(1.16);
+  backdrop-filter: blur(4px) saturate(1.16);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"]::before {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 14, 28, calc(var(--ana-d-sidebar, 0.22) * 1.32)) 0%,
+    rgba(8, 17, 34, calc(var(--ana-d-sidebar, 0.22) * 0.88)) 100%
+  );
+  -webkit-backdrop-filter: blur(4px) saturate(1.2);
+  backdrop-filter: blur(4px) saturate(1.2);
+}
+
+/* 消除侧栏底部沉闷的渐变遮挡条 */
+html[data-ana="on"] span[class*="_scrollFade"] {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+/* 统一侧栏「New Session / 新会话」主按钮为通透液态冰晶玻璃（告别浑浊灰块） */
+html[data-ana="on"] button[class*="_newSession"] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border: 1px solid rgba(28, 102, 192, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px -8px rgba(12, 42, 86, 0.16) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+html[data-ana="on"] button[class*="_newSession"]:hover {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 46%, transparent) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] button[class*="_newSession"] {
+  background: rgba(140, 212, 255, 0.1) !important;
+  border: 1px solid rgba(162, 224, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(215, 244, 255, 0.16), 0 6px 18px -10px rgba(2, 10, 24, 0.45) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] button[class*="_newSession"]:hover {
+  background: rgba(140, 212, 255, 0.18) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 58%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(225, 248, 255, 0.24), 0 0 18px -6px color-mix(in srgb, var(--ana-accent) 36%, transparent) !important;
+}
+
+/* 统一侧栏选中项与文字在通透原画上的清晰可读性 */
+html[data-ana="on"] [class*="_sidebarCol"] {
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.72);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"] {
+  text-shadow: 0 1px 7px rgba(3, 10, 24, 0.72);
+}
+
+/* ── 9A. 首页欢迎标题区、原神风冰元素徽记、Preview 铭印与工作区栏（至冬圣殿 cryo / 极夜星穹 glass / 原生 native） ── */
+/* 自定义主标题切换（绝不篡改 React 文本节点，零重渲染冲突） */
+html[data-ana="on"][data-ana-custom-hero="1"] span[class*="_titleGroup"] > span:first-child:not(#anastasia-custom-hero-text) {
+  display: none !important;
+}
+
+#anastasia-custom-hero-text {
+  display: none;
+}
+
+html[data-ana="on"][data-ana-custom-hero="1"] #anastasia-custom-hero-text {
+  display: inline;
+}
+
+/* 欢迎图标徽标切换：cryo 模式用立体切面原神风冰元素神之眼徽记，fish 模式保留原版小鲸鱼 */
+html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"] > :not(.ana-hero-sigil) {
+  display: none !important;
+}
+
+.ana-hero-sigil {
+  display: none;
+  width: 38px;
+  height: 38px;
+  overflow: visible;
+  filter:
+    drop-shadow(0 2px 6px rgba(10, 62, 146, 0.32))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--ana-accent, #38bdf8) 52%, transparent));
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
+}
+
+.ana-hero-sigil .ana-sigil-ring {
+  transform-origin: 32px 32px;
+  animation: ana-sigil-orbit 28s linear infinite;
+}
+
+.ana-hero-sigil .ana-sigil-core {
+  transform-origin: 32px 32px;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ana-sigil-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+html[data-ana-paused="1"] .ana-hero-sigil .ana-sigil-ring {
+  animation-play-state: paused !important;
+}
+
+html[data-ana="on"][data-ana-hero-mark="cryo"] .ana-hero-sigil {
+  display: block;
+}
+
+html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"]:hover .ana-hero-sigil {
+  filter:
+    drop-shadow(0 0 14px color-mix(in srgb, var(--ana-accent, #78d8ff) 86%, transparent))
+    drop-shadow(0 0 24px rgba(155, 232, 255, 0.65));
+}
+
+html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"]:hover .ana-hero-sigil .ana-sigil-core {
+  transform: rotate(60deg) scale(1.1);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] .ana-hero-sigil {
+  filter:
+    drop-shadow(0 0 10px rgba(120, 220, 255, 0.78))
+    drop-shadow(0 0 22px rgba(72, 178, 255, 0.44));
+}
+
+html[data-ana="on"][data-ana-hero-mark="fish"] span[class*="_fishHitbox"] svg[class*="_fish"] {
+  color: var(--ana-accent) !important;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ana-accent) 42%, transparent));
+}
+
+/* ── 欢迎标题额外 SVG 宫廷饰件容器（随 cryo / glass 自动切换造型） ── */
+#anastasia-hero-ornament {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+html[data-ana-hero="native"] #anastasia-hero-ornament {
+  display: none !important;
+}
+
+/* ══ 风格 1：至冬圣殿（cryo · 默认）—— 晶透八角琉璃圣匾 + 双翼冰棱枪饰（高透不挡人物脸蛋） ══ */
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"] {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  padding: 7px 26px 8px;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  gap: 11px;
+}
+
+/* 八角菱切水晶琉璃匾底（高透明 + 极轻 2.5px 柔折射，清晰透出安娜丝塔夏脸蛋，绝不糊成白块） */
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% 50%
+  );
+  background: linear-gradient(
+    135deg,
+    rgba(250, 253, 255, 0.28) 0%,
+    rgba(232, 245, 255, 0.16) 50%,
+    rgba(246, 252, 255, 0.26) 100%
+  );
+  -webkit-backdrop-filter: blur(2.5px) saturate(1.14);
+  backdrop-filter: blur(2.5px) saturate(1.14);
+  transition: background 240ms ease, backdrop-filter 240ms ease, -webkit-backdrop-filter 240ms ease;
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]:hover::before {
+  background: linear-gradient(
+    135deg,
+    rgba(250, 253, 255, 0.46) 0%,
+    rgba(232, 245, 255, 0.3) 50%,
+    rgba(246, 252, 255, 0.42) 100%
+  );
+  -webkit-backdrop-filter: blur(6px) saturate(1.22);
+  backdrop-filter: blur(6px) saturate(1.22);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_headline"]::before {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 22, 48, 0.32) 0%,
+    rgba(16, 40, 82, 0.18) 50%,
+    rgba(8, 20, 44, 0.3) 100%
+  );
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_headline"]:hover::before {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 22, 48, 0.5) 0%,
+    rgba(16, 40, 82, 0.34) 50%,
+    rgba(8, 20, 44, 0.46) 100%
+  );
+}
+
+/* 外层棱镜辉光折射影 */
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px -22px;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 72% at 50% 50%,
+    color-mix(in srgb, var(--ana-accent, #38bdf8) 28%, transparent) 0%,
+    transparent 74%
+  );
+  filter: blur(8px);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 86%, #082e68);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.85));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-frame {
+  color: color-mix(in srgb, var(--ana-accent, #78d8ff) 78%, #ffffff);
+  filter: drop-shadow(0 0 10px rgba(102, 208, 255, 0.56));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing {
+  position: absolute;
+  top: 50%;
+  width: 68px;
+  height: 28px;
+  transform: translateY(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 90%, #09306a);
+  filter: drop-shadow(0 1px 5px rgba(255, 255, 255, 0.94));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-wing {
+  color: #bceeff;
+  filter: drop-shadow(0 0 10px rgba(114, 214, 255, 0.72));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing-l {
+  right: calc(100% - 6px);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing-r {
+  left: calc(100% - 6px);
+  transform: translateY(-50%) scaleX(-1);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-top {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 72px;
+  height: 16px;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 90%, #09306a);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.95));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-top {
+  color: #d6f4ff;
+  filter: drop-shadow(0 0 10px rgba(120, 218, 255, 0.78));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 56px;
+  height: 12px;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 85%, #09306a);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.92));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-bottom {
+  color: #a8e6ff;
+  filter: drop-shadow(0 0 8px rgba(120, 218, 255, 0.68));
+}
+
+/* 至冬圣殿古典霜釉标题文字（强化柔白/深海辉光背影，确保晶透琉璃底上依旧锐利如刻） */
+html[data-ana="on"][data-ana-hero="cryo"] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  font-family: "Georgia", "Palatino Linotype", "Songti SC", "STSong", "PingFang SC", serif;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  background: linear-gradient(180deg, #05183a 0%, #104ba3 52%, #082659 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter:
+    drop-shadow(0 0 8px rgba(255, 255, 255, 0.98))
+    drop-shadow(0 1px 2px rgba(255, 255, 255, 0.96));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  background: linear-gradient(180deg, #ffffff 0%, #d4f2ff 48%, #7ed4ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 2px 10px rgba(3, 12, 30, 0.94))
+    drop-shadow(0 0 16px rgba(84, 198, 255, 0.62));
+}
+
+/* ══ 风格 2：极夜星穹（glass）—— 无框极光霜穹 + 至冬双轨星棱底线（零边框不遮人物） ══ */
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_headline"] {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  padding: 6px 26px 14px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  gap: 11px;
+}
+
+/* 轻盈无边极光雾背光（仅烘托文字对比度，绝不画死板外框） */
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_headline"]::before {
+  content: "";
+  position: absolute;
+  inset: -6px -18px -2px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 68% at 50% 48%,
+    rgba(246, 252, 255, 0.72) 0%,
+    rgba(220, 240, 255, 0.34) 56%,
+    transparent 82%
+  );
+  filter: blur(6px);
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_headline"]::before {
+  background: radial-gradient(
+    ellipse 68% 68% at 50% 48%,
+    rgba(6, 18, 40, 0.68) 0%,
+    rgba(12, 34, 72, 0.34) 58%,
+    transparent 84%
+  );
+}
+
+html[data-ana="on"][data-ana-hero="glass"] #anastasia-hero-ornament .ana-ho-starline {
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  bottom: -2px;
+  height: 16px;
+  width: calc(100% + 36px);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 88%, #0a3472);
+  filter: drop-shadow(0 1px 5px rgba(255, 255, 255, 0.94));
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-starline {
+  color: #b4ebff;
+  filter: drop-shadow(0 0 10px rgba(102, 210, 255, 0.78));
+}
+
+html[data-ana="on"][data-ana-hero="glass"] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #08234c;
+  text-shadow:
+    0 1px 12px rgba(255, 255, 255, 0.98),
+    0 0 22px rgba(224, 244, 255, 0.95);
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  color: #f4fbff;
+  text-shadow:
+    0 2px 14px rgba(4, 14, 34, 0.92),
+    0 0 22px rgba(104, 212, 255, 0.62);
+}
+
+/* Preview 徽章：至冬菱角铭印（cryo 下切角锐利冰牌，glass 下轻盈星芒细框） */
+html[data-ana="on"] span[class*="_previewBadge"] {
+  background: linear-gradient(135deg, rgba(220, 240, 255, 0.92), rgba(246, 252, 255, 0.86)) !important;
+  border: 1px solid rgba(24, 106, 206, 0.36) !important;
+  color: #0d4b9e !important;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 10px -4px rgba(14, 62, 136, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] span[class*="_previewBadge"] {
+  border-radius: 5px !important;
+  clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+  padding: 1px 10px 1px !important;
+  border: none !important;
+  background: linear-gradient(135deg, rgba(20, 96, 196, 0.16), rgba(86, 186, 255, 0.24)) !important;
+  box-shadow: inset 0 0 0 1px rgba(24, 108, 206, 0.42);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
+  background: linear-gradient(135deg, rgba(120, 214, 255, 0.24), rgba(152, 186, 255, 0.18)) !important;
+  border: 1px solid rgba(164, 228, 255, 0.42) !important;
+  color: #e8f7ff !important;
+  box-shadow: inset 0 1px 0 rgba(235, 249, 255, 0.28), 0 0 14px -4px rgba(100, 202, 255, 0.48);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
+  border: none !important;
+  background: linear-gradient(135deg, rgba(114, 214, 255, 0.28), rgba(160, 194, 255, 0.2)) !important;
+  box-shadow: inset 0 0 0 1px rgba(176, 232, 255, 0.48);
+}
+
+/* 工作区与模式栏：cryo 为至冬斜切冰棱铭牌，glass 为极夜星轨悬浮底线 */
+html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] {
+  gap: 8px !important;
+  margin-bottom: 8px;
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_heroWorkspaceRow"] button {
+  position: relative;
+  border-radius: 6px !important;
+  padding: 2px 12px !important;
+  min-height: 28px;
+  background: linear-gradient(135deg, rgba(248, 253, 255, 0.56), rgba(226, 242, 255, 0.42)) !important;
+  border: 1px solid rgba(28, 108, 204, 0.24) !important;
+  border-left: 2.5px solid var(--ana-accent, #0d63cc) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 5px 16px -8px rgba(12, 46, 98, 0.2) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.24);
+  backdrop-filter: blur(8px) saturate(1.24);
+  color: #092040 !important;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_heroWorkspaceRow"] button:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(252, 254, 255, 0.88), rgba(232, 246, 255, 0.76)) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 56%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 7px 18px -8px color-mix(in srgb, var(--ana-accent) 40%, transparent) !important;
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button {
+  background: linear-gradient(135deg, rgba(10, 24, 52, 0.62), rgba(16, 36, 72, 0.46)) !important;
+  border: 1px solid rgba(155, 222, 255, 0.3) !important;
+  border-left: 2.5px solid var(--ana-accent, #78d8ff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.2),
+    0 6px 18px -8px rgba(2, 8, 22, 0.58) !important;
+  color: #eef7ff !important;
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button:hover {
+  background: linear-gradient(135deg, rgba(16, 38, 76, 0.78), rgba(22, 48, 92, 0.62)) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(232, 249, 255, 0.28),
+    0 0 18px -6px color-mix(in srgb, var(--ana-accent) 48%, transparent) !important;
+}
+
+/* 极夜星穹模式的工作区栏：更通透无厚框，带一条清冽冰蓝光棱底边 */
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_heroWorkspaceRow"] button {
+  border-radius: 6px !important;
+  padding: 2px 11px !important;
+  min-height: 28px;
+  background: rgba(248, 253, 255, 0.46) !important;
+  border: none !important;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ana-accent) 62%, transparent) !important;
+  box-shadow: 0 4px 12px -8px rgba(12, 48, 98, 0.18) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.22);
+  backdrop-filter: blur(8px) saturate(1.22);
+  color: #082042 !important;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_heroWorkspaceRow"] button:hover {
+  background: rgba(252, 254, 255, 0.76) !important;
+  border-bottom-color: var(--ana-accent) !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button {
+  background: rgba(8, 20, 42, 0.4) !important;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
+  color: #edf7ff !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button:hover {
+  background: rgba(14, 34, 68, 0.64) !important;
+  border-bottom-color: #bceeff !important;
+}
+
+html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] button svg:first-child {
+  color: var(--ana-accent) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] main h1,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_hero"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_welcome"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_brand"] {
+  text-shadow: 0 2px 14px rgba(3, 10, 26, 0.78), 0 0 24px rgba(100, 198, 255, 0.22);
+}
+
+html[data-ana="on"] body:not([data-ds-dark-theme]) main h1,
+html[data-ana="on"] body:not([data-ds-dark-theme]) [class*="_hero"],
+html[data-ana="on"] body:not([data-ds-dark-theme]) [class*="_welcome"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92), 0 0 18px rgba(240, 248, 255, 0.85);
+}
+
+/* 顶栏「对话 / 轨迹」Tab 条：透明无硬块，只留一条发丝冰蓝底边 */
+html[data-ana="on"] header[class*="_header"] > div[class*="_tabs"] {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 -1px 0 var(--ana-hairline);
+}
+
+/* 排队条 QueueDock（用 :has(> [class*="_preview"]) 精确限定，不误伤全宽 GoalBar） */
+html[data-ana="on"] div[class*="_dock"]:has(> [class*="_preview"]) {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 76%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.28);
+  backdrop-filter: blur(16px) saturate(1.28);
+  border: 1px solid var(--ana-hairline);
+  border-radius: 12px;
+}
+
+/* 思考过程展开时的 sticky header + 冰晶流光思考行（借鉴 dsh-think-skin） */
+html[data-ana="on"] [data-variant="think"][data-expanded] [data-open] [data-disclosure-header] {
+  background: color-mix(in srgb, var(--ana-accent) 8%, var(--dsw-alias-bg-layer-1));
+}
+
+html[data-ana="on"] [data-variant="think"] [data-disclosure-header] {
+  border-radius: 10px;
+  transition: background 220ms ease, border-color 220ms ease;
+}
+
+html[data-ana="on"][data-ana-thinking="1"] [data-variant="think"] [data-disclosure-header] {
+  background-image: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--ana-accent) 18%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: ana-think-shimmer 2.4s linear infinite;
+}
+
+@keyframes ana-think-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── 9B. 三档玻璃质感变体（借鉴 dsh-bloom-theme：液态冰晶 / 霜雾磨砂 / 极净通透） ── */
+html[data-ana="on"][data-ana-glass="frosted"] [class*="_sidebarCol"]::before {
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  backdrop-filter: blur(14px) saturate(1.18);
+}
+
+html[data-ana="on"][data-ana-glass="frosted"] div[class*="_composer"] div[class*="_card"]::before {
+  -webkit-backdrop-filter: blur(26px) saturate(1.24);
+  backdrop-filter: blur(26px) saturate(1.24);
+}
+
+html[data-ana="on"][data-ana-glass="clear"] [class*="_sidebarCol"]::before {
+  -webkit-backdrop-filter: blur(2px) saturate(1.08);
+  backdrop-filter: blur(2px) saturate(1.08);
+}
+
+html[data-ana="on"][data-ana-glass="clear"] div[class*="_composer"] div[class*="_card"]::before {
+  -webkit-backdrop-filter: blur(10px) saturate(1.22);
+  backdrop-filter: blur(10px) saturate(1.22);
+}
+
+/* ── 9C. 隐私模糊模式 Alt+P（全链路保护：侧栏工作区/会话名 + 顶栏会话标题 + 右上 Environment 路径） ── */
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_tree"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_workspace"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_session"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"],
+html[data-ana="on"][data-ana-privacy="1"] header[class*="_header"] [class*="_crumbs"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_projectRow"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_folder"] ~ [class*="_name"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_parent"] {
+  filter: blur(5px);
+  transition: filter 200ms ease;
+}
+
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_tree"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_workspace"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_session"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] header[class*="_header"] [class*="_crumbs"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_projectRow"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_folder"] ~ [class*="_name"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_parent"]:hover {
+  filter: blur(0);
+}
+
+/* ── 9D. 至冬皇室冰冠纹饰与四角霜纹（借鉴 maid-atelier，可一键关闭） ── */
+html[data-ana="on"][data-ana-ornament="1"] .ana-frost-frame::before,
+html[data-ana="on"][data-ana-ornament="1"] .ana-frost-frame::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+html[data-ana="on"][data-ana-ornament="1"] .ana-frost-frame::before {
+  background:
+    linear-gradient(90deg, rgba(165, 226, 255, 0.34), transparent 36px) top left / 48px 1px no-repeat,
+    linear-gradient(180deg, rgba(165, 226, 255, 0.34), transparent 36px) top left / 1px 48px no-repeat,
+    linear-gradient(270deg, rgba(165, 226, 255, 0.34), transparent 36px) top right / 48px 1px no-repeat,
+    linear-gradient(180deg, rgba(165, 226, 255, 0.34), transparent 36px) top right / 1px 48px no-repeat,
+    linear-gradient(90deg, rgba(165, 226, 255, 0.28), transparent 36px) bottom left / 48px 1px no-repeat,
+    linear-gradient(0deg, rgba(165, 226, 255, 0.28), transparent 36px) bottom left / 1px 48px no-repeat,
+    linear-gradient(270deg, rgba(165, 226, 255, 0.28), transparent 36px) bottom right / 48px 1px no-repeat,
+    linear-gradient(0deg, rgba(165, 226, 255, 0.28), transparent 36px) bottom right / 1px 48px no-repeat;
+}
+
+body:not([data-ds-dark-theme]) .ana-frost-frame::before {
+  opacity: 0.55;
+}
+
+#anastasia-composer-crest {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 276px;
+  height: 32px;
+  color: color-mix(in srgb, var(--ana-accent, #78d8ff) 74%, #ffffff);
+  opacity: 0.96;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ana-accent, #78d8ff) 70%, transparent));
+  transition: opacity 260ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
+}
+
+html[data-ana-composer="crystal"] #anastasia-composer-crest {
+  top: -11px;
+  width: 176px;
+  height: 22px;
+}
+
+body:not([data-ds-dark-theme]) #anastasia-composer-crest {
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 88%, #082b62);
+  opacity: 0.92;
+  filter: drop-shadow(0 1px 5px rgba(255, 255, 255, 0.96)) drop-shadow(0 2px 8px rgba(16, 92, 196, 0.28));
+}
+
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]:focus-within #anastasia-composer-crest {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-1px) scale(1.04);
+  filter: drop-shadow(0 0 15px color-mix(in srgb, var(--ana-accent, #78d8ff) 82%, transparent));
+}
+
+html[data-ana="on"] body:not([data-ds-dark-theme]) div[class*="_composer"] div[class*="_card"]:focus-within #anastasia-composer-crest {
+  filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.98)) drop-shadow(0 3px 12px rgba(14, 108, 224, 0.42));
+}
+
+html[data-ana-composer="minimal"] #anastasia-composer-crest,
+html[data-ana-composer="minimal"] #anastasia-composer-corners {
+  display: none !important;
+}
+
+/* 输入框四角霜晶银丝角饰（royal 专属，pointer-events: none 绝不阻挡点击） */
+#anastasia-composer-corners {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 0.88;
+  transition: opacity 240ms ease;
+}
+
+html[data-ana-composer="crystal"] #anastasia-composer-corners {
+  opacity: 0.42;
+}
+
+#anastasia-composer-corners .ana-cc {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: color-mix(in srgb, var(--ana-accent, #78d8ff) 74%, #ffffff);
+  opacity: 0.72;
+}
+
+body:not([data-ds-dark-theme]) #anastasia-composer-corners .ana-cc {
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 84%, #103a78);
+  opacity: 0.56;
+}
+
+#anastasia-composer-corners .ana-cc-tl { top: 4px; left: 4px; }
+#anastasia-composer-corners .ana-cc-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+#anastasia-composer-corners .ana-cc-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+#anastasia-composer-corners .ana-cc-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]:focus-within #anastasia-composer-corners .ana-cc {
+  opacity: 0.96;
+}
+
+/* ── 9E. 侧栏底部原生快捷入口（借鉴 open-sea-skin：比单纯悬浮球更融入界面） ── */
+#anastasia-sidebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 10px 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 104, 196, 0.18);
+  background: rgba(255, 255, 255, 0.44);
+  color: var(--dsw-alias-label-primary, #09172b);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  width: calc(100% - 20px);
+  box-sizing: border-box;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#anastasia-sidebar-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: color-mix(in srgb, var(--ana-accent) 48%, transparent);
+}
+
+body[data-ds-dark-theme] #anastasia-sidebar-btn {
+  border-color: rgba(155, 222, 255, 0.2);
+  background: rgba(135, 212, 255, 0.08);
+  color: #e8f5ff;
+}
+
+body[data-ds-dark-theme] #anastasia-sidebar-btn:hover {
+  background: rgba(135, 212, 255, 0.16);
+  border-color: rgba(155, 222, 255, 0.44);
+  box-shadow: 0 0 16px -6px color-mix(in srgb, var(--ana-accent) 42%, transparent);
+}
+
+#anastasia-sidebar-btn .ana-sb-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+#anastasia-sidebar-btn .ana-sb-left svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--ana-accent);
+}
+
+#anastasia-sidebar-btn .ana-sb-scene {
+  font-size: 11px;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#anastasia-sidebar-btn[data-hidden="1"] {
+  display: none !important;
+}
+
+/* ── 10. 输入框主角工艺：通透液态冰晶玻璃 + 皇室霜冕边框 + ::after 1px 冰晶丝绸流光边 ── */
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"] {
+  position: relative;
+  overflow: visible !important;
+  border: 1px solid rgba(25, 102, 196, 0.28) !important;
+  border-radius: 20px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(235, 246, 255, 0.22) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 -1px 0 rgba(32, 118, 214, 0.12),
+    0 2px 4px rgba(8, 24, 48, 0.06),
+    0 18px 46px -18px rgba(8, 36, 82, 0.26),
+    0 0 38px -12px color-mix(in srgb, var(--ana-accent) 28%, transparent);
+  transition: border-color 220ms ease, box-shadow 240ms ease, background-color 220ms ease;
+}
+
+html[data-ana="on"][data-ana-composer="royal"] div[class*="_composer"] div[class*="_card"] {
+  padding-top: 12px;
+  border-color: rgba(24, 108, 206, 0.34) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(145, 212, 255, 0.24),
+    0 20px 50px -18px rgba(8, 38, 88, 0.28),
+    0 0 42px -10px color-mix(in srgb, var(--ana-accent) 34%, transparent);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] div[class*="_card"] {
+  border-color: rgba(155, 220, 255, 0.3) !important;
+  background-image: linear-gradient(180deg, rgba(16, 36, 68, 0.42) 0%, rgba(8, 18, 38, 0.32) 100%) !important;
+  text-shadow: 0 1px 4px rgba(3, 10, 24, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 246, 255, 0.26),
+    inset 0 -1px 0 rgba(114, 214, 255, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.32),
+    0 20px 52px -18px rgba(2, 8, 22, 0.58),
+    0 0 46px -12px color-mix(in srgb, var(--ana-accent) 38%, transparent);
+}
+
+html[data-ana="on"][data-ana-composer="royal"] body[data-ds-dark-theme] div[class*="_composer"] div[class*="_card"] {
+  border-color: rgba(162, 226, 255, 0.38) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(232, 249, 255, 0.32),
+    inset 0 0 0 1px rgba(128, 214, 255, 0.18),
+    0 22px 56px -18px rgba(2, 8, 22, 0.64),
+    0 0 52px -10px color-mix(in srgb, var(--ana-accent) 46%, transparent);
+}
+
+html[data-ana="on"] div[class*="_composer"] textarea::placeholder,
+html[data-ana="on"] div[class*="_composer"] [class*="_placeholder"] {
+  color: rgba(24, 62, 112, 0.72) !important;
+  opacity: 1 !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] textarea::placeholder,
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] [class*="_placeholder"] {
+  color: rgba(200, 232, 255, 0.72) !important;
+}
+
+/* 输入卡玻璃走 ::before（避免破坏 conversation.input.overlay 内 fixed 浮层） */
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(20px) saturate(1.42);
+  backdrop-filter: blur(20px) saturate(1.42);
+}
+
+/* 统一输入框内「+」与胶囊按钮、发送按钮为至冬冰晶质感 */
+html[data-ana="on"] div[class*="_composer"] button[class*="_add"] {
+  background: rgba(24, 100, 190, 0.1) !important;
+  border: 1px solid rgba(28, 104, 196, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+}
+
+html[data-ana="on"] div[class*="_composer"] button[class*="_add"]:hover {
+  background: rgba(24, 100, 190, 0.18) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent) !important;
+  transform: scale(1.04);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] button[class*="_add"] {
+  background: rgba(150, 218, 255, 0.13) !important;
+  border: 1px solid rgba(168, 228, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(230, 248, 255, 0.18);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] button[class*="_add"]:hover {
+  background: rgba(150, 218, 255, 0.24) !important;
+  border-color: rgba(168, 228, 255, 0.48) !important;
+}
+
+/* 发送按钮：至冬冰晶宝石圆钮 */
+html[data-ana="on"]:not([data-ana-composer="minimal"]) div[class*="_composer"] button[class*="_primary"] {
+  background: linear-gradient(135deg, #3ba3f8 0%, var(--ana-accent, #0d63cc) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 6px 16px -6px color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
+  transition: transform 160ms ease, box-shadow 180ms ease, filter 160ms ease !important;
+}
+
+html[data-ana="on"]:not([data-ana-composer="minimal"]) div[class*="_composer"] button[class*="_primary"]:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.05);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 8px 20px -5px color-mix(in srgb, var(--ana-accent) 82%, transparent) !important;
+}
+
+html[data-ana="on"]:not([data-ana-composer="minimal"]) body[data-ds-dark-theme] div[class*="_composer"] button[class*="_primary"] {
+  background: linear-gradient(135deg, #a6ecff 0%, var(--ana-accent, #56c2ff) 100%) !important;
+  color: #05162c !important;
+  border-color: rgba(235, 250, 255, 0.6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 18px -4px color-mix(in srgb, var(--ana-accent) 72%, transparent) !important;
+}
+
+html[data-ana="on"]:not([data-ana-composer="minimal"]) div[class*="_composer"] button[class*="_primary"]:disabled {
+  opacity: 0.62 !important;
+}
+
+/* 1px 冰晶丝绸流光边：聚焦 7.5s 单向流转，打字提速 2.4s 泛冰蓝光 */
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--ana-halo-angle, 0deg),
+    transparent 0deg,
+    transparent 190deg,
+    color-mix(in srgb, var(--ana-accent) 82%, transparent) 262deg,
+    color-mix(in srgb, #e6f7ff 78%, transparent) 294deg,
+    color-mix(in srgb, var(--ana-accent) 38%, transparent) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ana-halo-drift 7.5s linear infinite;
+  animation-play-state: paused;
+}
+
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]:focus-within {
+  border-color: var(--ana-hairline-strong) !important;
+}
+
+html[data-ana="on"] div[class*="_composer"] div[class*="_card"]:focus-within::after {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+html[data-ana="on"][data-ana-typing="1"] div[class*="_composer"] div[class*="_card"]::after {
+  opacity: 1;
+  animation-duration: 2.4s;
+  animation-play-state: running;
+  filter: brightness(1.2) saturate(1.12);
+}
+
+html[data-ana-paused="1"] div[class*="_composer"] div[class*="_card"]::after {
+  animation-play-state: paused !important;
+}
+
+/* ── 11. 对话页智能分级阅读系统（首页 Hero 0 干扰，活跃对话页 3 档优雅可读性：cards / column / clear） ── */
+
+/* 11.1 用户消息气泡：更晶莹锐利的冰蓝玻璃态（限定 div，避免误伤 Tooltip span[class*="_bubble"]） */
+html[data-ana="on"] div[class*="_bubble"] {
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(226, 241, 255, 0.88), rgba(212, 234, 255, 0.82)) !important;
+  border: 1px solid rgba(28, 108, 204, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.32);
+  backdrop-filter: blur(16px) saturate(1.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 24px -12px rgba(8, 34, 78, 0.22);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_bubble"] {
+  background: linear-gradient(145deg, rgba(16, 40, 78, 0.8), rgba(10, 26, 54, 0.74)) !important;
+  border-color: rgba(155, 222, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 246, 255, 0.2),
+    0 10px 28px -12px rgba(2, 8, 24, 0.52);
+}
+
+/* 11.2 活跃对话顶栏（Greeting / Standard mode / Chat / Trajectory）：由上而下自然羽化霜雾，无生硬横切条 */
+html[data-ana="on"] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"]) {
+  position: relative;
+  z-index: 6;
+  border-bottom: 1px solid rgba(28, 106, 198, 0.14) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"]) {
+  border-bottom: 1px solid rgba(155, 222, 255, 0.16) !important;
+}
+
+html[data-ana="on"] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 252, 255, 0.84) 0%,
+    rgba(242, 249, 255, 0.68) 78%,
+    rgba(242, 249, 255, 0.24) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"])::before {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 17, 36, 0.82) 0%,
+    rgba(9, 21, 44, 0.64) 78%,
+    rgba(9, 21, 44, 0.22) 100%
+  );
+}
+
+/* 11.3 底部统计条 Dock（1 turns · 60 tok/s · Cache hit）：收束为悬浮冰晶胶囊，告别融进背景裙摆 */
+html[data-ana="on"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 4px auto 2px;
+  padding: 2px 12px !important;
+  min-height: 24px !important;
+  border-radius: 999px;
+  background: rgba(248, 252, 255, 0.82);
+  border: 1px solid rgba(28, 108, 204, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px -8px rgba(10, 42, 92, 0.22);
+  -webkit-backdrop-filter: blur(12px) saturate(1.28);
+  backdrop-filter: blur(12px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  background: rgba(8, 20, 42, 0.78);
+  border-color: rgba(155, 222, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 6px 18px -8px rgba(2, 8, 22, 0.55);
+}
+
+html[data-ana="on"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"] [class*="_pill"] {
+  color: #16365c !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] div[class*="_composer"] div[class*="_dock"] [class*="_pill"] {
+  color: #d0e8ff !important;
+}
+
+/* 11.4 思考耗时按钮（Completed in 4s）& 操作/Usage 栏（复制/点赞/Usage 22.6K tok）：统一收为轻透冰晶微胶囊 */
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] button[data-turn-process] {
+  width: fit-content !important;
+  height: auto !important;
+  padding: 4px 12px !important;
+  margin-bottom: 2px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(28, 108, 204, 0.2) !important;
+  background: rgba(248, 253, 255, 0.8) !important;
+  color: #153760 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px -8px rgba(10, 44, 96, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.28);
+  backdrop-filter: blur(12px) saturate(1.28);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] button[data-turn-process]:hover:not(:disabled) {
+  background: rgba(252, 254, 255, 0.92) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 46%, transparent) !important;
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] button[data-turn-process] {
+  background: rgba(9, 22, 46, 0.76) !important;
+  border-color: rgba(155, 222, 255, 0.26) !important;
+  color: #d0e9ff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 6px 18px -8px rgba(2, 8, 22, 0.48);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]) {
+  width: fit-content;
+  margin-left: 0 !important;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(248, 253, 255, 0.78);
+  border: 1px solid rgba(28, 108, 204, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 4px 12px -8px rgba(10, 44, 96, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]) {
+  background: rgba(9, 21, 44, 0.74);
+  border-color: rgba(155, 222, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.14),
+    0 6px 16px -8px rgba(2, 8, 22, 0.48);
+}
+
+/* ══ 模式 0：✨ 智能霜镜（smart · 默认）—— 静如霜雾赏画，动如冰镜读文 ══ */
+/* 1) 简短回复默认紧凑 fit-content 冰晶短笺，轻盈不横切遮脸 */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: linear-gradient(148deg, rgba(251, 254, 255, 0.72) 0%, rgba(238, 247, 255, 0.62) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.16);
+  border-left: 2.5px solid color-mix(in srgb, var(--ana-accent) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 24px -16px rgba(10, 40, 88, 0.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+  transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: linear-gradient(148deg, rgba(9, 20, 42, 0.66) 0%, rgba(12, 26, 52, 0.56) 100%);
+  border-color: rgba(155, 222, 255, 0.2);
+  border-left-color: color-mix(in srgb, var(--ana-accent) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 246, 255, 0.14),
+    0 12px 30px -16px rgba(2, 8, 24, 0.5);
+}
+
+/* 2) 长回复 / 关键技术内容（含代码块、表格、列表、引用、标题、公式或多段落）自动舒展并凝霜增清 */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):has(.md-code-block, pre, table, ul, ol, blockquote, h1, h2, h3, .katex, p ~ p) {
+  width: 100%;
+  padding: 14px 18px;
+  background: linear-gradient(148deg, rgba(252, 254, 255, 0.83) 0%, rgba(240, 248, 255, 0.75) 100%);
+  border-color: rgba(28, 108, 204, 0.19);
+  border-left-width: 3px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.32);
+  backdrop-filter: blur(18px) saturate(1.32);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):has(.md-code-block, pre, table, ul, ol, blockquote, h1, h2, h3, .katex, p ~ p) {
+  background: linear-gradient(148deg, rgba(9, 21, 44, 0.79) 0%, rgba(12, 27, 56, 0.71) 100%);
+  border-color: rgba(155, 222, 255, 0.23);
+}
+
+/* 3) 交互意图凝霜聚焦：鼠标悬停精读 / 文本选中聚焦 / AI 流式输出态 -> 丝滑提亮到 ~92% 超清精读态（0px 位移） */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):is(:hover, :focus-within, [data-ana-focus="1"]),
+html[data-ana="on"][data-ana-chat="smart"][data-ana-thinking="1"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):last-of-type {
+  background: linear-gradient(148deg, rgba(253, 255, 255, 0.94) 0%, rgba(244, 250, 255, 0.89) 100%);
+  border-color: color-mix(in srgb, var(--ana-accent) 42%, rgba(255, 255, 255, 0.9));
+  border-left-color: var(--ana-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 34px -14px rgba(10, 48, 108, 0.28),
+    0 0 22px -10px color-mix(in srgb, var(--ana-accent) 34%, transparent);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):is(:hover, :focus-within, [data-ana-focus="1"]),
+html[data-ana="on"][data-ana-chat="smart"][data-ana-thinking="1"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):last-of-type {
+  background: linear-gradient(148deg, rgba(8, 19, 40, 0.92) 0%, rgba(11, 25, 52, 0.88) 100%);
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent);
+  border-left-color: #a6eaff;
+  box-shadow:
+    inset 0 1px 0 rgba(225, 248, 255, 0.24),
+    0 16px 40px -14px rgba(2, 8, 24, 0.68),
+    0 0 24px -10px color-mix(in srgb, var(--ana-accent) 44%, transparent);
+}
+
+/* 4) 智能模式下的过程行、特殊行与次要胶囊分级显影（静置温润退居二线，悬停瞬间 100% 锐利） */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(248, 252, 255, 0.74);
+  border: 1px solid rgba(28, 108, 204, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.26);
+  backdrop-filter: blur(14px) saturate(1.26);
+  transition: background 220ms ease, border-color 220ms ease;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):hover {
+  background: rgba(252, 254, 255, 0.92);
+  border-color: rgba(28, 108, 204, 0.28);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: rgba(8, 19, 40, 0.7);
+  border-color: rgba(155, 222, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.12);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):hover {
+  background: rgba(10, 22, 46, 0.88);
+  border-color: rgba(155, 222, 255, 0.34);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] button[data-turn-process],
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  opacity: 0.82;
+  transition: opacity 220ms ease, background 200ms ease, border-color 200ms ease !important;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-tail]:hover > div:last-child,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [class*="_userRow"]:hover > div:last-child:not([class*="_userStack"]),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] button[data-turn-process]:hover,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:hover {
+  opacity: 1;
+}
+
+/* ══ 模式 1：❄ 常驻冰晶卡（cards）—— 所有回复始终高对比冰晶阅读卡 ══ */
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(148deg, rgba(252, 254, 255, 0.84) 0%, rgba(240, 248, 255, 0.76) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.18);
+  border-left: 3px solid color-mix(in srgb, var(--ana-accent) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 10px 30px -16px rgba(10, 40, 88, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.32);
+  backdrop-filter: blur(18px) saturate(1.32);
+}
+
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: linear-gradient(148deg, rgba(9, 21, 44, 0.8) 0%, rgba(12, 27, 56, 0.72) 100%);
+  border-color: rgba(155, 222, 255, 0.22);
+  border-left: 3px solid color-mix(in srgb, var(--ana-accent) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 246, 255, 0.16),
+    0 14px 36px -16px rgba(2, 8, 24, 0.56);
+}
+
+/* 展开的思考过程 / 工具调用过程行（折叠态 data-turn-process-hidden 时绝不留空白残影） */
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(248, 252, 255, 0.76);
+  border: 1px solid rgba(28, 108, 204, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.26);
+  backdrop-filter: blur(14px) saturate(1.26);
+}
+
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: rgba(8, 19, 40, 0.72);
+  border-color: rgba(155, 222, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.12);
+}
+
+/* ══ 模式 2：📖 霜纱卷轴（column）—— 居中连续冰纱阅读卷轴，两侧留白通透赏图 ══ */
+html[data-ana="on"][data-ana-chat="column"] [data-phase="active"] [class*="_column"] {
+  padding: 20px 24px 26px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(250, 253, 255, 0.82) 0%, rgba(242, 249, 255, 0.76) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 48px -20px rgba(10, 38, 86, 0.24);
+  -webkit-backdrop-filter: blur(18px) saturate(1.28);
+  backdrop-filter: blur(18px) saturate(1.28);
+}
+
+html[data-ana="on"][data-ana-chat="column"] body[data-ds-dark-theme] [data-phase="active"] [class*="_column"] {
+  background: linear-gradient(180deg, rgba(8, 19, 40, 0.8) 0%, rgba(10, 23, 48, 0.74) 100%);
+  border-color: rgba(155, 222, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 22px 54px -20px rgba(2, 8, 24, 0.6);
+}
+
+/* ══ 模式 3：✨ 澄净无框（clear）—— 零正文卡片，强化护眼背光阴影 ══ */
+html[data-ana="on"][data-ana-chat="clear"] [data-phase="active"] [class*="_column"] {
+  text-shadow:
+    0 1px 8px rgba(255, 255, 255, 0.98),
+    0 0 18px rgba(244, 250, 255, 0.96),
+    0 0 28px rgba(236, 246, 255, 0.88);
+}
+
+html[data-ana="on"][data-ana-chat="clear"] body[data-ds-dark-theme] [data-phase="active"] [class*="_column"] {
+  text-shadow:
+    0 1px 8px rgba(3, 10, 26, 0.98),
+    0 0 18px rgba(4, 14, 34, 0.92),
+    0 0 28px rgba(5, 16, 38, 0.82);
+}
+
+/* Markdown 表格与代码在半透冰晶阅读卡里保持锐利边界 */
+html[data-ana="on"] [data-phase="active"] .md-table-wide table {
+  background: rgba(255, 255, 255, 0.56);
+  border-radius: 10px;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] .md-table-wide table {
+  background: rgba(7, 16, 34, 0.54);
+}
+
+/* Markdown 代码块：只描外层 .md-code-block，消除内部 pre 双重边框 */
+html[data-ana="on"] .md-code-block {
+  border: 1px solid var(--ana-hairline) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -14px rgba(4, 14, 32, 0.28);
+}
+
+html[data-ana="on"] .md-code-block pre {
+  border: none !important;
+}
+
+html[data-ana="on"] pre:not(.md-code-block pre) {
+  border: 1px solid var(--ana-hairline);
+  border-radius: 10px;
+}
+
+/* Markdown 引用块与两头渐隐冰霜分割线 */
+html[data-ana="on"] blockquote {
+  border-left: 3px solid color-mix(in srgb, var(--ana-accent) 72%, transparent);
+  background: color-mix(in srgb, var(--ana-accent) 6%, transparent);
+  border-radius: 0 8px 8px 0;
+  padding: 6px 12px;
+}
+
+html[data-ana="on"] main hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ana-hairline-strong), transparent);
+}
+
+/* 细长冰晶滚动条 */
+html[data-ana="on"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-ana="on"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-ana="on"] ::-webkit-scrollbar-thumb {
+  background: var(--dsw-alias-scrollbar-bg-l1);
+  border-radius: 999px;
+}
+
+html[data-ana="on"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--dsw-alias-scrollbar-hover-l1);
+}
+
+/* ── 11B. Plugins（Installed + Discover）轻盈悬浮冰晶玻璃卡（零大白块、零顶部灰条、绝不触碰 Plugin Market） ── */
+/* 页头保持完全透明，让安娜丝塔夏王冠与冰宫顶部自由透出，仅给文字加护眼微阴影、给按钮和 Tab 加清透玻璃胶囊 */
+html[data-ana="on"] section[class*="_page"] [class*="_pageBar"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+}
+
+html[data-ana="on"] section[class*="_page"] [class*="_pageTitle"],
+html[data-ana="on"] section[class*="_page"] [class*="_pageIntro"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.94), 0 0 18px rgba(242, 248, 255, 0.9);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageTitle"],
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageIntro"] {
+  text-shadow: 0 2px 12px rgba(3, 10, 24, 0.85), 0 0 18px rgba(4, 14, 30, 0.72);
+}
+
+html[data-ana="on"] section[class*="_page"] [class*="_pageTabList"],
+html[data-ana="on"] section[class*="_page"] button[class*="_addButton"] {
+  background: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 4px 16px -8px rgba(14, 42, 86, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageTabList"],
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] button[class*="_addButton"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border: 1px solid rgba(155, 220, 255, 0.24) !important;
+  box-shadow: 0 6px 20px -10px rgba(2, 8, 22, 0.52);
+}
+
+/* Installed 分组标题：去掉整块大盒子，改为小巧克制的悬浮磨砂标签，给原画留足呼吸感 */
+html[data-ana="on"] [class*="_installedPanel"] > section[class*="_group"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupHead"] {
+  margin-bottom: 10px;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupTitle"] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto !important;
+  width: fit-content !important;
+  margin-right: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #0b1e38 !important;
+  font-weight: 600;
+  font-size: 12.5px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] [class*="_groupTitle"] {
+  background: rgba(10, 22, 44, 0.58);
+  border-color: rgba(150, 218, 255, 0.22);
+  color: #e6f4ff !important;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] button[class*="_groupMore"] {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] button[class*="_groupMore"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border-color: rgba(150, 218, 255, 0.22) !important;
+}
+
+/* Discover 工具栏（源选择、搜索框、排序、刷新）与 Install 按钮统一为轻透玻璃胶囊 */
+html[data-ana="on"] section[class*="_page"] [class*="_tabPanel"] [class*="_toolbar"] button,
+html[data-ana="on"] section[class*="_page"] [class*="_tabPanel"] [class*="_search"] {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_tabPanel"] [class*="_toolbar"] button,
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_tabPanel"] [class*="_search"] {
+  background: rgba(10, 22, 44, 0.62) !important;
+  border: 1px solid rgba(155, 220, 255, 0.24) !important;
+}
+
+/* Installed 与 Discover 每一条插件卡片：独立轻盈通透冰晶胶囊 + 8px 呼吸间隙，既能看透原画又 100% 清晰 */
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 0 20px !important;
+}
+
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] {
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 11px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(250, 253, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 6px 20px -12px rgba(12, 42, 86, 0.18) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.36);
+  backdrop-filter: blur(14px) saturate(1.36);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"]:hover {
+  transform: translateY(-1px);
+  background: rgba(252, 254, 255, 0.8) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 44%, rgba(255, 255, 255, 0.9)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 26px -12px rgba(14, 68, 148, 0.24) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border: 1px solid rgba(155, 220, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(215, 244, 255, 0.14),
+    0 8px 24px -14px rgba(2, 8, 22, 0.55) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"]:hover {
+  background: rgba(14, 30, 58, 0.72) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(225, 248, 255, 0.2),
+    0 12px 30px -12px rgba(2, 8, 22, 0.65),
+    0 0 18px -8px color-mix(in srgb, var(--ana-accent) 34%, transparent) !important;
+}
+
+/* Discover 卡片内 Install 按钮补一层清晰边框，不再裸浮在半透明底上 */
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] button {
+  border-radius: 9px;
+}
+
+/* ── 11C. Automation tasks（定时任务页）：悬浮冰晶卡与清晰可读搜索/空态/推荐卡片 ── */
+html[data-ana="on"] [class*="_listPane"] [class*="_pageHeading"] h1,
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.94), 0 0 18px rgba(242, 248, 255, 0.9);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_pageHeading"] h1,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  text-shadow: 0 2px 12px rgba(3, 10, 24, 0.88), 0 0 18px rgba(4, 14, 30, 0.76);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(250, 253, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  background: rgba(10, 22, 44, 0.66);
+  border-color: rgba(155, 222, 255, 0.24);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_filterTabs"],
+html[data-ana="on"] [class*="_listPane"] [class*="_searchField"] {
+  background: rgba(250, 253, 255, 0.74) !important;
+  border: 1px solid rgba(28, 108, 204, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 16px -10px rgba(10, 42, 92, 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_filterTabs"] {
+  width: fit-content;
+  padding: 3px 6px;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_filterTabs"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_searchField"] {
+  background: rgba(9, 21, 44, 0.72) !important;
+  border-color: rgba(155, 222, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.14), 0 6px 20px -10px rgba(2, 8, 22, 0.5);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_empty"]:not([class*="_emptyIllustration"]):not([class*="_emptyTitle"]):not([class*="_emptyAction"]):not([class*="_emptyGlyph"]) {
+  width: fit-content;
+  margin: 12px auto 20px !important;
+  padding: 18px 32px !important;
+  border-radius: 18px;
+  background: rgba(250, 253, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 32px -16px rgba(10, 42, 92, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_empty"]:not([class*="_emptyIllustration"]):not([class*="_emptyTitle"]):not([class*="_emptyAction"]):not([class*="_emptyGlyph"]) {
+  background: rgba(9, 21, 44, 0.74);
+  border-color: rgba(155, 222, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.16), 0 14px 36px -16px rgba(2, 8, 22, 0.56);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationGrid"] > *,
+html[data-ana="on"] [class*="_listPane"] [class*="_listRows"] > * {
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(250, 253, 255, 0.76) !important;
+  border: 1px solid rgba(28, 108, 204, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px -14px rgba(10, 42, 92, 0.2) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationGrid"] > *:hover,
+html[data-ana="on"] [class*="_listPane"] [class*="_listRows"] > *:hover {
+  transform: translateY(-1px);
+  background: rgba(253, 255, 255, 0.9) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 44%, rgba(255, 255, 255, 0.92)) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationGrid"] > *,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_listRows"] > * {
+  background: rgba(9, 21, 44, 0.74) !important;
+  border-color: rgba(155, 222, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.14), 0 10px 26px -14px rgba(2, 8, 22, 0.56) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationGrid"] > *:hover,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_listRows"] > *:hover {
+  background: rgba(13, 29, 58, 0.88) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent) !important;
+}
+
+/* ── 11D. Trajectory（轨迹视图）、右侧边栏（文件/终端/预览）与审批卡：高对比液态霜玻璃统一 ── */
+html[data-ana="on"] div[class*="_root"]:has(> div[class*="_ledger"]) {
+  background: rgba(246, 251, 255, 0.74) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.24);
+  backdrop-filter: blur(14px) saturate(1.24);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_root"]:has(> div[class*="_ledger"]) {
+  background: rgba(8, 19, 40, 0.76) !important;
+}
+
+html[data-ana="on"] div[class*="_ledger"],
+html[data-ana="on"] div[class*="_ledger"] > div {
+  background-color: transparent !important;
+}
+
+html[data-ana="on"] [data-sidebar-right-open] [data-dockkit-host="dock"] {
+  background: rgba(247, 251, 255, 0.84) !important;
+  border-left: 1px solid rgba(28, 108, 204, 0.16) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.28);
+  backdrop-filter: blur(16px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-sidebar-right-open] [data-dockkit-host="dock"] {
+  background: rgba(8, 19, 40, 0.84) !important;
+  border-left: 1px solid rgba(155, 222, 255, 0.2) !important;
+}
+
+html[data-ana="on"] div[class*="_card"]:has(> div[class*="_strip"]) {
+  background: rgba(251, 254, 255, 0.9) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_card"]:has(> div[class*="_strip"]) {
+  background: rgba(9, 21, 44, 0.88) !important;
+}
+
+/* ── 12. 空会话首页「霜冕微语」底部铭文（支持悬停点 × 或快捷面板一键关闭） ── */
+#anastasia-hero-quote {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 14px;
+  border-radius: 999px;
+  font-family: "Songti SC", "STSong", "PingFang SC", serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: rgba(15, 42, 78, 0.78);
+  background: rgba(242, 248, 255, 0.48);
+  border: 1px solid rgba(26, 108, 198, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 380ms ease;
+  white-space: nowrap;
+}
+
+body[data-ds-dark-theme] #anastasia-hero-quote {
+  color: rgba(216, 240, 255, 0.82);
+  background: rgba(8, 18, 36, 0.44);
+  border-color: rgba(135, 212, 255, 0.22);
+}
+
+#anastasia-hero-quote[data-visible="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#anastasia-quote-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px 4px;
+  margin-left: 2px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 160ms ease, background 160ms ease;
+}
+
+#anastasia-hero-quote:hover #anastasia-quote-close {
+  opacity: 0.9;
+}
+
+#anastasia-quote-close:hover {
+  background: rgba(130, 206, 255, 0.22);
+}
+
+@media (max-width: 780px) {
+  #anastasia-hero-quote { display: none; }
+}
+
+/* ── 13. 可选开机解冻入场幕（1.15s 快速优雅过渡，点击立跳） ── */
+.ana-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 42%, rgba(20, 46, 82, 0.92) 0%, rgba(7, 14, 27, 0.97) 70%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #e6f5ff;
+  font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ana-curtain[data-leaving="1"] {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ana-curtain-sigil {
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 0 18px rgba(125, 211, 252, 0.65));
+  animation: ana-sigil-spin 12s linear infinite;
+}
+
+@keyframes ana-sigil-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ana-curtain-title {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  background: linear-gradient(90deg, #b8e8ff, #ffffff, #8dd6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ana-curtain-sub {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(173, 218, 250, 0.72);
+}
+
+/* ── 14. 右下角精致冰晶快捷控制球 & 悬浮抽屉 (Alt+A) ── */
+#anastasia-orb {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 99990;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(145, 220, 255, 0.44);
+  background: radial-gradient(circle at 32% 28%, rgba(125, 216, 255, 0.36), rgba(11, 24, 46, 0.8));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(4, 14, 30, 0.32), 0 0 14px rgba(103, 212, 255, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #dff5ff;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, opacity 220ms ease;
+  opacity: 0.84;
+  padding: 0;
+}
+
+#anastasia-orb:hover {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 10px 24px rgba(4, 14, 30, 0.42), 0 0 22px rgba(103, 212, 255, 0.5);
+}
+
+#anastasia-orb[data-hidden="1"] {
+  display: none;
+}
+
+#anastasia-orb svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 500ms ease;
+}
+
+#anastasia-orb:hover svg {
+  transform: rotate(60deg);
+}
+
+#anastasia-drawer {
+  position: fixed;
+  right: 18px;
+  bottom: 66px;
+  z-index: 99991;
+  width: min(326px, calc(100vw - 36px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(11, 21, 38, 0.93);
+  border: 1px solid rgba(135, 212, 255, 0.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow: 0 18px 48px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(210, 240, 255, 0.16);
+  color: #eaf5ff;
+  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+}
+
+body:not([data-ds-dark-theme]) #anastasia-drawer {
+  background: rgba(246, 251, 255, 0.95);
+  border-color: rgba(26, 108, 198, 0.22);
+  box-shadow: 0 18px 44px rgba(14, 48, 96, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #0e223d;
+}
+
+#anastasia-drawer[data-open="1"] {
+  display: flex;
+  animation: ana-drawer-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#anastasia-drawer[data-anchor="sidebar"] {
+  left: 10px;
+  right: auto;
+  bottom: 94px;
+  max-height: calc(100vh - 112px);
+}
+
+@keyframes ana-drawer-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ana-dw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ana-dw-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(120, 200, 255, 0.1);
+  border: 1px solid rgba(130, 206, 255, 0.22);
+}
+
+.ana-dw-tab {
+  border: none;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.76;
+  transition: background 150ms ease, opacity 150ms ease, color 150ms ease;
+}
+
+.ana-dw-tab:hover {
+  opacity: 1;
+}
+
+.ana-dw-tab[data-active="1"] {
+  opacity: 1;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.ana-dw-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ana-dw-sub {
+  font-size: 11px;
+  opacity: 0.68;
+}
+
+.ana-dw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ana-dw-scene {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  background: rgba(125, 200, 255, 0.1);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ana-dw-scene:hover {
+  transform: translateY(-1px);
+  border-color: rgba(103, 212, 255, 0.6);
+}
+
+.ana-dw-scene[data-selected="1"] {
+  border-color: #56c8ff;
+  box-shadow: 0 0 0 2px rgba(86, 200, 255, 0.28);
+}
+
+.ana-dw-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ana-dw-scene span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 6px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #f0f8ff;
+  background: linear-gradient(transparent, rgba(4, 12, 24, 0.82));
+  text-align: left;
+}
+
+.ana-dw-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ana-dw-btn {
+  font-size: 11.5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(130, 206, 255, 0.28);
+  background: rgba(120, 200, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.ana-dw-btn:hover {
+  background: rgba(120, 200, 255, 0.18);
+  border-color: rgba(103, 212, 255, 0.55);
+}
+
+.ana-dw-btn[data-active="1"] {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  font-weight: 600;
+}
+
+.ana-dw-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ana-dw-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  opacity: 0.88;
+}
+
+.ana-dw-slider input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.ana-dw-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ana-dw-label {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.72;
+  letter-spacing: 0.04em;
+}
+
+.ana-dw-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ana-dw-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(130, 206, 255, 0.3);
+  background: rgba(120, 200, 255, 0.08);
+  color: inherit;
+  font-size: 11.5px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.ana-dw-input:focus {
+  border-color: #38bdf8;
+  background: rgba(120, 200, 255, 0.15);
+}
+
+.ana-dw-input::placeholder {
+  color: inherit;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ana-media-layer,
+  .ana-aurora::before,
+  .ana-aurora::after,
+  .ana-curtain-sigil,
+  div[class*="_composer"] div[class*="_card"]::after {
+    animation: none !important;
+  }
+}
+

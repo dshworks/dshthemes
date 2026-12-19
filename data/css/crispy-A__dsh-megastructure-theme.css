@@ -1,0 +1,330 @@
+/* crispy-A/dsh-megastructure-theme — client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/crispy-A/dsh-megastructure-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ─────────────────────────────────────────────────────────────────────
+   Megastructure art theme — plugin-owned additions
+   Only semantic --dsw-* tokens style UI chrome; literal colors are kept
+   for the emblem, palette chips and ambient artwork.
+   ───────────────────────────────────────────────────────────────────── */
+
+/* ── In-theme atmosphere: a moss-covered lunar gate over a green valley
+   data-phase is also used by the composer contenteditable and creation
+   status spans. Only the conversation root both carries the attribute and
+   contains another phase-bearing node, so this scopes the art to that one
+   painted backdrop and keeps the composer glass clean. */
+body[data-dsh-megastructure] #root [data-phase]:not([contenteditable]):not([role='status']):has([data-phase]) {
+  background-color: var(--dsw-alias-bg-base);
+  background-repeat: no-repeat;
+  background-size: cover, cover, cover, auto, cover;
+  background-position: center top, center, 69% 42%, left bottom, 46% center;
+}
+
+/* ── Whole-shell atmosphere: the same ink / cobalt / lichen light continues
+   into the sidebar and into non-conversation pages, so the portrait does not
+   stop abruptly at the conversation column. */
+body[data-dsh-megastructure] #root > div > div:has(> [data-slot='sidebar']) {
+  background-color: var(--dsw-specific-sidebar-fill);
+  background-image:
+    radial-gradient(ellipse 130% 30% at 30% 0%, rgba(69, 101, 214, 0.22), transparent 72%),
+    radial-gradient(ellipse 120% 26% at 14% 100%, rgba(83, 128, 67, 0.20), transparent 76%);
+  background-repeat: no-repeat;
+}
+
+body[data-dsh-megastructure] #root [data-global-panel] {
+  background-color: var(--dsw-alias-bg-base);
+  background-repeat: no-repeat;
+  background-size: cover, auto, auto, cover;
+  background-position: center top, right top, left bottom, 58% center;
+}
+
+body[data-dsh-megastructure] ::selection {
+  background: rgba(125, 155, 255, 0.34);
+  color: #f5f8ff;
+}
+
+.mg-theme-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.mg-theme-emblem {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 26%, var(--dsw-alias-border-l3));
+  box-shadow: inset 0 0 0 1px rgba(4, 8, 16, 0.32);
+  background: #081126;
+}
+
+.mg-theme-emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mg-theme-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mg-theme-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mg-theme-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mg-theme-title {
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.mg-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 8px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 44%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+  color: var(--dsw-alias-state-success-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+}
+
+.mg-theme-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-success-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary) 16%, transparent);
+}
+
+.mg-theme-desc {
+  margin: 0;
+  max-width: 560px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  text-wrap: pretty;
+}
+
+.mg-theme-strata {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.mg-theme-strata-label {
+  margin-right: 1px;
+  color: var(--dsw-alias-label-caption);
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The host's tertiary/caption tiers are intentionally quiet. On the light
+   fallback this row is still informative UI, so promote its explanatory copy
+   to the host's secondary tier there; contrast stays above 4.5:1. */
+body:not([data-ds-dark-theme]) .mg-theme-kicker,
+body:not([data-ds-dark-theme]) .mg-theme-desc,
+body:not([data-ds-dark-theme]) .mg-theme-strata-label {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.mg-theme-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 0.5px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 0 0 1px rgba(3, 7, 14, 0.25);
+}
+
+.mg-theme-control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-top: 20px;
+}
+
+.mg-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  .mg-theme-switch:hover {
+    background: var(--dsw-alias-interactive-bg-hover-solid);
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+
+.mg-theme-switch:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.mg-theme-switch[aria-checked='true'] {
+  color: var(--dsw-alias-label-primary);
+}
+
+.mg-theme-switch-track {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--dsw-alias-border-l4);
+  transition: background var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+.mg-theme-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dsw-alias-switch-thumb);
+  transition: transform var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    background var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+.mg-theme-switch[aria-checked='true'] .mg-theme-switch-track {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.mg-theme-switch[aria-checked='true'] .mg-theme-switch-thumb {
+  transform: translateX(12px);
+  background: var(--dsw-alias-label-on-color);
+}
+
+@media (max-width: 520px) {
+  .mg-theme-row {
+    flex-wrap: wrap;
+  }
+  .mg-theme-copy {
+    flex-basis: calc(100% - 74px);
+  }
+  .mg-theme-control {
+    padding-top: 0;
+    padding-left: 74px;
+  }
+  .mg-theme-strata {
+    flex-wrap: wrap;
+  }
+  .mg-theme-strata-label {
+    white-space: normal;
+  }
+}
+
+.mg-theme-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 5px 16px 8px;
+  color: var(--dsw-alias-label-caption);
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mg-theme-dock-rule {
+  display: block;
+  width: min(64px, 10vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--dsw-alias-label-caption) 58%, transparent));
+}
+
+.mg-theme-dock-rule:last-child {
+  transform: scaleX(-1);
+}
+
+.mg-theme-dock-mark {
+  flex: none;
+  color: var(--dsw-alias-state-business-primary);
+  display: inline-flex;
+}
+
+.mg-theme-dock-mark svg {
+  display: block;
+}
+
+.mg-theme-beacon {
+  animation: mg-theme-beacon 4.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes mg-theme-beacon {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-theme-switch,
+  .mg-theme-switch-track,
+  .mg-theme-switch-thumb,
+  .mg-theme-beacon {
+    transition: none;
+    animation: none;
+  }
+}

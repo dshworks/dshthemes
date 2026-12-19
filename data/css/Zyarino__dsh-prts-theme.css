@@ -1,0 +1,618 @@
+/* Zyarino/dsh-prts-theme — client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/Zyarino/dsh-prts-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+html[data-prts-theme] body {
+  --dsw-radius-xs: 2px;
+  --dsw-radius-sm: 2px;
+  --dsw-radius-md: 3px;
+  --dsw-radius-lg: 4px;
+  --dsw-radius-xl: 4px;
+  --dsw-radius-panel: 6px;
+}
+html[data-prts-theme='dark'] body { --dsw-elevation-stroke-color: rgba(24, 209, 255, 0.20); }
+html[data-prts-theme='light'] body { --dsw-elevation-stroke-color: rgba(0, 152, 220, 0.24); }
+html[data-prts-theme='dark'] ::selection { background: rgba(24, 209, 255, 0.30); color: #f0f0f0; }
+html[data-prts-theme='light'] ::selection { background: rgba(0, 152, 220, 0.24); color: #1d1f20; }
+
+/* ---------- PRTS chrome: redrawn controls ---------- */
+html[data-prts-theme] body {
+  --prts-accent: #18d1ff;
+  --prts-accent-soft: rgba(24, 209, 255, 0.13);
+  --prts-accent-line: rgba(24, 209, 255, 0.42);
+  --prts-hairline: rgba(255, 255, 255, 0.10);
+  --prts-ink: #eafaff;
+  --prts-cta-bg: linear-gradient(180deg, rgba(24, 209, 255, 0.18), rgba(24, 209, 255, 0.05) 62%, rgba(24, 209, 255, 0.02)), #16171a;
+  --prts-cta-fg: #eafaff;
+  --prts-go-bg: linear-gradient(180deg, #7ee5ff, #18d1ff 55%, #00b4e6);
+  --prts-go-fg: #04161c;
+  --prts-go-line: rgba(24, 209, 255, 0.55);
+}
+html[data-prts-theme='light'] body {
+  --prts-accent: #0098dc;
+  --prts-accent-soft: rgba(0, 152, 220, 0.10);
+  --prts-accent-line: rgba(0, 152, 220, 0.45);
+  --prts-hairline: rgba(29, 31, 32, 0.12);
+  --prts-ink: #ffffff;
+  --prts-cta-bg: linear-gradient(180deg, #1fa9e6, #0098dc);
+  --prts-cta-fg: #ffffff;
+  --prts-go-bg: linear-gradient(180deg, #26a9e4, #0098dc);
+  --prts-go-fg: #ffffff;
+  --prts-go-line: rgba(0, 117, 169, 0.55);
+}
+
+/* every rounded chrome edge goes square */
+html[data-prts-theme] :where(
+  button, [role='button'], [role='tab'], [role='menuitem'],
+  input, textarea, select, kbd,
+  [class*='card'], [class*='dialog'], [class*='popover'],
+  [class*='menu'], [class*='tooltip'], [class*='chip'], [class*='badge']
+) { border-radius: 2px !important; }
+
+html[data-prts-theme] button,
+html[data-prts-theme] [role='button'] {
+  letter-spacing: 0.02em;
+  transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear;
+}
+html[data-prts-theme] button:focus-visible,
+html[data-prts-theme] [role='button']:focus-visible,
+html[data-prts-theme] [role='tab']:focus-visible {
+  outline: 1px solid var(--prts-accent);
+  outline-offset: 2px;
+}
+
+/* New session: a cut-corner CTA plate, not a pill */
+html[data-prts-theme] button[class*='newSession'] {
+  position: relative;
+  border: 1px solid var(--prts-accent-line) !important;
+  background: var(--prts-cta-bg) !important;
+  color: var(--prts-cta-fg) !important;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+html[data-prts-theme] button[class*='newSession']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 52px;
+  height: 2px;
+  background: var(--prts-accent);
+  pointer-events: none;
+}
+html[data-prts-theme] button[class*='newSession']:hover {
+  border-color: var(--prts-accent) !important;
+  box-shadow: inset 0 0 24px rgba(24, 209, 255, 0.18), 0 0 0 1px rgba(24, 209, 255, 0.20);
+}
+html[data-prts-theme] button[class*='newSession']:active { transform: translateY(1px); }
+html[data-prts-theme] [class*='newSessionLabel'] {
+  letter-spacing: 0.14em;
+  font-size: 12.5px;
+  text-transform: uppercase;
+}
+html[data-prts-theme] [class*='newSessionShortcut'] {
+  border: 1px solid var(--prts-hairline);
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-label-tertiary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Toolbar icon buttons: hairline squares */
+html[data-prts-theme] button[class*='iconButton'] {
+  border: 1px solid transparent;
+  border-radius: 2px !important;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-prts-theme] button[class*='iconButton']:hover {
+  border-color: var(--prts-accent-line);
+  background: var(--prts-accent-soft);
+  color: var(--prts-ink);
+}
+
+/* Sidebar rows: hover wash plus a 2px accent bar when active */
+html[data-prts-theme] [class*='panelRow']:hover,
+html[data-prts-theme] [class*='panelEntry']:hover { background: var(--prts-accent-soft); }
+html[data-prts-theme] [class*='panelEntryActive'],
+html[data-prts-theme] [class*='panelRow'][aria-expanded='true'] {
+  box-shadow: inset 2px 0 0 var(--prts-accent);
+  background: var(--prts-accent-soft);
+}
+
+/* Primary / send buttons: chamfered cyan plate with dark glyph */
+html[data-prts-theme] button[class*='primary'] {
+  background: var(--prts-go-bg) !important;
+  color: var(--prts-go-fg) !important;
+  border: 1px solid var(--prts-go-line) !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  box-shadow: 0 2px 12px rgba(24, 209, 255, 0.22);
+}
+html[data-prts-theme] button[class*='primary']:hover:not(:disabled) { filter: brightness(1.08); }
+html[data-prts-theme] button[class*='primary']:disabled { filter: grayscale(0.35) brightness(0.9); }
+
+/* Add / select affordances in the composer */
+html[data-prts-theme] button[class*='add'] {
+  border-radius: 2px !important;
+  border: 1px solid var(--prts-hairline) !important;
+  background: transparent !important;
+  color: var(--dsw-alias-label-secondary) !important;
+}
+html[data-prts-theme] button[class*='add']:hover {
+  border-color: var(--prts-accent-line) !important;
+  color: var(--prts-ink) !important;
+  background: var(--prts-accent-soft) !important;
+}
+html[data-prts-theme] kbd {
+  border: 1px solid var(--prts-hairline);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 1px 5px;
+  font-size: 10.5px;
+}
+
+/* Tabs, menus, sidebar chrome */
+html[data-prts-theme] [role='tab'][aria-selected='true'] {
+  color: var(--prts-accent);
+  box-shadow: inset 0 -2px 0 var(--prts-accent);
+}
+html[data-prts-theme] [role='menuitem']:hover,
+html[data-prts-theme] [role='menuitemcheckbox']:hover,
+html[data-prts-theme] [role='option']:hover {
+  background: var(--prts-accent-soft);
+}
+html[data-prts-theme] [class*='topStrip'] {
+  border-bottom: 1px solid var(--prts-hairline);
+  box-shadow: 0 1px 0 rgba(24, 209, 255, 0.14);
+}
+html[data-prts-theme] [class*='footArea'],
+html[data-prts-theme] [class*='settingsArea'] {
+  border-top: 1px solid var(--prts-hairline);
+}
+html[data-prts-theme] [class*='older'] button {
+  border: 1px solid var(--prts-hairline);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-prts-theme] [class*='older'] button:hover {
+  border-color: var(--prts-accent-line);
+  color: var(--prts-ink);
+}
+html[data-prts-theme] ::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  background: var(--dsw-alias-scrollbar-bg-l1);
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+html[data-prts-theme] ::-webkit-scrollbar-thumb:hover {
+  background: var(--prts-accent-line);
+  background-clip: content-box;
+}
+
+/* Header controls + inline chips */
+html[data-prts-theme] header button,
+html[data-prts-theme] [data-conversation-header-leading] button {
+  border-radius: 2px !important;
+}
+html[data-prts-theme] header button:hover,
+html[data-prts-theme] [data-conversation-header-leading] button:hover {
+  box-shadow: inset 0 0 0 1px var(--prts-accent-line);
+}
+html[data-prts-theme] [class*='select'] {
+  border-radius: 2px !important;
+}
+html[data-prts-theme] kbd {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The PRTS theme row in Settings > General */
+.dsh-prts-row { display: flex; flex-direction: column; gap: 10px; }
+.dsh-prts-row__head { display: flex; align-items: baseline; gap: 8px; }
+.dsh-prts-row__title { color: var(--dsw-alias-label-primary); font-size: 14px; font-weight: 500; }
+.dsh-prts-row__tag {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dsh-prts-row__cubes { display: flex; flex-wrap: wrap; gap: 8px; }
+.dsh-prts-cube {
+  align-items: flex-start;
+  appearance: none;
+  background: var(--dsw-alias-bg-layer-2);
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 104px;
+  padding: 10px 12px 9px;
+  text-align: left;
+  transition: background var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+.dsh-prts-cube:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.dsh-prts-cube.is-selected {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-interactive-bg-hover-accent);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-prts-cube__mark {
+  width: 100%;
+  height: 3px;
+  margin-bottom: 6px;
+  background: var(--dsw-alias-border-l2);
+}
+.dsh-prts-cube.is-selected .dsh-prts-cube__mark { background: var(--dsw-alias-brand-primary); }
+.dsh-prts-cube__label { font-size: 13px; font-weight: 500; }
+.dsh-prts-cube__hint { color: var(--dsw-alias-label-caption); font-size: 11px; }
+.dsh-prts-row__foot {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+/* ---------- PRTS Progress: timeline meters ---------- */
+/* Spec lifted from prts-design packages/css/src/components/progress.css:
+   flat track (--ak-bg-surface-3), square 8px meter, accent fill, optional
+   -45deg stripe reserve, .ak-progress-label typography. */
+html[data-prts-theme] body {
+  --prts-meter-track: #22262a;
+  --prts-meter-edge: rgba(255, 255, 255, 0.12);
+  --prts-meter-stripe: rgba(0, 0, 0, 0.24);
+  --prts-meter-label: #8d8d8d;
+}
+html[data-prts-theme='light'] body {
+  --prts-meter-track: #e3e7ea;
+  --prts-meter-edge: rgba(29, 31, 32, 0.14);
+  --prts-meter-stripe: rgba(0, 0, 0, 0.13);
+  --prts-meter-label: #626262;
+}
+
+/* .ak-progress — flat track, square ends, hairline instead of a 0.5px border */
+html[data-prts-theme] .timeline-progress {
+  --prts-meter-fill: var(--dsw-alias-brand-primary);
+  height: 8px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--prts-meter-track) !important;
+  box-shadow: inset 0 0 0 1px var(--prts-meter-edge);
+  overflow: hidden;
+}
+html[data-prts-theme] .timeline-progress > span,
+html[data-prts-theme] .timeline-progress[data-segmented] > [data-part] {
+  border-radius: 0 !important;
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms linear !important;
+}
+
+/* .ak-progress::before — plain meter fills flat with the accent */
+html[data-prts-theme] .timeline-progress:not([data-segmented]) > span {
+  background: var(--prts-meter-fill) !important;
+}
+
+/* .ak-progress--stripes — queued work reads as a striped reserve */
+html[data-prts-theme] .timeline-progress[data-segmented] > [data-part='pending'] {
+  background-color: var(--prts-meter-track) !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    var(--prts-meter-stripe) 4px 8px
+  ) !important;
+}
+html[data-prts-theme] .timeline-progress[data-segmented] > [data-part='blocked'] {
+  background-color: var(--prts-meter-track) !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 3px,
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 34%, transparent) 3px 6px
+  ) !important;
+}
+
+/* .ak-progress--segmented > i + i { gap } — hairline seams keep 100% exact */
+html[data-prts-theme] .timeline-progress[data-segmented] > [data-part] + [data-part] {
+  box-shadow: inset 1px 0 0 var(--prts-meter-track);
+}
+html[data-prts-theme] .timeline-progress:focus-visible {
+  outline: 1px solid var(--prts-accent);
+  outline-offset: 3px;
+}
+
+/* the sheen becomes a scan line rather than a gloss */
+html[data-prts-theme] :is(
+  .timeline-progress > [data-flow='true'],
+  .timeline-progress:not([data-segmented])[data-status='active'] > span
+):after {
+  background: linear-gradient(
+    100deg,
+    transparent 26%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 74%
+  ) !important;
+}
+
+/* .ak-progress-label — 600 label type, muted, percent in tabular numerals */
+html[data-prts-theme] .timeline-dock-bar {
+  border-radius: 2px !important;
+  letter-spacing: 0.02em;
+}
+html[data-prts-theme] .timeline-dock-title {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+html[data-prts-theme] .timeline-dock-percent {
+  font-family: var(--dsw-font-family-brand, inherit);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, var(--prts-meter-label));
+  font-variant-numeric: tabular-nums;
+}
+html[data-prts-theme] .timeline-dock-action {
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 2px !important;
+  color: var(--dsw-alias-label-secondary);
+}
+html[data-prts-theme] .timeline-dock-action:hover:not(:disabled) {
+  border-color: var(--prts-accent-line);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* .ak-progress--sm — the inline meter on task rows */
+html[data-prts-theme] .timeline-task .timeline-progress {
+  height: 4px;
+  box-shadow: none;
+}
+
+/* ---------- PRTS Dialog & Menu: surfaces, rails, headers ---------- */
+/* Specs lifted from prts-design components/{dialog,dropdown,panel}.css:
+   surface fill + 1px border + shadow-lg; head/foot split by hairlines with a
+   short accent stub; menu items 7px/14px rows with a 2px left rail that lights
+   up on hover; overlays dim with a 2px blur. */
+:root,
+html[data-prts-theme] body {
+  --prts-scrim: rgba(6, 8, 10, 0.62);
+  --prts-menu-fill: var(--dsw-alias-bg-layer-1);
+  --prts-menu-hover: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  --prts-menu-border: var(--dsw-alias-border-l2);
+  --prts-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* .ak-menu — square card, hairline border, flat top padding for the caption */
+[role='menu'],
+[role='listbox'] {
+  --dsw-menu-surface-fill: var(--prts-menu-fill);
+  padding: 4px 0 0;
+  border: 1px solid var(--prts-menu-border);
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: none;
+}
+[role='menu'] > div:first-child,
+[role='listbox'] > div:first-child {
+  border-radius: 0 !important;
+  backdrop-filter: none;
+}
+
+/* .ak-menu__item — 2px rail stays transparent until hover / current */
+[role='menuitem'],
+[role='menuitemradio'],
+[role='menuitemcheckbox'],
+[role='option'] {
+  border-left: 2px solid transparent;
+  border-radius: 0 !important;
+  padding: 7px 14px;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-primary);
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear;
+}
+[role='menuitem']:hover,
+[role='menuitem']:focus-visible,
+[role='menuitemradio']:hover,
+[role='menuitemradio']:focus-visible,
+[role='menuitemcheckbox']:hover,
+[role='menuitemcheckbox']:focus-visible,
+[role='option']:hover,
+[role='option']:focus-visible,
+[role='menuitem'][data-highlighted],
+[role='option'][data-highlighted] {
+  background: var(--prts-menu-hover) !important;
+  border-left-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-primary);
+  outline: none;
+}
+[role='menuitem'][aria-checked='true'],
+[role='menuitemradio'][aria-checked='true'],
+[role='menuitemcheckbox'][aria-checked='true'],
+[role='option'][aria-selected='true'] {
+  color: var(--dsw-alias-brand-primary);
+  border-left-color: var(--dsw-alias-brand-primary);
+}
+[role='menuitem'][aria-disabled='true'],
+[role='option'][aria-disabled='true'] {
+  color: var(--dsw-alias-label-tertiary);
+  border-left-color: transparent;
+  background: none !important;
+}
+[role='menu'] [role='separator'],
+[role='listbox'] [role='separator'] {
+  height: 1px;
+  margin: 4px 0;
+  border: 0;
+  background: var(--dsw-alias-border-l1);
+}
+[role='menu'] [role='menuitem'] > span:first-child,
+[role='menu'] [role='menuitem'] > svg:first-child {
+  color: var(--dsw-alias-label-tertiary);
+  flex: none;
+}
+[role='menu'] [role='menuitem']:hover > span:first-child,
+[role='menu'] [role='menuitem']:hover > svg:first-child {
+  color: var(--dsw-alias-brand-primary);
+}
+[role='menu'] [role='menuitem'] > span:last-child {
+  letter-spacing: 0.01em;
+}
+
+/* .ak-dialog — square plate, 1px hairline, accent stub on the top edge */
+[role='dialog'][aria-modal='true'],
+[role='alertdialog'] {
+  border: 1px solid var(--prts-menu-border);
+  border-radius: 0 !important;
+  background-color: var(--dsw-alias-bg-layer-1);
+  background-image: linear-gradient(
+    to right,
+    var(--dsw-alias-brand-primary) 0 84px,
+    transparent 84px
+  );
+  background-repeat: no-repeat;
+  background-position: top left;
+  background-size: 100% 2px;
+  box-shadow: var(--prts-dialog-shadow);
+}
+/* .ak-dialog::backdrop — dim once, blur 2px, no colour cast */
+[role='presentation']:has(> [role='dialog'][aria-modal='true']) > [aria-hidden='true'] {
+  background: var(--prts-scrim);
+  backdrop-filter: blur(2px);
+}
+dialog[open] {
+  border: 1px solid var(--prts-menu-border);
+  border-radius: 0;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: var(--prts-dialog-shadow);
+}
+dialog[open]::backdrop {
+  background: var(--prts-scrim);
+  backdrop-filter: blur(2px);
+}
+
+/* settings-style dialogs: nav cells become PRTS list rows with the same rail */
+[role='dialog'] nav button {
+  border-radius: 0 !important;
+  border-left: 2px solid transparent;
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear;
+}
+[role='dialog'] nav button:hover {
+  background: var(--prts-menu-hover);
+}
+[role='dialog'] nav button[aria-current='true'] {
+  color: var(--dsw-alias-brand-primary);
+  border-left-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+}
+[role='dialog'] nav button[aria-current='true'] span {
+  color: inherit;
+}
+/* Dialog surfaces: SettingsRoot portals {overlay, panel} beside #root and the
+   panel paints itself with --dsw-alias-bg-layer-2. That token always resolves,
+   yet an overlay can still come up in the opposite palette when the host paints
+   its box before the skin settles. Literal skin colours keep the panel, its
+   rail and its mask on the PRTS palette no matter who wrote the token first. */
+html[data-prts-theme='dark'] [role='dialog'][data-shortcut-modal='settings'],
+html[data-prts-theme='dark'] [role='dialog'][data-shortcut-modal='settings'] [class*='panel'] {
+  background-color: #232425 !important;
+  color: #f0f0f0;
+}
+html[data-prts-theme='light'] [role='dialog'][data-shortcut-modal='settings'] {
+  background-color: #f5f5f5 !important;
+  color: #1d1f20;
+}
+html[data-prts-theme] [data-shortcut-modal='settings'] nav,
+html[data-prts-theme] [data-shortcut-modal='settings'] > div {
+  background-color: transparent !important;
+}
+html[data-prts-theme='dark'] [role='presentation'] > [aria-hidden='true'] {
+  background: rgba(6, 8, 10, 0.62) !important;
+  backdrop-filter: blur(2px);
+}
+html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
+  background: rgba(15, 15, 16, 0.42) !important;
+  backdrop-filter: blur(2px);
+}
+
+
+/* Switches follow prts-design form.css: a square 40x22 track, a 16x16 white
+   square knob sitting 3px in from the edge, and the knob travelling exactly
+   18px when checked. Off is neutral-500, on is the in-game toggle blue. */
+[role='switch'],
+input[type='checkbox'][role='switch'] {
+  box-sizing: border-box !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #626262 !important;
+  box-shadow: none !important;
+  position: relative !important;
+  display: inline-block !important;
+  flex: none !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+  transition: background 120ms linear !important;
+}
+
+[role='switch'][aria-checked='true'],
+[role='switch'][data-state='checked'],
+input[type='checkbox'][role='switch']:checked {
+  background: #0075a9 !important;
+}
+
+[role='switch']:disabled,
+[role='switch'][aria-disabled='true'] {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+[role='switch'] > * {
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: transform 120ms ease !important;
+}
+
+[role='switch'][aria-checked='true'] > *,
+[role='switch'][data-state='checked'] > * {
+  transform: translateX(18px) !important;
+}
+
+/* Implementations that paint the knob with a pseudo element instead. */
+[role='switch']:not(:has(> *))::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  transition: transform 120ms ease !important;
+}
+
+[role='switch'][aria-checked='true']:not(:has(> *))::before,
+[role='switch'][data-state='checked']:not(:has(> *))::before {
+  transform: translateX(18px) !important;
+}
+
+/* The built-in appearance block is hidden while this skin is active. */
+[data-prts-hidden] { display: none !important; }

@@ -1,0 +1,168 @@
+/* lixinyue1218/dsh-theme-four-gentlemen — client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/lixinyue1218/dsh-theme-four-gentlemen/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+html[data-pi-theme="mei"] { --pi-photo-opacity: 0.12; }
+      html[data-pi-theme="lan"] { --pi-photo-opacity: 0.18; }
+      html[data-pi-theme="zhu"] { --pi-photo-opacity: 0.18; }
+      html[data-pi-theme="ju"] { --pi-photo-opacity: 0.12; --pi-photo-position: right bottom; }
+
+      /* 纸上的记号：同一个基色（凹槽）+ 同一个强调色，只有浓度不同 */
+      body[data-pi-theme] {
+        --pi-note: color-mix(in srgb, var(--pi-accent) 8%, var(--dsw-alias-bg-layer-2));
+        --pi-note-strong: color-mix(in srgb, var(--pi-accent) 26%, var(--dsw-alias-bg-layer-2));
+      }
+
+      body[data-pi-theme="mei"] { --pi-accent: #A6402C; --pi-accent-fg: #FBF7EF; }
+      body[data-pi-theme="lan"] { --pi-accent: #3B5A45; --pi-accent-fg: #F9FBF5; }
+      body[data-pi-theme="zhu"] { --pi-accent: #2F6B5C; --pi-accent-fg: #F7FBF8; }
+      /* 菊的泥金对绢褐纸底只有 4.06:1，当 12px 小字用偏紧；压深一档到 4.68:1，
+         色相仍是泥金的 40°，只动明度，不动族。 */
+      body[data-pi-theme="ju"] { --pi-accent: #835F1A; --pi-accent-fg: #FBF2E3; }
+
+      /* 深色下把强调色提亮一档，压在夜纸上才不发闷。兰、竹、菊直接取各自
+         深色盘里已有的那一档（和浅色一样：强调色就是本主题的"叶/釉/金"），
+         不新增颜色；只有梅要另做一档朱砂，因为它的强调色在浅色盘里是朱，
+         深色盘里那个 #8CBCA5 是青，不是一家。 */
+      body[data-ds-dark-theme][data-pi-theme="mei"] { --pi-accent: #D4734F; --pi-accent-fg: #17140F; }
+      body[data-ds-dark-theme][data-pi-theme="lan"] { --pi-accent: #8FB59A; --pi-accent-fg: #0F130F; }
+      body[data-ds-dark-theme][data-pi-theme="zhu"] { --pi-accent: #7FB5A4; --pi-accent-fg: #0E1614; }
+      body[data-ds-dark-theme][data-pi-theme="ju"] { --pi-accent: #C9A227; --pi-accent-fg: #100B07; }
+    
+
+
+      /* ── 统一颜色（不受开关影响）：品牌标与第三方插件的自有配色 ── */
+      /* 字标与角标走墨；鲸保持矢量原本的颜色，不再点朱 */
+      :is([class$="_brand"], [class*="_brand "]) svg,
+      :is([class$="_brandName"], [class*="_brandName "]) svg { color: var(--dsw-alias-label-primary) !important; }
+
+      /* 代码块：shiki 的默认底是纯白，压在纸上会跳出来。改成凹槽纸色，正文墨色 */
+      pre.shiki,
+      pre.shiki.css-variables {
+        --shiki-background: var(--dsw-alias-bg-layer-2) !important;
+        --shiki-foreground: var(--dsw-alias-label-primary) !important;
+      }
+      /* 代码外框（含语言标签那一条）跟凹槽同色，别比纸面更亮 */
+      div:has(> pre.shiki) {
+        background: var(--dsw-alias-bg-layer-2) !important;
+      }
+
+      /* 代码块标题条（语言 + 复制）与正文同色 */
+      [data-code-block-banner] {
+        background-color: var(--dsw-alias-bg-layer-2) !important;
+      }
+
+      /* 行内代码：和代码块、文件卡同一个凹槽色，不再掺强调色 */
+      code:not(pre code) {
+        background: var(--dsw-alias-bg-layer-2) !important;
+        color: var(--dsw-alias-label-primary) !important;
+      }
+        background: transparent !important;
+      }
+      [data-changed-files] {
+        background: var(--dsw-alias-bg-layer-2) !important;
+        border-color: var(--dsw-alias-border-l1) !important;
+        box-shadow: none !important;
+      }
+
+      /* 用户消息气泡：纸上的一道手迹——底取主题强调色的极淡混调，加一道同色发丝边；
+         用 :has() 锚住用户文本槽，避免误伤助手消息或引用块 */
+      [data-message-bubble]:has([data-slot^="conversation.user"]) {
+        background: var(--pi-note) !important;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pi-accent) 22%, transparent);
+        color: var(--dsw-alias-label-primary) !important;
+      }
+
+      /* Remote 面板：蓝框蓝字收成墨线次要色，连子元素一起压 */
+      [class*="dshRemote"] { color: var(--dsw-alias-label-secondary) !important; }
+      [class*="dshRemote"] * { color: var(--dsw-alias-label-secondary) !important; }
+      [class*="dshRemoteSidebarEntry"],
+      [class*="dshRemoteModeButton"] {
+        background: transparent !important;
+        border-color: var(--dsw-alias-border-l1) !important;
+      }
+
+      /* 费用药丸：白底白字收成纸底墨字 */
+      [class*="cm-stat-entry"],
+      [class*="cm-bbox"],
+      [class*="cm-bal-amt"],
+      [class*="cm-num"] {
+        color: var(--dsw-alias-label-secondary) !important;
+        border-color: var(--dsw-alias-border-l1) !important;
+        background: transparent !important;
+      } color: color-mix(in srgb, var(--dsw-alias-label-primary) 68%, transparent); } font-family: var(--pi-kai, KaiTi, serif) !important; letter-spacing: 0.05em; } font-family: var(--pi-kai, serif) !important; font-size: 12px; letter-spacing: 0.16em; display: inline-flex; align-items: center; gap: 6px; } content: ""; width: 4px; height: 4px; border-radius: 1px; background: var(--pi-accent); }
+        background: linear-gradient(90deg, color-mix(in srgb, var(--pi-accent) 9%, transparent), transparent 68%) !important;
+        box-shadow: inset 2px 0 0 var(--pi-accent);
+      } font-weight: 600 !important; color: var(--dsw-alias-label-primary) !important; } color: var(--pi-accent) !important; } color: var(--dsw-alias-label-secondary) !important; }
+        background: transparent !important;
+        border: 1px solid color-mix(in srgb, var(--pi-accent) 50%, transparent) !important;
+        color: var(--pi-accent) !important;
+        box-shadow: none !important;
+      } color: var(--pi-accent); }
+        color: var(--pi-accent) !important;
+        box-shadow: inset 0 -2px 0 var(--pi-accent);
+      } background-color: transparent !important; } font-family: var(--pi-fh, var(--pi-fb, serif)) !important; font-weight: 600; letter-spacing: 0.02em; }
+        background: var(--pi-accent) !important;
+        color: var(--pi-accent-fg) !important;
+        border-color: transparent !important;
+      }
+    
+
+
+      :root {
+        --pi-photo-size: cover;
+        --pi-photo-position: center top;
+        --pi-photo-opacity: 0.12;
+      }
+      html[data-pi-photo="off"] { --pi-photo: none; }
+
+      /* 代码高亮：shiki 的 css-variables 主题把着色都交给 --shiki-token-* 变量，
+         所以不碰组件、只换变量。三族收口：朱＝关键字，青＝字符串/函数/链接，
+         金＝常量/参数，注释与标点退回墨色层次。颜色全部引用主题 token，
+         深浅两套自动跟着走，不需要再写一遍深色。 */
+      body[data-pi-theme],
+      body[data-ds-dark-theme][data-pi-theme] {
+        --shiki-background: var(--dsw-alias-bg-layer-2);
+        --shiki-foreground: var(--dsw-alias-label-primary);
+        --shiki-token-keyword: var(--pi-accent);
+        --shiki-token-string: var(--dsw-alias-brand-primary);
+        --shiki-token-string-expression: color-mix(in srgb, var(--dsw-alias-brand-primary) 74%, var(--dsw-alias-label-primary));
+        --shiki-token-function: color-mix(in srgb, var(--dsw-alias-brand-primary) 82%, var(--pi-accent));
+        --shiki-token-link: color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, var(--pi-accent));
+        --shiki-token-constant: var(--dsw-alias-state-warn-primary);
+        --shiki-token-parameter: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary));
+        --shiki-token-comment: var(--dsw-alias-label-secondary);
+        --shiki-token-punctuation: color-mix(in srgb, var(--dsw-alias-label-primary) 62%, transparent);
+      } background: color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent); }
+      * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-border-l2) transparent; }
+      html { -webkit-font-smoothing: antialiased; }
+
+      /* 正文：整套界面的底子 */
+      html[data-pi-fb]:not([data-pi-fb="system"]) body,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body * { font-family: var(--pi-fb) !important; }
+      html[data-pi-fb]:not([data-pi-fb="system"]) body { letter-spacing: 0.012em; }
+
+      /* 标题 */
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h1,
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h2,
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h3,
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h4,
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h5,
+      html[data-pi-fh]:not([data-pi-fh="inherit"]) body h6 { font-family: var(--pi-fh) !important; letter-spacing: 0; }
+
+      /* 控件：按钮、输入、下拉 */
+      html[data-pi-fu]:not([data-pi-fu="inherit"]) body button,
+      html[data-pi-fu]:not([data-pi-fu="inherit"]) body input,
+      html[data-pi-fu]:not([data-pi-fu="inherit"]) body select,
+      html[data-pi-fu]:not([data-pi-fu="inherit"]) body textarea { font-family: var(--pi-fu) !important; letter-spacing: 0; }
+
+      /* 等宽：代码永远等宽 */
+      html[data-pi-fb]:not([data-pi-fb="system"]) body pre,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body pre *,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body code,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body code *,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body kbd,
+      html[data-pi-fb]:not([data-pi-fb="system"]) body samp { font-family: var(--pi-mono) !important; letter-spacing: 0 !important; }
+
+      /* 装饰件恒用楷体 */
+      html[data-pi-fb] body .pi-kai,
+      html[data-pi-fb] body .pi-kai * { font-family: var(--pi-kai) !important; }

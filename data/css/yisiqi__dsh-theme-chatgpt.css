@@ -1,0 +1,631 @@
+/* yisiqi/dsh-theme-chatgpt — client.js
+   fetched 2026-12-19 from https://raw.githubusercontent.com/yisiqi/dsh-theme-chatgpt/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+.dshds-root {
+  --dsh-sidebar-inline-padding: 8px;
+  --dsh-sidebar-row-padding: 12px;
+  --dsh-sidebar-label-gap: 6px;
+  --dsh-sidebar-paint-inset: 3px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+}
+html[data-platform='darwin'] .dshds-root {
+  background: transparent;
+}
+.dshds-dragStrip {
+  flex: none;
+  width: 100%;
+  height: 40px;
+  -webkit-app-region: drag;
+}
+/* Non-Home pages have no sidebar column, so the 42px transparent band above
+   the white sheet belongs to the frame's centre column, which is not a drag
+   row. This overlay restores window dragging there. It is mounted only while
+   the right panel's track is closed: an open right panel owns the top-right
+   corner (its tab strip is its own drag row, and a fixed overlay above it
+   would swallow the tab clicks). */
+html[data-platform='darwin'] .dshds-topDrag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  z-index: 14;
+  display: none;
+  -webkit-app-region: drag;
+}
+html[data-platform='darwin'] div[data-rightbar-collapsed] .dshds-topDrag {
+  display: block;
+}
+/* Native fullscreen has no traffic lights and no window rounding; the band is
+   plain content there and must stay clickable. */
+html[data-platform='darwin'][data-fullscreen] .dshds-topDrag {
+  display: none;
+}
+.dshds-body {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.dshds-rail {
+  position: relative;
+  flex: 0 0 56px;
+  width: 56px;
+  min-width: 56px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 8px 8px;
+  background: transparent;
+  border-right: none;
+}
+.dshds-fixedRail {
+  position: fixed;
+  /* Start where the inline rail starts: right below the 40px drag strip.
+     The brand's own 12px top margin then gives the same 52px brand box as Home. */
+  top: 40px;
+  bottom: 0;
+  left: 0;
+  height: auto;
+  z-index: 18;
+  background: transparent;
+  border-right: none;
+}
+/* Outside macOS vibrancy the host paints the whole sidebar column with the
+   opaque sidebar fill. Let the frame ground show behind the primary rail so
+   it stays the most transparent layer; the session list paints its own tint. */
+html:not([data-platform='darwin']) div:has(> [data-slot='sidebar']) {
+  background: transparent;
+}
+/* Reserve the width of the fixed rail so pages with their own left column
+   (such as the Review list) never slide underneath it. */
+html[data-dshds-fixed-rail] div:has(> [data-slot='main']) {
+  margin-left: 56px;
+}
+/* The host eases grid-template-columns over 0.3s whenever the sidebar
+   presentation flips (Home <-> a global panel). Our 56px reservation for the
+   fixed rail flips in the same commit, but without a matching ease the main
+   sheet would jump by the rail width and, on the way back to Home, travel
+   from x=0 (under the rail) to the expanded column. Ease margin-left on the
+   same token and curve so the conversation's left edge always tracks the
+   animated column: 280 <-> 56 instead of 280 <-> 0 <-> 280. */
+div:has(> [data-slot='main']) {
+  transition: margin-left var(--ds-transition-duration-slow, 0.3s) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  div:has(> [data-slot='main']) {
+    transition: none;
+  }
+}
+.dshds-brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 12px 0 10px;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--dsw-alias-label-primary);
+}
+.dshds-navButton:focus-visible,
+.dshds-newSession:focus-visible,
+.dshds-leadingButton:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));
+  outline-offset: 2px;
+}
+.dshds-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dshds-navScroll {
+  flex: 1;
+  min-height: 0;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 0 8px 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.dshds-navScroll::-webkit-scrollbar {
+  display: none;
+}
+.dshds-navButton {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.dshds-navButton:hover {
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent));
+  color: var(--dsw-alias-label-primary);
+}
+.dshds-navButton[aria-current='page'] {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+.dshds-navButton[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--dsw-alias-brand-primary);
+}
+.dshds-divider {
+  flex: none;
+  width: 22px;
+  height: 1px;
+  margin: 5px 0;
+  background: var(--dsw-alias-border-l1);
+}
+.dshds-railBottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.dshds-footSlot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  color: var(--dsw-alias-label-secondary);
+}
+.dshds-footSlot > * {
+  max-width: 100%;
+}
+.dshds-panelIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+.dshds-panelTrailing {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+.dshds-panelTrailing:empty {
+  display: none;
+}
+.dshds-tooltip {
+  position: fixed;
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 3px 7px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-tooltip-bg, var(--dsw-alias-bg-overlay));
+  color: var(--dsw-alias-tooltip-label, var(--dsw-alias-label-primary));
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+  -webkit-app-region: no-drag;
+  animation: dshds-tooltip-in 120ms var(--ds-ease-in-out, ease);
+}
+@keyframes dshds-tooltip-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshds-tooltip { animation: none; }
+}
+html[data-platform] .dshds-tooltip {
+  color: var(--dsw-alias-tooltip-label, var(--dsw-alias-label-primary));
+}
+.dshds-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 6px 6px;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-md, 12px) 0 0 var(--dsw-radius-md, 12px);
+  color: var(--dsw-alias-label-primary);
+  /* Session list sheet: white at 32% opacity. */
+  background: rgb(255 255 255 / 32%);
+}
+/* Extra breathing room below the window-chrome controls. The rail itself
+   stays put; only the workspace/Session sheet shifts down. */
+html[data-platform='darwin'] .dshds-panel {
+  margin-top: 2px;
+}
+/* Glass tuning: the host's macOS sidebar tint is about 39% opaque in light
+   and 50% in dark. A thinner tint of the same fill/blue mix lets the window
+   vibrancy show the desktop more clearly. This token is used only by this
+   plugin's glass rules below; fullscreen and Reduce Transparency find their
+   opaque / 90% fallbacks further down. */
+html[data-platform='darwin'] body {
+  --dshds-glass-tint: color-mix(in srgb, color-mix(in srgb, var(--dsw-specific-sidebar-fill) 97%, rgb(122 155 240)) 8%, transparent);
+}
+html[data-platform='darwin'] body[data-ds-dark-theme] {
+  --dshds-glass-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 14%, transparent);
+}
+
+/* macOS: the sidebar column and the Home header share one fixed glass fill,
+   so both sides of the seam resolve to exactly the same material instead of
+   two differently-scaled gradients. */
+html[data-platform='darwin'] div:has(> [data-slot='sidebar']) {
+  background: var(--dshds-glass-tint, transparent) !important;
+}
+html[data-platform='darwin'][data-fullscreen] div:has(> [data-slot='sidebar']) {
+  background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) !important;
+}
+/* macOS non-Home global panels: keep the same glass rail and 42px top band
+   as Home. The page itself sits in a white sheet from 42px down with the
+   same rounded left corners as Home's session-list sheet, while the left
+   56px rail seat and the top band stay transparent. */
+html[data-platform='darwin'][data-dshds-fixed-rail] div:has(> div[data-global-panel]) {
+  background: var(--dshds-glass-tint, transparent) !important;
+  border-left: none;
+}
+html[data-platform='darwin'][data-dshds-fixed-rail] div[data-global-panel]:has(> [data-slot='main']) {
+  margin-top: 42px;
+  background: var(--dsw-alias-bg-base) !important;
+  border-radius: var(--dsw-radius-md, 12px) 0 0 var(--dsw-radius-md, 12px);
+  overflow: hidden;
+}
+/* The host's 48px frame clearance pads each entry page's header so it clears
+   the window chrome when the sidebar is collapsed. In our layout the white
+   sheet already starts 42px down, so that extra clearance stacks on top and
+   pushes the page title far into the sheet. Trim it to 8px for the Plugins,
+   Schedule and Code Review pages so their titles and leading content sit
+   20px higher than the previous 28px override (40px total trim from 48px). */
+html[data-platform='darwin'][data-dshds-fixed-rail] [data-global-panel] [data-plugin-panel],
+html[data-platform='darwin'][data-dshds-fixed-rail] [data-global-panel] [data-testid='task-manager-page'],
+html[data-platform='darwin'][data-dshds-fixed-rail] [data-global-panel] [data-forge-review-page] {
+  --dsh-frame-top-clearance: 8px;
+}
+html[data-platform='darwin'][data-fullscreen][data-dshds-fixed-rail] div:has(> div[data-global-panel]) {
+  background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-platform='darwin'][data-dshds-fixed-rail] div:has(> div[data-global-panel]) {
+    background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent) !important;
+  }
+}
+/* macOS Home conversation: only the title row is glass. The tabs row and
+   transcript live in one straight-edged white sheet starting at 42px, raised
+   10px from the previous 52px. The conversation header's top padding is
+   reduced from 10px to 5px. */
+html[data-platform='darwin'] div:has(> div > [data-slot='main']):has([data-conversation-content]) {
+  background: transparent;
+  border-left: none;
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header'])::before {
+  content: '';
+  position: absolute;
+  top: 42px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--dsw-alias-bg-base);
+  pointer-events: none;
+}
+/* When the sidebar is collapsed the conversation sheet meets the 56px rail
+   directly (like a non-Home panel's white sheet), so round the two exposed
+   left corners the same way. */
+html[data-platform='darwin'] div[data-sidebar-collapsed] div[data-phase]:has(> [data-slot='conversation.header'])::before {
+  border-radius: var(--dsw-radius-md, 12px) 0 0 var(--dsw-radius-md, 12px);
+}
+/* The composer seat paints a white gradient over the sheet's bottom strip; in
+   this collapsed state it has to honour the same bottom-left rounding or it
+   squares off the corner again. */
+html[data-platform='darwin'] div[data-sidebar-collapsed] div[data-phase]:has(> [data-slot='conversation.header']) .kiGsTW_composerSeat {
+  border-bottom-left-radius: var(--dsw-radius-md, 12px);
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag] {
+  min-height: 76px;
+  padding-top: 5px;
+  border-bottom: none;
+  background: linear-gradient(to bottom,
+    var(--dshds-glass-tint, var(--dsw-specific-sidebar-fill)) 0,
+    var(--dshds-glass-tint, var(--dsw-specific-sidebar-fill)) 42px,
+    transparent 42px);
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag] div:has(> [data-conversation-tabs]) {
+  margin-top: 15px;
+}
+/* Header title cluster micro-adjustment (matches the shipped
+   ConversationRoot.module.css titleCluster inside the session header). */
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag] div:has(> nav),
+html[data-platform='darwin'] .kiGsTW_titleCluster {
+  margin-left: -25px;
+  padding-top: 10px;
+}
+html[data-platform='darwin'] .kiGsTW_tabs {
+  margin-top: 15px;
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag]:not(:has([data-conversation-tabs])) {
+  padding-bottom: 16px;
+}
+html[data-platform='darwin'][data-fullscreen] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag] {
+  background: linear-gradient(to bottom,
+    var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) 0,
+    var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) 42px,
+    transparent 42px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-platform='darwin'] div:has(> [data-slot='sidebar']) {
+    background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent) !important;
+  }
+  html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) header[data-window-drag] {
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent) 0,
+      color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent) 42px,
+      transparent 42px);
+  }
+}
+html[data-platform='darwin'] div[data-phase]:has(> [data-slot='conversation.header']) [data-conversation-content] {
+  background: transparent;
+}
+/* macOS right sidebar: mirror the conversation's glass sheet. The tab chips
+   and the top-right panel controls stay in the transparent, tinted strip.
+   The white body starts at the same 42px top edge as the conversation sheet;
+   its hairline stays below the glass so the glass has no vertical seam. */
+html[data-platform='darwin'] [data-rightbar-col]:has([data-sidebar-right-open]) {
+  background: transparent !important;
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-host='dock'] > [data-dockkit-pane] {
+  position: relative;
+  isolation: isolate;
+  border-left: none !important;
+  background: linear-gradient(to bottom,
+    var(--dshds-glass-tint, transparent) 0,
+    var(--dshds-glass-tint, transparent) 42px,
+    transparent 42px) !important;
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-host='dock'] > [data-dockkit-pane]::before {
+  content: '';
+  position: absolute;
+  top: 42px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--dsw-alias-bg-base);
+  pointer-events: none;
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-host='dock'][data-dockkit-column='0'] > [data-dockkit-pane]::before {
+  border-left: 0.5px solid var(--dsw-alias-border-l4);
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-host='dock'] > [data-dockkit-pane] > [data-dockkit-pane-body] {
+  box-sizing: border-box;
+  padding-top: 4px;
+}
+/* Fullscreen covers the frame, so no vibrancy sits behind its top strip:
+   use the opaque sidebar fill there while keeping the same 42px boundary. */
+html[data-platform='darwin'] [data-rightbar-col] [data-sidebar-right-panel='fullscreen'] [data-dockkit-host='dock'] > [data-dockkit-pane] {
+  background: linear-gradient(to bottom,
+    var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) 0,
+    var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) 42px,
+    transparent 42px) !important;
+}
+/* Empty pane host (no tab yet) follows the same glass-sheet construction. */
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-empty] {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(to bottom,
+    var(--dshds-glass-tint, transparent) 0,
+    var(--dshds-glass-tint, transparent) 42px,
+    transparent 42px) !important;
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-empty]::before {
+  content: '';
+  position: absolute;
+  top: 42px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--dsw-alias-bg-base);
+  border-left: 0.5px solid var(--dsw-alias-border-l4);
+  pointer-events: none;
+}
+html[data-platform='darwin'] [data-rightbar-col] [data-dockkit-empty] [data-dockkit-pane-body] {
+  box-sizing: border-box;
+  padding-top: 4px;
+}
+.dshds-panelHeader {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0 0;
+}
+.dshds-newSessionRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 calc(var(--dsh-sidebar-paint-inset) + 1px) 6px;
+}
+.dshds-newSession {
+  container-type: inline-size;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 38px;
+  padding: 8px 12px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));
+  border-radius: var(--dsw-radius-md, 10px);
+  background: var(--dsw-alias-button-elevated-fill, var(--dsw-alias-bg-layer-1));
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  cursor: pointer;
+  overflow: hidden;
+}
+@media (hover: hover) {
+  .dshds-newSession:hover {
+    background: var(--dsw-alias-button-floating-hover, var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent)));
+  }
+}
+html[data-platform='darwin']:not([data-fullscreen]) .dshds-root:not([role='dialog']) .dshds-newSession {
+  background: var(--dsw-specific-sidebar-glass-fill, var(--dsw-alias-button-elevated-fill, var(--dsw-alias-bg-layer-1)));
+  transition: background-color var(--ds-transition-duration, 150ms) var(--ds-ease-in-out, ease);
+}
+@media (hover: hover) {
+  html[data-platform='darwin']:not([data-fullscreen]) .dshds-root:not([role='dialog']) .dshds-newSession:hover {
+    background: var(--dsw-specific-sidebar-glass-hover, var(--dsw-alias-button-floating-hover, var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent))));
+  }
+}
+.dshds-newSessionLabelMask {
+  flex: 1;
+  min-width: 0;
+}
+.dshds-newSessionLabel {
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dshds-newSessionContent {
+  display: flex;
+  width: 100cqw;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.dshds-newSessionContent > svg {
+  flex: none;
+}
+.dshds-newSessionShortcut {
+  opacity: 0;
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
+  font-weight: 400;
+}
+.dshds-newSession:focus-visible .dshds-newSessionShortcut {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .dshds-newSession:hover .dshds-newSessionShortcut {
+    opacity: 1;
+  }
+}
+.dshds-newSession:focus-visible .dshds-newSessionLabelMask:has(+ .dshds-newSessionShortcut) {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+}
+@media (hover: hover) {
+  .dshds-newSession:hover .dshds-newSessionLabelMask:has(+ .dshds-newSessionShortcut) {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+  }
+}
+.dshds-shortcutKeys {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.dshds-shortcutKey {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+}
+.dshds-shortcutSeparator {
+  font: inherit;
+}
+.dshds-workspaceViewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+  overflow: hidden;
+  container-type: size;
+}
+.dshds-leading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dshds-leadingButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+.dshds-leadingButton:hover {
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent));
+  color: var(--dsw-alias-label-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshds-navButton,
+  .dshds-newSession {
+    transition: none;
+  }
+}
