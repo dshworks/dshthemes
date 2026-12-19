@@ -1,5 +1,5 @@
 /* dhicoc/dsh-theme-mineradio — src/client/mineradio.module.css
-   fetched 2026-12-11 from https://raw.githubusercontent.com/dhicoc/dsh-theme-mineradio/main/src/client/mineradio.module.css
+   fetched 2026-12-19 from https://raw.githubusercontent.com/dhicoc/dsh-theme-mineradio/main/src/client/mineradio.module.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ============================================================================
  * Mineradio theme layer — the cinematic private-visual-radio skin for the
@@ -161,25 +161,104 @@
    the existing knob at 60% and drops entirely in the performance gate.
    Readability vocabulary (code / terminal / markdown / scrollbar /
    progress) is excluded outright — those keep their stock fill. */
+/* The word-root match is deliberately blunt, so it also lands on INNER PARTS
+   of a surface that merely carry "card" / "panel" / "menu" in their class name
+   — `cardName`, `panelBody`, `menuItem`, `barFill`, … (81 such leaf roots were
+   measured across the bundled DSH CSS; listing every one in :not() is a
+   never-ending game of whack-a-mole, so the material rule below deliberately
+   carries NO box-shadow).
+
+   Two deliberately different treatments:
+     - the translucent FILL and the BLUR are safe on a leaf: a tint plus a
+       soft blur behind plain text reads as part of the parent's glass, not as
+       its own object;
+     - the SHADOW and the RIM are what CREATE the "deliberate corners" — a
+       leaf with its own drop shadow and edge looks like a separate plate.
+   So the L1 fallback paints fill + blur only. The visible rim/shadow belongs
+   to the precise, container-level rules (role-census panes, composer, popover
+   containers), never to a blunt word-root match. */
 [data-dsh-aqua]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    /* The built-in plugin page is STRUCTURE, not a floating pane: its sticky
+       header is `.pageBar` (`.pageHead` / `.pageTabs` inside). `[class*='bar']`
+       above matched `.pageBar` and laid a glass card under the page's own
+       sticky `::before` (bg-base) — the two stacked into the double rim the
+       Plugins page showed at the top. Exempt the whole page-chrome family. */
+    [class*='pageBar'], [class*='pageHead'], [class*='pageTabs'], [class*='pageTabList'], [class*='pageBody'], [class*='pageHeading'],
+    /* The community market paints its OWN surfaces via --dsw-alias tokens
+       (mapped to glass); L1 must not add a second fill to its inner rows. */
+    [data-dsh-market-root], [data-dsh-market-root] *,
+    /* inner parts of a card, not card faces */
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-light);
-  box-shadow: var(--dsh-aqua-glass-shadow-light);
   backdrop-filter: blur(calc(var(--dsh-aqua-blur, 24px) * 0.6)) saturate(1.12);
 }
 
 [data-dsh-aqua] body[data-ds-dark-theme]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [class*='pageBar'], [class*='pageHead'], [class*='pageTabs'], [class*='pageTabList'], [class*='pageBody'], [class*='pageHeading'],
+    [data-dsh-market-root], [data-dsh-market-root] *,
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-dark);
-  box-shadow: var(--dsh-aqua-glass-shadow-dark);
 }
 
 [data-dsh-aqua][data-dsh-aqua-perf='performance']
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [class*='pageBar'], [class*='pageHead'], [class*='pageTabs'], [class*='pageTabList'], [class*='pageBody'], [class*='pageHeading'],
+    [data-dsh-market-root], [data-dsh-market-root] *,
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   backdrop-filter: none;
+}
+
+/* Built-in plugin page sticky header: its own `::before` paints
+   `--dsw-alias-bg-base` (which the theme maps to a translucent ground), and
+   that plus the L1 glass card was the two-layer rim at the top of the page.
+   The page bar is structure, so its paint is dropped — the page's single
+   background shows through and the tab row keeps only its own inner pill. */
+[data-dsh-aqua] [class*='pageBar']::before,
+[data-dsh-aqua] [class*='pageBar'][data-natural]::before {
+  background: transparent !important;
+}
+
+/* Same sticky bar's compact divider: the stock 0.5px border-bottom spans the
+   full page width and reads as a hard line through the glass. Drop it — the
+   theme has no dividers, only surfaces. */
+[data-dsh-aqua] [class*='pageBar']::after,
+[data-dsh-aqua] [class*='pageBar'][data-natural]::after,
+[data-dsh-aqua] [class*='pageBar'][data-compact]::after {
+  border-bottom: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  content: none !important;
+}
+
+/* ---------- Legibility over the moving rainbow ----------
+   A text-shadow approach was tried here and REVERTED: a light halo landed on
+   light ink under DSH's real DOM structure and nested spans each stamped a
+   halo, producing an outlined / double-vision look. Text legibility is now
+   handled by the neutral veil in the glass fill alone (below) — a stable,
+   scheme-toned base behind the text, with no effect on the glyphs themselves.
+
+   The stable neutral veil lives in the glass recipe itself so every pane
+   inherits it without another layer: mix a trace of scheme ink into each
+   card fill. Overriding the two card vars here keeps the existing shadow and
+   blur rules untouched. */
+[data-dsh-aqua] {
+  --dsh-aqua-glass-card-light:
+    linear-gradient(rgb(31 26 20 / 0.05), rgb(31 26 20 / 0.05)),
+    linear-gradient(rgba(255 255 255 / var(--dsh-aqua-frost-white, 0)), rgba(255 255 255 / var(--dsh-aqua-frost-white, 0))),
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / calc(0.38 * var(--dsh-aqua-frost, 1))), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgb(154 111 44 / calc(0.16 * var(--dsh-aqua-frost, 1))), transparent 36%),
+    linear-gradient(145deg, rgb(244 210 138 / calc(0.16 * var(--dsh-aqua-frost, 1))), rgb(255 252 246 / calc(0.78 * var(--dsh-aqua-frost, 1))) 42%, rgb(250 246 238 / calc(0.82 * var(--dsh-aqua-frost, 1))));
+  --dsh-aqua-glass-card-dark:
+    linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.035)),
+    linear-gradient(rgba(255 255 255 / var(--dsh-aqua-frost-white, 0)), rgba(255 255 255 / var(--dsh-aqua-frost-white, 0))),
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / calc(0.10 * var(--dsh-aqua-frost, 1))), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgb(0 245 212 / calc(0.12 * var(--dsh-aqua-frost, 1))), transparent 36%),
+    linear-gradient(145deg, rgb(0 245 212 / calc(0.115 * var(--dsh-aqua-frost, 1))), rgb(12 13 18 / calc(0.70 * var(--dsh-aqua-frost, 1))) 42%, rgb(2 3 5 / calc(0.66 * var(--dsh-aqua-frost, 1))));
 }
 
 /* Surface audit (console: __mineradioAudit()): gold dashed outline on
@@ -197,7 +276,7 @@
    z-index 8 (not 6) keeps it above the markdown CodeBlock sticky banner,
    which the stock UI stacks at z-index 6 —otherwise a code block's copy
    button row slides OVER the header and drifts as it scrolls past. */
-[data-dsh-float] [data-phase='active'] header[data-window-drag] {
+[data-dsh-float] [data-phase='active'] header[data-window-drag]:not([class*='pageHead']) {
   position: relative;
   z-index: 8;
 }
@@ -857,42 +936,6 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
   }
 }
 
-/* Station dial: the brand row's frequency window. Each workspace tunes its
-   own hue; the window shows the live frequency (`FM 044`) and flickers
-   softly while the dial glides to another workspace's stop. */
-[data-dsh-aqua] [data-dsh-wordmark] {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-[data-dsh-aqua] [data-dsh-station-tuner] {
-  font: 600 10.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  letter-spacing: 0.08em;
-  color: rgb(244 210 138 / 0.78);
-  padding: 3px 7px 2px;
-  border: 1px solid rgb(244 210 138 / 0.22);
-  border-radius: 999px;
-  background: rgb(244 210 138 / 0.06);
-  text-shadow: 0 0 12px rgb(244 210 138 / 0.35);
-}
-
-html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner] {
-  color: rgb(122 86 28 / 0.85);
-  border-color: rgb(122 86 28 / 0.30);
-  background: rgb(154 111 44 / 0.08);
-  text-shadow: none;
-}
-
-[data-dsh-aqua] [data-dsh-station-tuner][data-dsh-tuning] {
-  animation: dsh-mineradio-tuning 700ms steps(2, jump-none) infinite;
-}
-
-@keyframes dsh-mineradio-tuning {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
 /* Block family (code / terminal / diff / read / web / search): the corner
    variables ride the same elements, so banners and footers follow. */
 [data-dsh-float] [class*='block'] {
@@ -908,7 +951,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
 /* ---------- Session header: a detached glass card, same recipe as the
    composer. The bottom edge opens into the chat —no bottom border and a
    shallow shadow, so the original header/chat divider line is gone. ---------- */
-[data-dsh-float] header[data-window-drag] {
+[data-dsh-float] header[data-window-drag]:not([class*='pageHead']) {
   margin: 12px 16px 0;
   padding: 10px 16px 8px;
   border: 1px solid rgba(122, 86, 28, 0.34);
@@ -919,11 +962,11 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04);
 }
 
-[data-dsh-float] header[data-window-drag]::after {
+[data-dsh-float] header[data-window-drag]:not([class*='pageHead'])::after {
   display: none;
 }
 
-[data-dsh-float] body[data-ds-dark-theme] header[data-window-drag] {
+[data-dsh-float] body[data-ds-dark-theme] header[data-window-drag]:not([class*='pageHead']) {
   border-color: rgba(0, 245, 212, 0.22);
   border-bottom-color: transparent;
   background: var(--dsh-aqua-glass-card-dark);
@@ -934,10 +977,10 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
    header card steps right (28px inset = 16px clear of the rail's edge) —
    the sidebar keeps its geometry, the top bar does the adjusting.
    Windows titlebar has 0px rail when collapsed, so no shift needed. */
-[data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag] {
+[data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag]:not([class*='pageHead']) {
   margin-left: 28px;
 }
-[data-windows-titlebar][data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag] {
+[data-windows-titlebar][data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag]:not([class*='pageHead']) {
   margin-left: 16px;
 }
 
@@ -1571,7 +1614,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
    inner composer/stats keep backdrop-filter:none (their higher-specificity
    fused rules still win); the slab itself carries it. ---------- */
 [data-dsh-float][data-dsh-dispersion] [data-composer-card]::before,
-[data-dsh-float][data-dsh-dispersion] header[data-window-drag],
+[data-dsh-float][data-dsh-dispersion] header[data-window-drag]:not([class*='pageHead']),
 [data-dsh-float][data-dsh-dispersion] [data-dsh-trajectory],
 [data-dsh-float][data-dsh-dispersion] [data-dsh-stats],
 [data-dsh-float][data-dsh-dispersion] [data-dsh-inputbar]:has([data-dsh-stats])::before {
@@ -1730,6 +1773,233 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   background-color: transparent !important;
 }
 
+/* ---------- Settings picker cards: selected state must stay glass ----------
+   The host paints a selected picker card (`.cardActive` in the agent-preset
+   section) with `--dsw-alias-bg-module-platform`, a PLATFORM fill token that
+   is a pale near-white in the light ladder. Under the skin it therefore read
+   as an opaque white plate with the card's own label ink on top — the
+   "white block with overlapping text" report. Re-point that token at the
+   family glass so every consumer of it inherits the material instead of the
+   plate; the selected border still carries the selection signal. The
+   `settings-card-fill` token gets the same treatment for the resting state,
+   which is otherwise an opaque layer-2 slab.
+
+   Scoped to the settings surface family (any element carrying a settings
+   container or a picker card) so an unrelated consumer of these tokens
+   elsewhere keeps its stock look. ---------- */
+[data-dsh-aqua] :is([data-settings-section], [class*='settingsSection'], [class*='SettingsSection'], [class*='settingsPanel'], [class*='SettingsPanel']) {
+  --dsw-alias-bg-module-platform: var(--dsh-aqua-glass-card-light);
+  --dsw-alias-settings-card-fill: var(--dsh-aqua-glass-card-light);
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] :is([data-settings-section], [class*='settingsSection'], [class*='SettingsSection'], [class*='settingsPanel'], [class*='SettingsPanel']) {
+  --dsw-alias-bg-module-platform: var(--dsh-aqua-glass-card-dark);
+  --dsw-alias-settings-card-fill: var(--dsh-aqua-glass-card-dark);
+}
+
+/* Selected / resting picker cards themselves: belt and braces for markup that
+   puts the fill directly on the card instead of reading the token, plus the
+   frost the token swap alone would not add. `:not` keeps the inner parts
+   (name / head / main / desc / id / foot) out — they sit inside the card's
+   material and must not paint a second plate. */
+[data-dsh-aqua] [class*='cardActive'],
+[data-dsh-aqua] [class*='cardBroken'] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.20) brightness(1.03);
+  -webkit-backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.20) brightness(1.03);
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [class*='cardActive'],
+[data-dsh-aqua] body[data-ds-dark-theme] [class*='cardBroken'] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [class*='cardActive'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [class*='cardBroken'] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------- dsh-market cards: frosted glass where panes overlap ----------
+   The plugin market's own `.card` paints an OPAQUE token fill
+   (`--dsw-alias-interactive-bg-hover`), so cards sitting over the ambient fluid
+   — or overlapping the sponsor banner / each other — read as flat slabs and the
+   text underneath the bloom loses contrast. The market ships stable data hooks
+   (`data-market-entry`, `data-market-version`, `data-market-detail`); stamp the
+   family glass on those faces and REPLACE the opaque fill with a translucent one
+   so the stronger backdrop blur has something to actually frost.
+
+   Why blur is stronger here than on ordinary glass: these cards stack over the
+   brightest part of the champagne bloom (and over the sponsor banner), so the
+   backdrop carries more high-frequency light. 1.35x the panel blur smears it
+   into an even wash; `saturate`/`brightness` keep the champagne tint readable
+   instead of grey. Same veil/shadow recipe as every other family pane, so the
+   market looks cut from the same sheet of glass. The card's own absolute
+   `cardOpen::after` hit-area only covers the card itself, so a backdrop-filter
+   here does not re-anchor any overflowing popup. ---------- */
+[data-dsh-aqua] [data-market-entry],
+[data-dsh-aqua] [data-market-version],
+[data-dsh-aqua] [data-market-detail] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  border-color: rgba(122, 86, 28, 0.30) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.35)) saturate(1.28) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.35)) saturate(1.28) brightness(1.05) !important;
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-entry],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-version],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-detail] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  border-color: rgba(0, 245, 212, 0.20) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* Performance mode honours the user's choice: drop the blur, keep the tint. */
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-entry],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-version],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-detail] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ---------- dsh-market (community market, `dshmarket` package) ----------
+   The community market is a separate plugin that mounts its own route into the
+   page. Its classes are CSS-module hashed (`nUhMVa_card`, …) but the HASH IS
+   THE ONLY VOLATILE PART — the semantic suffix is stable, so `[class*='card']`
+   style substring matching survives its releases, and its root exposes
+   `data-dsh-market-root`.
+
+   The overlap report: sponsor banner, sticky head, find overlay and popovers
+   all sit ON TOP of the card list, and several of them paint an OPAQUE
+   `--dsw-alias-bg-layer-1` / `#fff` fill (measured: `sponsorPop`). Two
+   translucent layers with no blur between them show the layer underneath
+   through the upper one, so text from the list collides with text from the
+   panel. The rule for every stacked layer here is therefore: give the UPPER
+   layer a real frosted backdrop, so it blurs whatever is under it.
+
+   Split by role, not by one blanket rule:
+     - overlays / popovers / sticky furniture  -> stronger blur (1.4x) because
+       they float over the busiest region and must fully separate;
+     - ordinary cards in the list              -> panel blur, so the ambient
+       bloom behind the list does not eat their text.
+   Both drop the blur under the performance gate. ---------- */
+[data-dsh-aqua] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
+[data-dsh-aqua] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='moveNotice'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='favoritesStaleBar'] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  border-color: rgba(122, 86, 28, 0.30) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.4)) saturate(1.28) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.4)) saturate(1.28) brightness(1.05) !important;
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='moveNotice'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='favoritesStaleBar'] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  border-color: rgba(0, 245, 212, 0.20) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* ONE glass per stack, not one per child. The sponsor popover's inner tiles
+   and logo plates sit on the single frosted container above; they need only
+   their text colour. Strip the plate/rim/shadow that the wide material rules
+   (and the host's own `.5px border`) put on them — that is what produced the
+   cage of deliberate-looking corners. The logo keeps its white brand plate,
+   which is artwork rather than a second glass layer, just without a rim. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopItem'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopGrid'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopName'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopScope'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopTitle'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopLogo'] {
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The popover CONTAINER itself: pure glass, no drawn rim or drop shadow. The
+   host ships `.5px solid border-l3` plus two layered shadows; carried over to
+   the skin those read as a hard cage. The backdrop alone separates it from
+   what is underneath — that is the whole point of a frosted surface. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']) {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Sticky page furniture is STRUCTURE, not a floating layer. The market's
+   `head` / `stickyHead` paint `--dsw-alias-bg-base` (an opaque slab) and the
+   plugin page stacks two of them (the Plugins page and the Market page each
+   render their own), so giving them a material produced two overlapping
+   glass rims at the top. They are made fully transparent here instead: the
+   page's single background shows through, and the tab row keeps only its own
+   inner pill. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='stickyHead'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='_head'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The search row + category chips sit inside a rounded box whose outline read
+   as a hard rectangle around the whole filter strip. Those rows are plain
+   layout, so neither they nor the wrapper that holds BOTH of them may draw a
+   frame. `:has()` targets exactly that wrapper (the one containing both the
+   search row and the category chips) instead of guessing its class name. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='tabSearchRow'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='cats'],
+[data-dsh-aqua] [data-dsh-market-root] :has(> [class*='tabSearchRow']):has(> [class*='cats']) {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Installed-plugin cards are NOT painted here — deliberately. The market's
+   own CSS already gives each card one surface through the shared `--dsw-alias-*`
+   tokens (which the theme maps to glass). Every extra `[class*='card']`/`irow`
+   rule instead matches the card's INNER rows (title / version / desc / notes /
+   toggle) and paints each one, which reads as a stack of coloured bands. Only
+   the true FLOATING layers above (popovers, sticky head) get a material from
+   this theme; list cards keep the market's single native surface. */
+
+/* Performance mode: no blur anywhere in the market, tint stays. */
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='card'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='irow'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='groupRow'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='backupCard'] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* ---------- Reduced motion: keep the static look, drop every effect. ---------- */
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-float] [data-phase='hero'],
@@ -1741,8 +2011,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   [data-dsh-aqua] [data-dsh-aqua-ambient],
   [data-dsh-aqua] [data-aqua-critter],
   [data-dsh-aqua] [data-dsh-inputbar][data-dsh-on-air],
-  [data-dsh-aqua] [data-dsh-inputbar][data-dsh-on-air] [data-composer-card],
-  [data-dsh-aqua] [data-dsh-station-tuner][data-dsh-tuning] {
+  [data-dsh-aqua] [data-dsh-inputbar][data-dsh-on-air] [data-composer-card] {
     animation: none;
   }
 

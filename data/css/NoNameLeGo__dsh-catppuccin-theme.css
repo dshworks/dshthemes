@@ -1,5 +1,5 @@
 /* NoNameLeGo/dsh-catppuccin-theme — src/client/glass/glass.module.css
-   fetched 2026-12-11 from https://raw.githubusercontent.com/NoNameLeGo/dsh-catppuccin-theme/main/src/client/glass/glass.module.css
+   fetched 2026-12-19 from https://raw.githubusercontent.com/NoNameLeGo/dsh-catppuccin-theme/main/src/client/glass/glass.module.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ============================================================================
  * Catppuccin glass layer — a toggleable glassmorphism skin for the DeepSeek
@@ -393,7 +393,7 @@ html[data-dsh-glass-compat][data-windows-titlebar] [data-dsh-glass-frame] {
   position: static;
 }
 
-[data-dsh-glass-float] [data-phase='active'] [data-conversation-scroll] {
+[data-dsh-glass-float]:not([data-dsh-glass-header-flush]) [data-phase='active'] [data-conversation-scroll] {
   margin-top: -95px;
   padding-top: 107px;
 }
@@ -922,6 +922,45 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
     var(--dsw-static-neutral-bluish-75) var(--dsh-glass-settings-soft), transparent);
 }
 
+/* ---------- Plugin page header tabs (2026-12-17) ----------
+   The plugin page's segmented control (已安装 / 插件市场 / 发现 / 连接器) is the
+   primitives `SegmentedTabs`: the track paints `--dsw-alias-bg-module-platform`
+   and the sliding indicator paints `--dsw-alias-bg-layer-3`. Upstream
+   0.3.0-rc.3 mounts it in the page bar
+   (`[data-plugin-bar] [data-plugin-header-part='tabs']`), which is NOT inside
+   the `[data-dsh-glass-settings]` dialog subtree — so the token remap above
+   never reached it. With the ground on and the dialog's own SegmentedTabs
+   already translucent, the plugin-page copy stayed the last opaque plate in
+   the header: measured on 0.3.0-rc.3 at 1440x900, the track and the indicator
+   both painted rgb(49, 50, 68) (`#313244`), with only the indicator's 1px
+   rgba(255,255,255,.16) border telling the selection apart.
+   Re-point the SAME two surface aliases at the SAME mixes the settings dialog
+   uses (38% + 38% × frost for the track, 30% + 30% × frost for the indicator):
+   one material, two scopes. The selection then reads as a slightly lighter
+   pane over a translucent track, and both follow the frost knob.
+   No blur: the strip sits over the static ground — the #40 band above paints
+   the ground itself, so nothing moves behind these tabs (issue #13), and a
+   backdrop-filter here would only promote the bar to a compositing layer.
+   No geometry, radius or border is restated: the host owns all of them.
+   Float only, matching the #40 band — compat keeps the stock opaque page.
+   Light flavours flip the ladder exactly like the settings block above
+   (module-platform reads bluish-60, layer-3 reads bluish-00).
+   Guard: tests/glass-css.spec.ts › plugin page header tabs. */
+[data-dsh-glass-float] [data-plugin-header-part='tabs'] {
+  --dsw-alias-bg-module-platform: color-mix(in srgb,
+    var(--dsw-static-neutral-bluish-800) calc(38% + 38% * var(--dsh-glass-frost, 1)), transparent);
+  --dsw-alias-bg-layer-3: color-mix(in srgb,
+    var(--dsw-static-neutral-bluish-800) calc(30% + 30% * var(--dsh-glass-frost, 1)), transparent);
+}
+
+/* Latte: the same two roles from the light end of the ladder. */
+[data-dsh-glass-float] body:not([data-ds-dark-theme]) [data-plugin-header-part='tabs'] {
+  --dsw-alias-bg-module-platform: color-mix(in srgb,
+    var(--dsw-static-neutral-bluish-60) calc(38% + 38% * var(--dsh-glass-frost, 1)), transparent);
+  --dsw-alias-bg-layer-3: color-mix(in srgb,
+    var(--dsw-static-neutral-bluish-00) calc(30% + 30% * var(--dsh-glass-frost, 1)), transparent);
+}
+
 /* ---------- Session header (顶栏): a detached glass card, shared recipe.
    A uniform rim on all four sides: a transparent bottom edge used to cut
    the border-line at the rounded corners (the visible side borders stop at
@@ -981,7 +1020,19 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
    The same guard rides the two sibling rules below (`::after` decoration and
    the collapsed-rail step) so a blank header stays byte-identical to stock:
    the rail must not nudge the corner toggle either. */
-[data-dsh-glass-float] [data-phase] header:not([class*='headerBlank']) {
+/* 2026-12-13 — `glass.headerShape` (docs/glass-header-shape.md).
+   DSH 0.3.0 redesigned this bar as a full-bleed band with a view-tab strip, and
+   the detached card below then reads as another product's chrome. The option is
+   a GEOMETRY gate, not a second recipe: `data-dsh-glass-header-flush` on <html>
+   switches off the card family (`:not()` on the four rules) and the `-95px`
+   scroll-under shift above, which leaves upstream's own box — full width, its
+   0.5px `border-l3` bottom, content never passing behind it. Nothing else is
+   needed for "colour + material": the conversation root's plate is already
+   erased (`[data-dsh-glass] [data-phase]` above), so the header simply shows
+   the ground, and the tokens do the rest. No fill and no blur on purpose —
+   with nothing scrolling under it a backdrop-filter would be pure cost
+   (rule ① in AGENTS.md), and a fill would paint a band upstream does not have. */
+[data-dsh-glass-float]:not([data-dsh-glass-header-flush]) [data-phase] header:not([class*='headerBlank']) {
   /* Width (2026-10-19, frame-language audit ⑤ — docs/frame-language-audit-
      2026-10-19.md). Upstream sizes the top bar and the composer with TWO
      unrelated rules: the header fills the column minus its own 2×16px margin,
@@ -997,11 +1048,21 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
      custom property — the issue #25 trap: a value that travels through an
      intermediate property is not guaranteed to recompute when its inputs move,
      and `--dsh-chat-user-width` moves on every drag frame.
-     `--dsh-chat-user-width` / `--dsh-conversation-column-width` are written
-     inline on THIS element's own box (`publishWidths()` uses
-     `container.parentElement`, i.e. the `[data-phase]` root), so the header
-     inherits them; `.body` is a SIBLING, which is why
-     `--dsh-composer-card-max-width` cannot be read here.
+      ⚠️ 2026-12-13 — the seat of those two variables MOVED and this comment was
+      wrong the day it was written. On 0.2.0-rc.2 / 0.2.1-rc.2 `publishWidths()`
+      wrote them on `container.parentElement` (the `[data-phase]` root), which is
+      the header's own parent, so the header inherited them. DSH 0.3.0's
+      `ConversationWidthControls.publishWidths()` writes them on `container`
+      itself — the `[data-conversation-content]` body, a SIBLING of the header —
+      and CSS cannot read a sibling's custom property: the header fell through to
+      the static `clamp()` and stopped following a transcript drag (reported as
+      "调了正文部分是不会改变标题栏的宽度的"). The mirror in
+      `src/client/glass/glass-header-width.ts` republishes both values on the
+      phase root as `--dsh-glass-body-width` / `--dsh-glass-column-width`, and
+      the fallback chain below reads those FIRST. The host names stay in the
+      chain for hosts that publish on the root (and for `.body`'s own subtree,
+      which still inherits the width from itself). `--dsh-composer-card-max-width`
+      still cannot be read here — it lives on `.body` and is not published twice.
      Fallback: 1500px as the sentinel column makes the clamp return 920 (the
      design cap) when a host predates the width axis, and `min(…, 100% - 32px)`
      keeps today's geometry on a narrow column.
@@ -1036,12 +1097,32 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
      literal: it is the reading column's padding, i.e. content width, which the
      knob must not move. */
   margin: var(--dsh-glass-gap, 12px) auto 0;
+  /* 2026-12-13: four-step chain, outermost first —
+     ① `--dsh-glass-header-width` — the `custom` knob (`setHeaderWidthPx`), which
+        is the answer to "I want the bar wider than the transcript".
+     ② `--dsh-glass-body-width` — the mirror of the host's dragged reading width.
+     ③ `--dsh-chat-user-width` — the host's own name, for the hosts that publish
+        it on this element's subtree (and for the `.body` descendants).
+     ④ the static fallback, now fed by the mirrored COLUMN width instead of a
+        1500px sentinel, so an untouched profile lands on the real reading
+        width rather than on the 920px design cap.
+     The last clamp to `100% - 32px` stays on the outside of all four. */
   max-width: min(
-    calc(
-      var(
-          --dsh-chat-user-width,
-          clamp(680px, calc(var(--dsh-conversation-column-width, 1500px) * 0.64), 920px)
-        ) + 32px
+    var(
+      --dsh-glass-header-width,
+      calc(
+        var(
+            --dsh-glass-body-width,
+            var(
+              --dsh-chat-user-width,
+              clamp(
+                680px,
+                calc(var(--dsh-glass-column-width, var(--dsh-conversation-column-width, 1500px)) * 0.64),
+                920px
+              )
+            )
+          ) + 32px
+      )
     ),
     calc(100% - 32px)
   );
@@ -1053,7 +1134,7 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
   backdrop-filter: blur(var(--dsh-glass-blur, 14px));
 }
 
-[data-dsh-glass-float] [data-phase] header:not([class*='headerBlank'])::after {
+[data-dsh-glass-float]:not([data-dsh-glass-header-flush]) [data-phase] header:not([class*='headerBlank'])::after {
   display: none;
 }
 
@@ -1066,7 +1147,7 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
    (`--dsh-chat-user-width` only exists in the active phase) and the rail needs
    a hard left inset, which `margin-inline: auto` cannot express. Reverting
    `max-width` here means the rail behaves exactly as before this change. */
-[data-dsh-glass-float] [data-dsh-glass-frame][data-sidebar-collapsed] [data-phase] header:not([class*='headerBlank']) {
+[data-dsh-glass-float]:not([data-dsh-glass-header-flush]) [data-dsh-glass-frame][data-sidebar-collapsed] [data-phase] header:not([class*='headerBlank']) {
   /* Reset the stretch added for the expanded state (2026-10-21): here the
      margins are fixed (28 / 16), not `auto`, so the box already stretches and
      `width: 100%` would add those 44px on top of the column width. */
@@ -1389,19 +1470,27 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
      (210,212,220) against the (238,240,244) ground (invisible at 1x), while
      the right edge measured (155,186,245), and the corner arcs blend the two
      neighbours, so the blue hooked around both right corners.
-     ⚠️ 2026-10-16 (issue #26 follow-up): this card rides the SOFT step
-     (`--dsh-glass-rim-soft`) instead of the base 18% rim. The reporter's
-     complaint about the top-left corner was the arc reading as a pasted frame;
-     the decision was to soften the outline rather than un-float the card (the
-     alternatives — no rim, flush under the titlebar, no floating at all — were
-     rendered and compared first; the sheet is `.debug/ui-adapt/out/combo-CB-*`).
-     Measured on the live page (mocha, mica): the rendered rim pixel went
-     rgb(73,78,98) → rgb(51,52,67) once the glows were gone and the rim came off
-     the base step. Every OTHER rim consumer keeps `--dsh-glass-rim`. */
-  border: 1px solid var(--dsh-glass-rim-soft);
+     The border itself lives in the dedicated rule below with raised specificity:
+     upstream's Windows-titlebar branch says `.sidebarCol { border-right: none }`
+     and would otherwise erase only the right edge. */
   border-radius: 20px;
   box-shadow: var(--dsh-glass-drop);
   overflow: hidden;
+}
+
+/* 2026-12-16（维护者反馈）：侧栏亮边要和顶部标题栏一致。这里从 issue #26
+   追办 ② 的 `rim-soft` 恢复到与顶栏相同的 `--dsh-glass-rim`；#26 当年为消除
+   左上角「像贴上去的框」改软，现按维护者新的取舍统一外框，内部控件仍留在
+   soft 档，不会反过来压过容器。
+
+   不能只把上一块里的 `border` 换色：官方 Windows 标题栏分支有
+   `[data-windows-titlebar] .sidebarCol { border-right: none }`，它的特异性
+   高于/等于普通的 `[data-dsh-glass-float] [class*='sidebarCol']`，会只吃掉
+   右边一条。实测 Mocha/mica 展开态左缘是亮的 rgb(51,52,68)，右缘却直接落进
+   深色 drop 阴影。重复一次 `[class*='sidebarCol']` 把本规则抬到 (0,3,0)，
+   让四边都画同一条顶栏基档亮边；这是 specificity guard，不是新座位。 */
+[data-dsh-glass-float] [class*='sidebarCol'][class*='sidebarCol'] {
+  border: 1px solid var(--dsh-glass-rim);
 }
 
 /* The glass sheet: translucent fill + top edge light drawn on a child layer
@@ -1516,11 +1605,18 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
    composer-overlay])`), so the transcript is not behind it — its backdrop is
    the solid ground again. ---------- */
 [data-dsh-glass-float] [data-dsh-glass-trajectory] {
-  /* Same cap as the header card (2026-10-19, audit ⑤): the trajectory view is
-     the third box that floats in this column, so it follows the reading column
-     too — otherwise narrowing only the header would trade one misalignment for
-     another the moment the 轨迹 tab is opened. Same inline expression as the
-     header rule; see the note there for why it is not a custom property. */
+  /* Same cap as the header card's FOLLOW branch (2026-10-19, audit ⑤): the
+     trajectory view is the third box that floats in this column, so it follows
+     the reading column too — otherwise narrowing only the header would trade one
+     misalignment for another the moment the 轨迹 tab is opened. Same inline
+     expression as the header rule, INCLUDING the 2026-12-13 mirror wrapper (this
+     panel is a descendant of the conversation body, so it could read the host
+     name directly, but the two copies must stay textually comparable — the spec
+     pins `trajectory cap === header follow branch`).
+     It deliberately does NOT read `--dsh-glass-header-width`: the `custom`
+     header width is a header-only override (the user asked for a bar that can be
+     wider than the transcript), and dragging the trajectory panel along with it
+     would re-introduce an alignment the override exists to break on purpose. */
   /* Issue #31: the BOTTOM margin (window edge below the card) rides the gap
      knob; the 8px top stays a literal — it is the card's clearance from the
      header card above it, not an edge inset. `height` therefore subtracts
@@ -1530,8 +1626,15 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
   max-width: min(
     calc(
       var(
-          --dsh-chat-user-width,
-          clamp(680px, calc(var(--dsh-conversation-column-width, 1500px) * 0.64), 920px)
+          --dsh-glass-body-width,
+          var(
+            --dsh-chat-user-width,
+            clamp(
+              680px,
+              calc(var(--dsh-glass-column-width, var(--dsh-conversation-column-width, 1500px)) * 0.64),
+              920px
+            )
+          )
         ) + 32px
     ),
     calc(100% - 32px)
@@ -2126,9 +2229,30 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
 /* Issue #22: the menu member of this list is guarded now — since 0.2.0 a bare
    `[role='menu']` also matches the model picker's inner scroll list (see the
    mica seat above); MenuSurface surfaces take the token seat below instead. */
+/* Issue #46: the two substring families are ROOT-GUARDED. `[class*='popover']`
+   matches any DESCENDANT whose class carries the substring, so a plugin writing
+   plain BEM — its class map has 12 entries carrying the substring
+   (`dsh-rewind-popover` + `-below`, `-title`, `-target`, `-option`,
+   `-option-label`, `-option-hint`, `-impact`, `-note`, `-actions`, `-primary`,
+   `-ghost`) — had the fill + blur + rim painted on EVERY level: the reporter's
+   "debug outline" stack, each layer also blurring its own backdrop (nested
+   blurs grey the text out) and each one a compositing layer. Measured on the
+   plugin's own render (dsh-rewind-plugin@0.26.0, panel body-mounted): 14
+   elements matched before, 1 after — the panel itself, the only element of the
+   family that declares a background. Its `role='dialog'` and body mount mean no
+   other compat recipe reaches it (the dialog recipe is seat-guarded, #34).
+   The guard is PER FAMILY on purpose. The reporter's cross-family form
+   `:not([class*='popover'] *, [class*='dropdown'] *)` would also kill a popover
+   panel nested inside a `*dropdown*` shell — a different family, and there is no
+   evidence for that shape here (docs/issue-46-overlay-root-guard.md).
+   Never restate this with `>` (`> [class*='popover']`): the root is not always
+   a direct child of the mount point, and only the guard carries the meaning.
+   Accepted trade: a plugin whose visible plate sits INSIDE a `*popover*`
+   wrapper loses the material there; the exit is an explicit opt-in attribute,
+   not another substring. */
 [data-dsh-glass-compat] [role='menu']:not([data-menu-material]):not([data-menu-material] *),
-[data-dsh-glass-compat] [class*='popover'],
-[data-dsh-glass-compat] [class*='dropdown'] {
+[data-dsh-glass-compat] [class*='popover']:not([class*='popover'] *),
+[data-dsh-glass-compat] [class*='dropdown']:not([class*='dropdown'] *) {
   backdrop-filter: blur(12px);
 }
 
@@ -2165,9 +2289,16 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
    actually showing. `data-sidebar-right-panel` is the stable hook
    (`SidebarRight.tsx` puts it on the element ALWAYS, value `push` /
    `fullscreen`, while `data-sidebar-right-open` is `expanded || void 0` and
-   disappears on close). */
-[data-dsh-glass-compat] [data-sidebar-right-panel][data-sidebar-right-open],
-[data-dsh-glass-compat] [data-sidebar-right-panel][data-sidebar-right-open] [class*='panel'] {
+   disappears on close).
+
+   Issue #46 removed the `[class*='panel']` member that used to ride this rule.
+   It was provably DEAD inside this host: the wrapper itself is `<hash>_panel`,
+   so EVERY descendant satisfies "a `*panel*` descendant" and any root guard
+   nulls the group. What it did before was stack two more blurs (`panelBody` +
+   inner panels) on the same rect — the reporter of #16 measured one 300×518
+   band, drawn by the wrapper, which is exactly what is left here. Keeping a
+   selector that can never match was the only thing worse than deleting it. */
+[data-dsh-glass-compat] [data-sidebar-right-panel][data-sidebar-right-open] {
   backdrop-filter: blur(12px);
 }
 
@@ -2177,8 +2308,8 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
    an outline is painted above negative-z children, so it keeps carving the
    surface out of the transcript. */
 [data-dsh-glass-compat] [role='menu']:not([data-menu-material]):not([data-menu-material] *),
-[data-dsh-glass-compat] [class*='popover'],
-[data-dsh-glass-compat] [class*='dropdown'] {
+[data-dsh-glass-compat] [class*='popover']:not([class*='popover'] *),
+[data-dsh-glass-compat] [class*='dropdown']:not([class*='dropdown'] *) {
   background: var(--dsh-glass-card-raised);
 }
 
@@ -2217,8 +2348,8 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
 
 [data-dsh-glass-compat] [role='menu']:not([data-menu-material]):not([data-menu-material] *):not(:focus-visible),
 [data-dsh-glass-compat] [data-composer-card]:not(:focus-visible),
-[data-dsh-glass-compat] [class*='popover']:not(:focus-visible),
-[data-dsh-glass-compat] [class*='dropdown']:not(:focus-visible) {
+[data-dsh-glass-compat] [class*='popover']:not([class*='popover'] *):not(:focus-visible),
+[data-dsh-glass-compat] [class*='dropdown']:not([class*='dropdown'] *):not(:focus-visible) {
   outline: 1px solid var(--dsh-glass-rim);
   outline-offset: -1px;
 }
@@ -2395,6 +2526,20 @@ html[data-dsh-glass-float] [data-turn-trigger]:hover {
   html[data-dsh-glass] [data-dsh-glass-fade] {
     backdrop-filter: none;
     background: none;
+  }
+
+  /* The plugin page tab strip's alias remap (2026-12-17) is a translucent
+     surface too: pin both aliases back to the opaque ladder steps the host
+     aliases themselves name, so the tabs follow the OS request like every
+     other material in this block. !important beats the base rules' cascade. */
+  html[data-dsh-glass-float] [data-plugin-header-part='tabs'] {
+    --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-800) !important;
+    --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-800) !important;
+  }
+
+  html[data-dsh-glass-float] body:not([data-ds-dark-theme]) [data-plugin-header-part='tabs'] {
+    --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-60) !important;
+    --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-00) !important;
   }
 }
 
