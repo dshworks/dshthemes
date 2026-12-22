@@ -1,0 +1,377 @@
+/* Electra-Pleiades/dsh-pleiades-background — src/client.template.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/Electra-Pleiades/dsh-pleiades-background/main/src/client.template.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+:root {
+  --plb-art-night: url("__PLEIADES_NIGHT_DATA_URI__");
+  --plb-art-day: url("__PLEIADES_DAY_DATA_URI__");
+  --plb-crab-nebula: url("__PLEIADES_CRAB_DATA_URI__");
+  --plb-crab-nebula-day: url("__PLEIADES_CRAB_DAY_DATA_URI__");
+  --plb-ambient-meteors: none;
+  /* Dark settings: keep the current ink-blue at the top and settle gently
+     into the deeper #14213d ink toward the bottom. */
+  --plb-settings-wash: linear-gradient(
+    180deg,
+    #1f2a48 0%,
+    #1c2844 45%,
+    #14213d 100%
+  );
+  --plb-chrome-sidebar-tint: linear-gradient(
+    180deg,
+    rgba(68, 130, 181, 0.38) 0%,
+    rgba(44, 96, 140, 0.25) 14%,
+    rgba(26, 62, 96, 0.12) 30%,
+    rgba(13, 35, 60, 0.03) 49%,
+    rgba(20, 33, 61, 0) 66%
+  );
+  --plb-chrome-topbar-tint: radial-gradient(
+    80% 190% at 0% 0%,
+    rgba(68, 130, 181, 0.38) 0%,
+    rgba(46, 99, 144, 0.24) 28%,
+    rgba(24, 59, 93, 0.11) 52%,
+    rgba(20, 33, 61, 0) 80%
+  );
+  --plb-workspace-composer-tint: radial-gradient(
+    ellipse 58% 128% at 50% 100%,
+    rgba(68, 130, 181, 0.22) 0%,
+    rgba(44, 96, 140, 0.13) 36%,
+    rgba(20, 33, 61, 0) 76%
+  );
+}
+
+/* Daylight keeps the same signs as ink-blue Azure: deeper cyan/sapphire
+   halos, warm amber/rose stars and the same soft light arriving from the
+   top-left corner. */
+body:not([data-ds-dark-theme]) {
+  --plb-crab-nebula: var(--plb-crab-nebula-day);
+  /* Same sampled blue ramp as the light workspace sidebar, carried further
+     down the dialog until it settles into clean white at the bottom. */
+  --plb-settings-wash: linear-gradient(
+    180deg,
+    #c8d7eb 0%,
+    #cfdeed 9%,
+    #d7e4f2 18%,
+    #dfebf9 28%,
+    #e7f0fd 40%,
+    #f3f9ff 65%,
+    #ffffff 100%
+  );
+  --plb-chrome-sidebar-tint: linear-gradient(
+    180deg,
+    rgba(56, 116, 163, 0.20) 0%,
+    rgba(61, 122, 167, 0.13) 14%,
+    rgba(74, 132, 173, 0.075) 30%,
+    rgba(104, 151, 186, 0.025) 49%,
+    rgba(228, 241, 253, 0) 66%
+  );
+  --plb-chrome-topbar-tint: radial-gradient(
+    80% 190% at 0% 0%,
+    rgba(56, 116, 163, 0.22) 0%,
+    rgba(70, 130, 173, 0.14) 28%,
+    rgba(92, 145, 181, 0.06) 52%,
+    rgba(231, 240, 253, 0) 80%
+  );
+  --plb-workspace-composer-tint: radial-gradient(
+    ellipse 58% 128% at 50% 100%,
+    rgba(58, 124, 165, 0.24) 0%,
+    rgba(83, 143, 182, 0.15) 36%,
+    rgba(241, 247, 255, 0) 76%
+  );
+}
+
+/* Quiet star-atlas decoration on the three dark ink-blue surfaces. */
+body [data-slot="sidebar"] > div {
+  background-image: var(--plb-dust-sidebar), var(--plb-motif-taurus), var(--plb-ambient-meteors), var(--plb-chrome-sidebar-tint);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-position: 0 0, right 4px bottom 70px, center center, center center;
+  background-size: 280px 320px, min(280px, 96%) auto, 100% 100%, 100% 100%;
+}
+
+/* Taurus lives in a bottom-left rectangle of the sidebar. When a long
+   workspace/session list reaches that rectangle, repaint it above the list
+   with exactly the same star layers and geometry as the sidebar itself.
+   The list is masked softly to the dock's top edge; short lists activate
+   neither layer, so their resting sidebar is untouched. */
+body [data-slot="sidebar"] > div[data-pleiades-taurus-dock] {
+  position: relative;
+}
+body [data-slot="sidebar"] > div[data-pleiades-taurus-dock]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: inherit;
+  -webkit-clip-path: inset(var(--plb-taurus-dock-top, 100%) 0 var(--plb-taurus-dock-bottom, 0px) 0);
+  clip-path: inset(var(--plb-taurus-dock-top, 100%) 0 var(--plb-taurus-dock-bottom, 0px) 0);
+}
+body [data-slot="sidebar"] > div[data-pleiades-taurus-dock] [data-pleiades-taurus-scroll] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--plb-taurus-dock-distance, 0px) - var(--plb-taurus-dock-fade, 56px)),
+    transparent calc(100% - var(--plb-taurus-dock-distance, 0px))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--plb-taurus-dock-distance, 0px) - var(--plb-taurus-dock-fade, 56px)),
+    transparent calc(100% - var(--plb-taurus-dock-distance, 0px))
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  /* One extra wheel tick at the bottom must not chain into the outer page
+     and let the host re-layout/reset the list back to the top. */
+  overscroll-behavior: contain;
+}
+body [data-slot="sidebar"] > div[data-pleiades-taurus-dock] [data-pleiades-taurus-room] {
+  /* The host can add a second, inner scroller at the bottom of the list and
+     clip its rows before the outer mask reaches them. Give that inner box its
+     own short fade and just enough room for the last row to clear it. */
+  overflow-y: auto;
+  padding-bottom: calc(var(--plb-taurus-dock-distance, 0px) + var(--plb-taurus-dock-fade, 56px));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--plb-taurus-dock-fade, 56px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--plb-taurus-dock-fade, 56px)),
+    transparent 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  overscroll-behavior: contain;
+}
+
+body :is([role="dialog"][aria-modal="true"], [role="alertdialog"]) {
+  background-image: var(--plb-dust-dialog), var(--plb-motif-pleiades), var(--plb-ambient-meteors);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, right 24px bottom 22px, center center;
+  background-size: 520px 420px, min(400px, 72%) auto, 100% 100%;
+}
+
+/* Settings has its own ink-blue title/header band and left navigation rail;
+   layer shooting-star dust across the top and a second star field down the
+   rail, so both areas carry the atlas motif alongside the Pleiades body. */
+body [role="dialog"][aria-modal="true"][data-shortcut-modal="settings"] {
+  background-image: var(--plb-dust-dialog), var(--plb-motif-pleiades), var(--plb-settings-band, none), var(--plb-settings-wash);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-position: 0 0, right 24px bottom 22px, center top 14px, center center;
+  background-size: 520px 420px, min(400px, 72%) auto, 100% 28px, 100% 100%;
+}
+
+body [data-shortcut-modal="settings"] > nav {
+  background-image: var(--plb-dust-sidebar), var(--plb-motif-topbar);
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, center bottom 24px;
+  background-size: 100% auto, 204px auto;
+}
+
+/* Carry the same quiet star field inside the two framed conversation
+   surfaces: the user's composer card and the assistant's changed-files card.
+   The header button paints its own opaque fill, so it repeats the exact same
+   layer stack (including its hover/focus fill states) to stay continuous. */
+body [data-composer-card],
+body [data-changed-files],
+body [data-changed-files] > button:first-of-type,
+body [data-changed-files] > button:first-of-type:is(:hover, :focus-visible) {
+  background-image: var(--plb-dust-dialog), var(--plb-motif-topbar);
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, right 24px top 12px;
+  background-size: 360px 300px, 220px auto;
+}
+
+/* Compact popovers (context meter, date picker, usage cards, …) keep only
+   the airy star dust so the large asterism never crosses dense readouts. */
+body [role="dialog"]:not([aria-modal="true"]) {
+  background-image: var(--plb-dust-compact);
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 260px 300px;
+}
+
+/* The Plugins catalogue and the Automation task manager sit on the same
+   ink-blue field as the chrome, so carry the sparse star dust onto them. */
+body [data-plugin-panel],
+body [data-testid="task-manager-page"] {
+  background-image: var(--plb-dust-page);
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 560px 460px;
+}
+
+/* The plugin header paints its own sticky ink plate; repeat the dust there. */
+body [data-plugin-panel] [data-plugin-bar]::before {
+  background-image: var(--plb-dust-page);
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 560px 460px;
+}
+
+/* Task detail opens an opaque split pane; give that pane the same calm field. */
+body [data-testid="task-manager-page"] aside {
+  background-image: var(--plb-dust-page);
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 560px 460px;
+}
+
+/* A large, translucent Crab Nebula glow is centred behind the page content.
+   The two-thirds-of-page footprint scales with the page, while the asset's wide
+   alpha feather lets its outer rim dissolve into the ink-blue base. */
+body [data-plugin-panel],
+body [data-testid="task-manager-page"] {
+  background-image: var(--plb-dust-page), var(--plb-crab-nebula), var(--plb-ambient-meteors);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, center center, center center;
+  background-size: 560px 460px, 66.666% auto, 100% 100%;
+}
+
+html[data-windows-titlebar] div:has(> [data-shell-overlay]):has(> [data-shell-bottom])::before {
+  background-image: var(--plb-topbar-scene, var(--plb-motif-topbar));
+  background-repeat: var(--plb-topbar-repeat, repeat-x);
+  background-position: center;
+  background-size: var(--plb-topbar-size, auto 100%);
+}
+
+/* Dark mode carries a slow left-to-right mist across the title band,
+   continuing the rail's light without competing with its stars. */
+html[data-windows-titlebar] body div:has(> [data-shell-overlay]):has(> [data-shell-bottom])::before {
+  background-image: var(--plb-topbar-scene, var(--plb-motif-topbar)), var(--plb-chrome-topbar-tint);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%, 100% 100%;
+}
+
+/* Let the transcript travel behind the conversation header. Extra top inset
+   keeps the resting layout unchanged. Once scrolled, ONE continuous mask
+   starts 24px above the header's lower edge and reaches solid 56px below it:
+   the upper run is less than half of the lower run. */
+body div[data-phase="active"]:has(> [data-slot="conversation.header"]) > [data-slot="conversation.header"],
+body div[data-phase="active"]:has(> [data-slot="conversation.header"]) > [data-slot="conversation.header"] header {
+  position: relative;
+  z-index: 2;
+}
+body div[data-phase="active"]:has(> [data-slot="conversation.header"]) [data-conversation-scroll] {
+  margin-top: calc(-1 * var(--plb-conversation-header-height, 76px));
+  padding-top: var(--plb-conversation-header-height, 76px);
+}
+body div[data-phase="active"]:has(> [data-slot="conversation.header"]) [data-conversation-scroll][data-pleiades-scrolled] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--plb-conversation-header-height, 76px) - 24px),
+    #000 calc(var(--plb-conversation-header-height, 76px) + 56px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--plb-conversation-header-height, 76px) - 24px),
+    #000 calc(var(--plb-conversation-header-height, 76px) + 56px)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/*
+ * Toast surfaces are deliberately dark in both color schemes (see the host
+ * Toast primitive). Keep their warning/success glyphs on the light-on-dark
+ * ink even when the light palette's text ink is dark.
+ */
+body > [role="alert"] {
+  --dsw-alias-state-warn-label: #ffd08a;
+  --dsw-alias-state-success-primary: #6bdcab;
+}
+
+/*
+ * In dark mode the attachment rail contains a solid error-colored remove
+ * control whose glyph uses --dsw-alias-label-on-color. Rebind the error red
+ * only in that public slot so the white glyph clears 3:1 while the error meta
+ * text still clears 4.5:1 on the blue attachment card.
+ */
+body[data-ds-dark-theme] [data-slot="conversation.input.attachments"] {
+  --dsw-alias-state-error-primary: #f46060;
+  --dsw-alias-state-error-secondary: #f46060;
+}
+
+/*
+ * Paint the whole Conversation root, not only the scrollport: the header,
+ * transcript and composer then share one cover-sized plate with no gray bands.
+ * The root is identified structurally through the host's public data-slot
+ * attributes; the hidden marker comes from this plugin's HOC layer.
+ */
+div[data-phase]:has(> [data-slot="conversation.header"]):has([data-pleiades-background="night"]) {
+  background-color: var(--dsw-alias-bg-base);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(20, 33, 61, 0.97) 0px,
+      rgba(20, 33, 61, 0.82) 58px,
+      rgba(20, 33, 61, 0.34) 116px,
+      rgba(20, 33, 61, 0) 168px,
+      rgba(20, 33, 61, 0) calc(100% - 190px),
+      rgba(4, 19, 35, 0.56) calc(100% - 100px),
+      rgba(4, 19, 35, 0.82) 100%
+    ),
+    radial-gradient(
+      ellipse 54% 84% at 50% 46%,
+      rgba(2, 12, 24, 0.68) 0%,
+      rgba(3, 16, 30, 0.56) 42%,
+      rgba(3, 16, 30, 0.18) 76%,
+      rgba(3, 16, 30, 0) 100%
+    ),
+    var(--plb-art-night);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, cover;
+}
+
+/* The docked composer seat is the bottom bar of the conversation. Stretch the
+   fade far up the seat into the starry view, leaving only the last 68px at
+   full opacity (about half the old solid span), on the sidebar's ink blue. */
+body[data-ds-dark-theme] div[data-phase="active"]:has(> [data-slot="conversation.header"]):has([data-pleiades-background="night"]) [data-composer-seat] {
+  background:
+    var(--plb-workspace-composer-tint),
+    linear-gradient(180deg, rgba(20, 33, 61, 0) 0px, #14213d calc(100% - 68px));
+}
+
+/* The daylight composer uses the same fade geometry, ending on the pale
+   morning base with a halation of the same azure as its sky. */
+body:not([data-ds-dark-theme]) div[data-phase="active"]:has(> [data-slot="conversation.header"]):has([data-pleiades-background="day"]) [data-composer-seat] {
+  background:
+    var(--plb-workspace-composer-tint),
+    linear-gradient(180deg, rgba(241, 247, 255, 0) 0px, #f1f7ff calc(100% - 68px));
+}
+
+div[data-phase]:has(> [data-slot="conversation.header"]):has([data-pleiades-background="day"]) {
+  background-color: var(--dsw-alias-bg-base);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 250, 255, 0.97) 0px,
+      rgba(245, 250, 255, 0.86) 58px,
+      rgba(245, 250, 255, 0.40) 116px,
+      rgba(245, 250, 255, 0) 168px,
+      rgba(245, 250, 255, 0) calc(100% - 190px),
+      rgba(242, 249, 255, 0.52) calc(100% - 100px),
+      rgba(242, 249, 255, 0.82) 100%
+    ),
+    radial-gradient(
+      ellipse 62% 92% at 50% 46%,
+      rgba(246, 250, 255, 0.88) 0%,
+      rgba(242, 248, 255, 0.78) 44%,
+      rgba(242, 248, 255, 0.38) 78%,
+      rgba(242, 248, 255, 0) 100%
+    ),
+    var(--plb-art-day);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, cover;
+}

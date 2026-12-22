@@ -1,0 +1,306 @@
+/* yryd/dafy-whale-theme — src/client.tsx
+   fetched 2026-12-22 from https://raw.githubusercontent.com/yryd/dafy-whale-theme/main/src/client.tsx
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+.dafy-school { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+/* 海面光晕：三层深浅都从品牌色派生，换主色时整体跟着走。
+   以前这里是硬编码的蓝/青/绿，主色换成暖色后仍浮着一层冷色光晕，很割裂。 */
+.dafy-wash {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1100px 620px at 88% -8%, color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent), transparent 62%),
+    radial-gradient(900px 560px at -6% 108%, color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-brand-primary) 70%, white) 26%, transparent), transparent 58%),
+    radial-gradient(520px 340px at 50% 46%, color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, black) 16%, transparent), transparent 70%);
+  mix-blend-mode: soft-light;
+  opacity: var(--dafy-wash-strength, 1);
+}
+.dafy-watermark {
+  position: absolute; right: -3vw; bottom: -8vh;
+  height: calc(74vh * var(--dafy-scale, 1)); width: auto;
+  opacity: var(--dafy-watermark-opacity, .1); pointer-events: none;
+}
+.dafy-bubble-p {
+  position: absolute; bottom: -30px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.9), rgba(120,190,255,.15) 72%);
+  border: 1px solid rgba(110,180,255,.45);
+  animation: dafy-rise linear infinite;
+}
+@keyframes dafy-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  8% { opacity: .5; }
+  90% { opacity: .3; }
+  100% { transform: translateY(-108vh); opacity: 0; }
+}
+.dafy-fish { position: absolute; left: 0; transform: translateX(-24vw); animation: dafy-swim linear infinite; pointer-events: none; }
+.dafy-fish-rev { animation-direction: reverse; }
+.dafy-fish-big { filter: drop-shadow(0 10px 26px rgba(20,80,180,.35)); }
+@keyframes dafy-swim {
+  from { transform: translateX(-24vw); }
+  to { transform: translateX(112vw); }
+}
+@keyframes dafy-pop { from { transform: translateY(8px) scale(.9); opacity: 0; } }
+/* ---- 右栏 / 底部面板底色 ----
+   左侧抽屉用 --dsw-specific-sidebar-fill，右侧栏和底部面板各有一套自己的表面，
+   所以同一屏左边偏蓝、其余偏白。这里把它们都铺成同一个 token，换主色时一起走。
+   钩子全部是 DSH / dsh-better-sidebar 暴露的 data 属性，不是 CSS module 哈希。 */
+[data-sidebar-right-panel][data-sidebar-right-open='true'],
+[data-sidebar-right-panel][data-sidebar-right-open='true'] [data-dockkit-surface],
+[data-sidebar-right-panel][data-sidebar-right-open='true'] [data-sidebar-surface] {
+  background: var(--dsw-specific-sidebar-fill);
+}
+
+/* 底部面板由 dsh-better-sidebar 渲染，position:absolute 贴在视口底部（不在
+   [data-shell-bottom] 里）；窗格 .pane 又用自己的 bg-base 盖住面板，所以两层都铺。
+   前面加 body 是为了压过它自己的类规则（同权重时顺序不保证）。 */
+body [data-dsh-bottom-panel],
+body [data-dsh-bottom-panel] [data-dsh-pane],
+body [data-dsh-bottom-panel] [data-dockkit-surface] {
+  background: var(--dsw-specific-sidebar-fill);
+}
+
+/* 设置面板打开时冻结海面动画：浮层是全屏且持续动画的，弹窗打开后每一帧仍要
+   绘制它，输入事件会跟动画抢主线程。外观完全不变，只是不再逐帧重绘。
+   用挂载时打上的属性而不是 :has() —— :has() 会在每次 DOM 变化时被重新求值。 */
+html[data-dafy-panel] .dafy-school,
+html[data-dafy-panel] .dafy-school * {
+  animation-play-state: paused;
+}
+
+/* ---- 玻璃面 ----
+   输入卡 / 回答卡 / 提问气泡三处共用一套观感。
+   不用 backdrop-filter：这些面背后是 .frame 的纯色，糊纯色看不出效果，
+   所以用「半透明底色 + 1px 描边 + 投影」做伪玻璃，零 GPU 开销。 */
+/* ⚠️ 变量必须定义在 body 上，不能定义在 html 上：DSH 的 --dsw-* token 全部
+   定义在 body 里，html 层拿不到 --dsw-specific-sidebar-fill，color-mix 会变成
+   无效值，三张卡片就会整块透明（没有底色、没有投影）。 */
+html[data-dafy-glass='on'] body {
+  --dafy-glass-bg: color-mix(
+    in srgb,
+    var(--dsw-specific-sidebar-fill) var(--dafy-glass-alpha, 72%),
+    transparent
+  );
+  --dafy-glass-shadow:
+    0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 42%, transparent),
+    0 10px 22px -18px rgba(19, 58, 122, .38),
+    0 1px 14px rgba(19, 58, 122, .10);
+}
+
+/* 回答卡排除步骤过程块内部的节点：reasoning / tool-call 行同样带
+   [data-chat-flow-kind] 和 [data-chat-flow]，不排除会碎成一堆小卡。 */
+html[data-dafy-glass='on'] [data-composer-card],
+html[data-dafy-glass='on'] [data-chat-flow-kind='assistant-step']:not([data-step-process-content] *),
+html[data-dafy-glass='on'] [data-message-bubble] {
+  background: var(--dafy-glass-bg);
+  box-shadow: var(--dafy-glass-shadow);
+  /* 卡片底色的不透明等效色：卡片内部需要自己铺底色的元素（吸顶表头）用它，
+     才不会比卡片浅一条。只定义在卡片上，卡片外回落到 DSH 原来的底色。 */
+  --dafy-card-solid: color-mix(
+    in srgb,
+    var(--dsw-specific-sidebar-fill) var(--dafy-glass-alpha, 72%),
+    var(--dsw-alias-bg-base)
+  );
+}
+
+html[data-dafy-glass='on'] [data-chat-flow-kind='assistant-step']:not([data-step-process-content] *) {
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+/* 简单轮次的思考块就渲染在回答卡内部：展开后表头吸顶，DSH 给它铺
+   --dsw-alias-bg-base，在卡片上就是一条白边。
+   权重必须压过 .root[data-expanded] [data-open] [data-disclosure-header] (0,4,0)。 */
+html[data-dafy-glass='on'] [data-chat-flow] [data-expanded] [data-open] [data-disclosure-header] {
+  background: var(--dafy-card-solid, var(--dsw-alias-bg-base));
+}
+
+/* 过程块的上下淡出遮罩（滚到顶/底时出现）。平铺卡片上它像一条渐变白边。 */
+html[data-dafy-glass='on'] [data-step-process-body] {
+  mask-image: none;
+}
+
+.dafy-dock { display: flex; justify-content: center; padding: 2px 0 6px; }
+.dafy-dock-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 80%, transparent);
+  border: 1px solid var(--dsw-alias-border-l1);
+  font-size: 12px; color: var(--dsw-alias-label-secondary);
+}
+.dafy-dock-emoji { font-size: 14px; }
+.dafy-dock-text { display: inline-block; animation: dafy-pop .3s ease; }
+.dafy-chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 4px; border-radius: 8px; max-width: 100%; overflow: hidden; }
+.dafy-chip:hover { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
+.dafy-chip-icon { width: 18px; height: 18px; object-fit: contain; flex: none; }
+.dafy-chip-text { font-size: 12px; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+::selection { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent); }
+*::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent); border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 60%, transparent); }
+
+/* ---- 品牌区 ---- */
+.dafy-brand-mark {
+  display: inline-block; flex: none; background-color: currentColor;
+  width: var(--dafy-logo-size, 23px);
+}
+/* 品牌区两行锁定（文字在上、版本胶囊在下），尺寸照抄官方本地构建 fallback：
+   标题 12px/13px + 1px 间隙 + 胶囊 10px = 24px，正好卡在外壳固定的
+   .brandIdentity / .brandName height:24px 内（.brand 还有 overflow:hidden）。 */
+.dafy-brand-lockup {
+  display: inline-flex; flex-direction: column; align-items: flex-start;
+  justify-content: center; gap: 1px; height: 24px; min-width: 0;
+}
+.dafy-brand-name {
+  font-size: 12px; line-height: 13px; font-weight: 600;
+  letter-spacing: .01em; color: currentColor; white-space: nowrap;
+}
+.dafy-brand-badge {
+  display: inline-flex; align-items: center; flex: none;
+  height: 10px; padding: 0 3px; border-radius: 2px;
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-label-primary-inverted);
+  font-family: var(--ds-font-family-code, ui-monospace, monospace);
+  font-size: 6px; font-weight: 500;
+  line-height: 10px; white-space: nowrap;
+}
+
+/* ---- 设置面板 ---- */
+.dafy-head { display: flex; align-items: center; gap: 10px; }
+.dafy-head-logo {
+  flex: none; width: 30px; height: 30px; border-radius: 9px;
+  background-color: var(--dsw-alias-brand-primary);
+  background-image: none;
+}
+.dafy-nav-icon {
+  display: inline-block; flex: none;
+  background-color: currentColor;
+}
+.dafy-head-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.dafy-head-title { font-size: 14px; font-weight: 600; }
+.dafy-head-sub { font-size: 12px; color: var(--dsw-alias-label-caption); }
+.dafy-panel { display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: var(--dsw-alias-label-primary); }
+
+/* ---- 分页标签 ---- */
+.dafy-tabs {
+  display: flex; gap: 4px; padding: 3px; border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-1);
+  border: 1px solid var(--dsw-alias-border-l1);
+  position: sticky; top: 0; z-index: 2;
+}
+.dafy-tab {
+  flex: 1 1 0; min-width: 0; padding: 6px 10px; border: 0; border-radius: 7px;
+  background: none; color: var(--dsw-alias-label-secondary);
+  font: inherit; font-weight: 500; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.dafy-tab:hover { color: var(--dsw-alias-label-primary); }
+.dafy-tab.is-active {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent);
+}
+
+/* ---- 分组卡片 ---- */
+.dafy-group {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px 16px; border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  border: 1px solid var(--dsw-alias-border-l1);
+}
+.dafy-group[hidden] { display: none; }
+.dafy-group-title {
+  margin: 0 0 2px; font-size: 13px; font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+  display: flex; align-items: center; gap: 8px;
+}
+.dafy-group-title::before {
+  content: ''; width: 3px; height: 12px; border-radius: 2px;
+  background: var(--dsw-alias-brand-primary);
+}
+
+/* ---- 设置行 ---- */
+.dafy-token-group { display: flex; flex-direction: column; gap: 6px; }
+.dafy-token-title {
+  font-size: 12px; font-weight: 600; color: var(--dsw-alias-label-secondary);
+  margin-top: 6px;
+}
+.dafy-token-group:first-child .dafy-token-title { margin-top: 0; }
+
+.dafy-row {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center; gap: 12px; min-height: 30px;
+}
+.dafy-row-label { color: var(--dsw-alias-label-secondary); }
+.dafy-row-body { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+/* ---- 滑杆：自绘轨道 + 圆形滑块，填充由 --pct 驱动 ---- */
+.dafy-slider { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.dafy-slider input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; min-width: 0; height: 4px; border-radius: 999px; cursor: pointer;
+  background:
+    linear-gradient(
+      to right,
+      var(--dsw-alias-brand-primary) 0 var(--pct, 50%),
+      var(--dsw-alias-border-l1) var(--pct, 50%) 100%
+    );
+}
+.dafy-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--dsw-alias-brand-primary);
+  box-shadow: 0 1px 3px rgba(19, 58, 122, .28);
+}
+.dafy-slider input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--dsw-alias-brand-primary);
+}
+.dafy-slider input[type="range"]:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 3px; }
+.dafy-slider-value {
+  flex: none; min-width: 52px; text-align: right;
+  font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary);
+}
+
+/* ---- 开关：checkbox 改画成拨杆 ---- */
+.dafy-toggle {
+  -webkit-appearance: none; appearance: none;
+  position: relative; flex: none; margin: 0;
+  width: 36px; height: 20px; border-radius: 999px; cursor: pointer;
+  background: var(--dsw-alias-border-l2);
+  transition: background .16s ease;
+}
+.dafy-toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(19, 58, 122, .3);
+  transition: transform .16s ease;
+}
+.dafy-toggle:checked { background: var(--dsw-alias-brand-primary); }
+.dafy-toggle:checked::after { transform: translateX(16px); }
+.dafy-toggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.dafy-input, .dafy-textarea {
+  box-sizing: border-box; width: 100%; min-width: 0;
+  padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary); font: inherit;
+}
+.dafy-textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+.dafy-input:focus, .dafy-textarea:focus { outline: none; border-color: var(--dsw-alias-brand-primary); }
+.dafy-color { width: 34px; height: 24px; padding: 0; border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; background: none; cursor: pointer; }
+.dafy-hex { width: 88px; flex: none; font-family: ui-monospace, monospace; text-transform: uppercase; }
+.dafy-select {
+  padding: 3px 7px; border-radius: 6px; font: inherit;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);
+}
+.dafy-btn {
+  padding: 4px 12px; border-radius: 6px; cursor: pointer; font: inherit;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary);
+}
+.dafy-btn:hover { border-color: var(--dsw-alias-brand-primary); }
+/* 危险操作（全局重置的待确认态）：用状态色，与主题色独立 */
+.dafy-btn-danger {
+  border-color: var(--dsw-alias-state-error-primary);
+  color: var(--dsw-alias-state-error-primary);
+}
+.dafy-btn-danger:hover { border-color: var(--dsw-alias-state-error-primary); }
+.dafy-hint { color: var(--dsw-alias-label-caption); font-size: 12px; line-height: 1.5; margin: 0 0 0 132px; }

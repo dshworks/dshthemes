@@ -1,0 +1,421 @@
+/* huangdada12/dsh-qoder-theme — client.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/huangdada12/dsh-qoder-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* ===== Qoder CN 风格对话主题 ===== */
+html body {
+  --dsh-qoder-font: "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --dsh-qoder-mono: "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --dsh-qoder-base-fs: var(--dsh-content-font-size, 14px);
+  --dsh-qoder-fs: calc(var(--dsh-qoder-base-fs) * 1.107);
+  --dsh-qoder-fs-secondary: calc(var(--dsh-qoder-base-fs) - 1px);
+  --dsh-qoder-sidebar-fs: calc(var(--dsh-qoder-base-fs) * 1.077);
+  --dsw-font-family: var(--dsh-font-family-text, var(--dsh-qoder-font)), var(--dsh-qoder-font);
+  --ds-font-family-code: var(--dsh-font-family-code, var(--dsh-qoder-mono)), var(--dsh-qoder-mono);
+
+  --dsh-qoder-ink: var(--dsw-alias-label-primary);
+  --dsh-qoder-muted: var(--dsw-alias-label-tertiary);
+  --dsh-qoder-bubble: #f2f4f2;
+  --dsh-qoder-bubble-ink: #141414;
+  --dsh-qoder-fold-line: #e3e6e9;
+  --dsh-qoder-fold-fill: #ffffff;
+  --dsh-qoder-fold-ink: #6b7280;
+  --dsh-qoder-code-bg: #f6f7f7;
+  --dsh-qoder-inline-code-bg: #f1f3f4;
+  --dsh-qoder-canvas: #f6f6f6;
+  --dsh-qoder-card-line: #e6e6e6;
+  --dsh-qoder-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 16px rgba(15, 23, 42, 0.05);
+  --dsh-qoder-row-selected: #e5e5e5;
+  --dsh-qoder-folder: #4b6f5a;
+}
+body[data-ds-dark-theme] {
+  --dsh-qoder-bubble: #232628;
+  --dsh-qoder-bubble-ink: #f2f2f0;
+  --dsh-qoder-fold-line: rgba(255, 255, 255, 0.14);
+  --dsh-qoder-fold-fill: transparent;
+  --dsh-qoder-fold-ink: #98a0a8;
+  --dsh-qoder-code-bg: #181a1c;
+  --dsh-qoder-inline-code-bg: #232628;
+  --dsh-qoder-canvas: #181a1c;
+  --dsh-qoder-card-line: rgba(255, 255, 255, 0.09);
+  --dsh-qoder-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --dsh-qoder-row-selected: rgba(255, 255, 255, 0.1);
+  --dsh-qoder-folder: #8aa896;
+}
+
+/* 对话列：以用户的正文字号为基准，整体放大到 1.107 倍（14px → 15.5px）。
+   派生变量在 body 上算好再继承，避免在对话列里重定义 --dsh-content-font-size 后循环引用。 */
+[data-chat-flow] {
+  --dsh-content-font-size: var(--dsh-qoder-fs);
+  --dsh-content-font-delta: calc(var(--dsh-qoder-fs) - 14px);
+  --dsh-content-font-size-secondary: var(--dsh-qoder-fs-secondary);
+  --dsh-content-font-delta-secondary: calc(var(--dsh-qoder-fs-secondary) - 13px);
+
+  --dsw-font-markdown-base: var(--dsh-qoder-fs) / calc(var(--dsh-qoder-fs) * 1.74) var(--dsw-font-family);
+  --dsw-font-markdown-base-font-size: var(--dsh-qoder-fs);
+  --dsw-font-markdown-base-line-height: calc(var(--dsh-qoder-fs) * 1.74);
+  --dsw-font-markdown-base-strong: 600 var(--dsh-qoder-fs) / calc(var(--dsh-qoder-fs) * 1.74) var(--dsw-font-family);
+  --dsw-font-markdown-base-strong-font-size: var(--dsh-qoder-fs);
+  --dsw-font-markdown-base-strong-line-height: calc(var(--dsh-qoder-fs) * 1.74);
+  --dsw-font-markdown-base-italic: italic var(--dsh-qoder-fs) / calc(var(--dsh-qoder-fs) * 1.74) var(--dsw-font-family);
+  --dsw-font-markdown-base-strong-italic: italic 600 var(--dsh-qoder-fs) / calc(var(--dsh-qoder-fs) * 1.74) var(--dsw-font-family);
+
+  --dsw-font-markdown-h1: 700 calc(var(--dsh-qoder-fs) * 1.36) / calc(var(--dsh-qoder-fs) * 1.42) var(--dsw-font-family);
+  --dsw-font-markdown-h1-font-size: calc(var(--dsh-qoder-fs) * 1.36);
+  --dsw-font-markdown-h1-line-height: calc(var(--dsh-qoder-fs) * 1.42);
+  --dsw-font-markdown-h2: 700 calc(var(--dsh-qoder-fs) * 1.2) / calc(var(--dsh-qoder-fs) * 1.38) var(--dsw-font-family);
+  --dsw-font-markdown-h2-font-size: calc(var(--dsh-qoder-fs) * 1.2);
+  --dsw-font-markdown-h2-line-height: calc(var(--dsh-qoder-fs) * 1.38);
+  --dsw-font-markdown-h3: 600 calc(var(--dsh-qoder-fs) * 1.04) / calc(var(--dsh-qoder-fs) * 1.5) var(--dsw-font-family);
+  --dsw-font-markdown-h3-font-size: calc(var(--dsh-qoder-fs) * 1.04);
+  --dsw-font-markdown-h3-line-height: calc(var(--dsh-qoder-fs) * 1.5);
+  --dsw-font-markdown-h4: 600 var(--dsh-qoder-fs) / calc(var(--dsh-qoder-fs) * 1.6) var(--dsw-font-family);
+  --dsw-font-markdown-h4-font-size: var(--dsh-qoder-fs);
+  --dsw-font-markdown-h4-line-height: calc(var(--dsh-qoder-fs) * 1.6);
+
+  --dsw-alias-markdown-code-block: var(--dsh-qoder-code-bg);
+  --dsw-alias-markdown-code-block-banner: var(--dsh-qoder-code-bg);
+  --dsw-alias-markdown-inline-code: var(--dsh-qoder-inline-code-bg);
+  --dsw-radius-lg: 12px;
+}
+
+/* 用户消息：中性浅灰、大圆角、无边框无阴影。
+   DSH 原生的 .userStack 把用户气泡限制在列宽的 70.2%（约 525px），这里放宽到整列，
+   让长输入像 Qoder 那样铺开成一条长气泡；短输入仍按内容自适应。 */
+html body [data-chat-flow-kind="user"] :has(> [data-message-bubble]) {
+  max-width: 100%;
+}
+html body [data-message-bubble] {
+  background: var(--dsh-qoder-bubble);
+  color: var(--dsh-qoder-bubble-ink);
+  border-radius: 16px;
+  padding: 8px 18px;
+  font-size: var(--dsh-qoder-fs);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+
+/* 用户消息的时间戳与复制按钮改为悬停或键盘聚焦时出现（触屏保持常显） */
+@media (hover: hover) {
+  [data-chat-flow-kind="user"] [data-clock="start"] {
+    opacity: 0;
+    transition: opacity 80ms ease;
+  }
+  [data-chat-flow-kind="user"]:hover [data-clock="start"],
+  [data-chat-flow-kind="user"]:focus-within [data-clock="start"] {
+    opacity: 1;
+  }
+}
+
+/* 助手回答：文档式排版，段落、标题、列表与行内代码的间距和质感对齐 Qoder 的阅读节奏 */
+html body [data-chat-flow-kind="assistant-step"] p { margin: 15px 0; }
+html body [data-chat-flow-kind="assistant-step"] h1,
+html body [data-chat-flow-kind="assistant-step"] h2,
+html body [data-chat-flow-kind="assistant-step"] h3,
+html body [data-chat-flow-kind="assistant-step"] h4 { margin: 22px 0 10px; }
+html body [data-chat-flow-kind="assistant-step"] ul,
+html body [data-chat-flow-kind="assistant-step"] ol { margin: 14px 0; padding-left: 22px; }
+html body [data-chat-flow-kind="assistant-step"] li:not(:first-child) { margin-top: 6px; }
+html body [data-chat-flow-kind="assistant-step"] li::marker { color: var(--dsw-alias-label-tertiary); }
+html body [data-chat-flow-kind="assistant-step"] li > p { margin: 6px 0; }
+html body [data-chat-flow-kind="assistant-step"] strong { font-weight: 560; color: inherit; }
+/* 行内代码：柔和浅灰底、无边框、接近正文字号的等宽字体，可跨行且每行圆角（对齐 Qoder 的行内代码观感） */
+html body [data-chat-flow-kind="assistant-step"] :not(pre) > code {
+  display: inline !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  padding: 1px 6px !important;
+  font-family: var(--ds-font-family-code) !important;
+  font-size: 0.92em !important;
+  line-height: 1.5 !important;
+  font-weight: 400 !important;
+  background: var(--dsh-qoder-inline-code-bg) !important;
+  color: var(--dsh-qoder-ink) !important;
+  vertical-align: baseline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 整轮过程折叠条（完成后出现，如“已完成，用时 14 秒”） */
+html body button[data-turn-process] {
+  height: auto;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  gap: 10px;
+  align-items: center;
+  color: var(--dsh-qoder-fold-ink);
+  font-size: var(--dsh-qoder-fs);
+  line-height: 1.5;
+}
+html body button[data-turn-process] > svg {
+  order: -1;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsh-qoder-fold-line);
+  border-radius: 6px;
+  background: var(--dsh-qoder-fold-fill);
+  color: var(--dsh-qoder-fold-ink);
+  transform: rotate(-90deg);
+  transition: transform 120ms ease;
+}
+html body button[data-turn-process][data-open] > svg { transform: rotate(0deg); }
+
+/* 过程组标题（运行中实时步骤 / 完成后组列表）：小圆角方框箭头 + 灰色摘要 */
+html body [data-step-process] > div > button[aria-expanded] {
+  gap: 10px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  color: var(--dsh-qoder-fold-ink);
+  font-size: var(--dsh-qoder-fs);
+  line-height: 1.5;
+}
+html body [data-step-process] > div > button[aria-expanded] > span:first-child {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid var(--dsh-qoder-fold-line);
+  border-radius: 6px;
+  background: var(--dsh-qoder-fold-fill);
+  color: var(--dsh-qoder-fold-ink);
+}
+html body [data-step-process] > div > button[aria-expanded] [data-step-process-icon] { display: none; }
+/* 组标题只显示「执行工具 N 次」计数，不再显示实时过程文案或工具细节 */
+html body [data-step-process] > div > button[aria-expanded] > :not(:first-child) { display: none !important; }
+html body [data-step-process] > div > button[aria-expanded][data-qoder-label]::after {
+  content: attr(data-qoder-label);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--dsh-qoder-fs);
+  line-height: 1.5;
+  color: inherit;
+}
+html body [data-step-process] > div > button[aria-expanded] [data-step-process-chevron] { opacity: 1; }
+html body [data-step-process] > div > button[aria-expanded] [data-step-process-chevron] svg {
+  width: 10px;
+  height: 10px;
+  transform: rotate(-90deg);
+  transition: transform 120ms ease;
+}
+html body [data-step-process] > div > button[aria-expanded="true"] [data-step-process-chevron] svg { transform: rotate(180deg); }
+html body [data-step-process] > div > button[aria-expanded="true"] { padding-bottom: 6px; }
+/* 展开的过程组内容：缩进到标题文字下方，并在组内限制高度滚动，标题始终留在视野里 */
+html body [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body] {
+  margin-left: 9px;
+  padding-left: 24px;
+  border-left: 1px solid var(--dsh-qoder-fold-line);
+}
+html body [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body]:not([hidden]) {
+  max-height: min(160px, 22vh) !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* 不显示整轮的「已完成，用时 X」折叠条：每轮过程改由各个过程组自己的折叠条呈现，
+   与正常输出的正文段落交替出现（Qoder 的「执行工具 N 次」夹在叙述之间）。 */
+html body [data-chat-flow-kind="turn-process"] { display: none !important; }
+/* 折叠按钮文字与展开的过程内容都使用正文字号；颜色保持折叠区的灰色，不与正文同色。 */
+html body [data-step-process-body],
+html body [data-step-process-body] *,
+html body [data-step-process-content],
+html body [data-step-process-content] * { font-size: var(--dsh-qoder-fs) !important; }
+html body [data-chat-running] { font-size: var(--dsh-qoder-fs-secondary); }
+
+/* 输入框：placeholder 与已输入文字都用正文字号（颜色保持输入框自己的）。 */
+html body div:has(> [contenteditable="true"][class*="_input"]) { font-size: var(--dsh-qoder-fs) !important; }
+html body [contenteditable="true"][class*="_input"],
+html body [contenteditable="true"][class*="_input"] * { font-size: var(--dsh-qoder-fs) !important; }
+html body [contenteditable="true"][class*="_input"] { line-height: 1.65 !important; }
+
+/* ===== 布局：侧栏可拖拽调宽、对话列左移、快速跳转条移到右侧 ===== */
+/* frame 的 grid 列由脚本读取原始 inline 值后写到 --qoder-cols；!important 压过 React 的 inline style */
+html body [data-qoder-frame] { grid-template-columns: var(--qoder-cols) !important; }
+
+/* 侧栏右缘的拖拽手柄：复用 DSH 原生手柄节点，改由插件接管宽度。
+   原生最小宽度是 264px，插件允许缩到 160px；上限 280px 即 DSH 原始宽度。
+   只在展开态显示；折叠成 rail 时脚本会撤销 data-qoder-resizable，手柄随之隐藏。 */
+html body [data-qoder-frame] [data-side="sidebar"] { display: none !important; }
+html body [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"] {
+  display: block !important;
+  left: var(--qoder-sidebar-w, 220px) !important;
+  top: var(--dsh-windows-titlebar-height, 0px) !important;
+  bottom: 0 !important;
+  width: 12px !important;
+  margin-left: -6px !important;
+  background: transparent !important;
+  z-index: 30 !important;
+  cursor: col-resize !important;
+}
+html body [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 44px;
+  margin: -22px 0 0 -1.5px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 120ms ease;
+}
+html body [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"]:hover::after,
+html body [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"]:active::after { background: #c4c8cc; }
+html body[data-ds-dark-theme] [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"]:hover::after,
+html body[data-ds-dark-theme] [data-qoder-frame][data-qoder-resizable] [data-side="sidebar"]:active::after { background: rgba(255, 255, 255, 0.24); }
+html body[data-qoder-resizing] * { cursor: col-resize !important; user-select: none !important; }
+
+/* ===== 侧栏：贴近 Qoder 的字号、图标、灰度与选中态 ===== */
+html body [data-qoder-sidebar] {
+  width: var(--qoder-sidebar-w, 220px) !important;
+  --dsh-sidebar-inline-padding: 6px;
+  --dsh-sidebar-row-padding: 10px;
+  font-size: var(--dsh-qoder-sidebar-fs);
+}
+/* 导航行：跟随「设置 → 通用 → 正文字号」等比缩放（默认 13px → 14px）、灰色线性图标、更舒展的行高 */
+html body [data-qoder-sidebar] button[class*="_panelRow"] {
+  min-height: calc(var(--dsh-qoder-sidebar-fs) + 18px);
+  padding: 5px 8px;
+  gap: 9px;
+  border-radius: 8px;
+  font-size: var(--dsh-qoder-sidebar-fs);
+  color: var(--dsw-alias-label-primary);
+}
+html body [data-qoder-sidebar] [class*="_panelGlyph"] { color: var(--dsw-alias-label-secondary); }
+html body [data-qoder-sidebar] [class*="_panelGlyph"] svg { width: 17px; height: 17px; }
+html body [data-qoder-sidebar] [class*="_panelTitle"] { font-size: var(--dsh-qoder-sidebar-fs); line-height: 1.57; font-weight: 400; }
+/* 新会话按钮：Qoder 的「新的任务」是一条无边框的普通行，而不是居中的白色大按钮 */
+html body [data-qoder-sidebar] button[class*="_newSession"] {
+  height: calc(var(--dsh-qoder-sidebar-fs) + 20px);
+  padding: 0 8px;
+  justify-content: flex-start;
+  font-size: var(--dsh-qoder-sidebar-fs);
+  font-weight: 400;
+  color: var(--dsw-alias-label-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+html body [data-qoder-sidebar] button[class*="_newSession"]:hover { background: rgba(15, 23, 42, 0.05); }
+html body [data-qoder-sidebar] button[class*="_newSession"] [class*="_newSessionContent"] { justify-content: flex-start; gap: 9px; }
+html body [data-qoder-sidebar] button[class*="_newSession"] [class*="_newSessionLabelMask"] { text-align: left; }
+html body [data-qoder-sidebar] button[class*="_newSession"] svg { width: 17px; height: 17px; color: var(--dsw-alias-label-secondary); }
+html body [data-qoder-sidebar] [class*="_brandName"] { font-size: calc(var(--dsh-qoder-sidebar-fs) * 1.143); }
+html body [data-qoder-sidebar] button[class*="_iconButton"] svg { width: 18px; height: 18px; }
+/* 工作区标题与右侧小图标：更淡的灰色 */
+html body [data-qoder-sidebar] [class*="_sectionHeader"] { color: var(--dsw-alias-label-tertiary); }
+html body [data-qoder-sidebar] [class*="_sectionLabel"] { font-size: calc(var(--dsh-qoder-sidebar-fs) * 0.93); }
+html body [data-qoder-sidebar] [class*="_searchInput"] { font-size: calc(var(--dsh-qoder-sidebar-fs) * 0.93); }
+html body [data-qoder-sidebar] [class*="_searchButton"] svg { width: 15px; height: 15px; }
+html body [data-qoder-sidebar] [class*="_headerActions"] svg { width: 16px; height: 16px; }
+/* 工作区文件夹：换成 Qoder 的墨绿色「打开的文件夹」线框图标（原为 DSH 的蓝色/灰色图标）。
+   用 CSS 遮罩替换：隐藏原 svg，用 Qoder 风格 path 裁出图标，颜色取自 --dsh-qoder-folder。 */
+html body [data-qoder-sidebar] [class*="_projectRow"] { gap: 8px; }
+html body [data-qoder-sidebar] [class*="_folder"] {
+  background-color: var(--dsh-qoder-folder) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+}
+html body [data-qoder-sidebar] [class*="_folder"] svg { display: none !important; }
+/* 工作区树里的文字统一为次级灰（工作区名、会话名，含选中项），不要黑色 */
+html body [data-qoder-sidebar] [class*="_projectRow"] [class*="_title"] {
+  font-size: var(--dsh-qoder-sidebar-fs) !important;
+  color: var(--dsw-alias-label-secondary) !important;
+}
+/* 会话列表：文字统一次级灰，字号跟随正文字号；选中行是 Qoder 的浅灰圆角底（#e5e5e5） */
+html body [data-qoder-sidebar] [class*="_sessionRow"] { border-radius: 8px; }
+html body [data-qoder-sidebar] [class*="_sessionRow"] [class*="_text"],
+html body [data-qoder-sidebar] [class*="_sessionRow"] [class*="_travel"] {
+  color: var(--dsw-alias-label-secondary) !important;
+  font-size: var(--dsh-qoder-sidebar-fs) !important;
+}
+html body [data-qoder-sidebar] [class*="_sessionRow"] [class*="timestamp"] { font-size: calc(var(--dsh-qoder-sidebar-fs) * 0.72); }
+html body [data-qoder-sidebar] [class*="_sessionRow"][class*="_selected"] { background: var(--dsh-qoder-row-selected) !important; }
+
+/* ===== 主对话区：白色圆角卡片浮在浅灰画布上（对齐 Qoder 的悬浮观感） ===== */
+html body [data-qoder-frame] {
+  --dsw-specific-sidebar-fill: var(--dsh-qoder-canvas) !important;
+  background: var(--dsh-qoder-canvas) !important;
+}
+html body [data-qoder-frame] > [class*="_sidebarCol"] { background: transparent !important; border-right-color: transparent !important; }
+html body [data-qoder-frame] > [class*="_centerCol"] {
+  margin: 8px 10px 10px 10px;
+  box-sizing: border-box;
+  border-radius: 16px !important;
+  border: 1px solid var(--dsh-qoder-card-line);
+  box-shadow: var(--dsh-qoder-card-shadow);
+  background: var(--dsw-alias-bg-base);
+}
+
+/* 对话快速跳转条（TurnNavigator）：从对话列左侧的 gutter 移到右侧。
+   注意 :has() 不能嵌套，这里用单层 :has(> nav button[data-index]) 选中 slot。 */
+html body div:has(> nav button[data-index]) {
+  left: auto !important;
+  right: 0 !important;
+  /* 主对话里 slot 是 position: sticky（不是 absolute），right 不会移动静态位置；
+     它在 flex column 的 ChatView frame 里，用 margin-left:auto 把这一列推到右侧。 */
+  margin-left: auto !important;
+}
+html body nav[aria-label]:has(button[data-index]) {
+  left: auto !important;
+  right: 12px !important;
+}
+html body nav[aria-label]:has(button[data-index]) [role="tooltip"] {
+  left: auto !important;
+  right: calc(100% + 10px) !important;
+}
+html body nav[aria-label]:has(button[data-index]) button[data-index]::before {
+  left: auto !important;
+  right: 0 !important;
+  transform-origin: right center !important;
+}
+
+/* ===== 推荐操作：模型用 qoder-suggest 围栏给出，按 Tab 填入空输入框 ===== */
+html body .md-code-block[data-qoder-suggest-block] { display: none !important; }
+html body [data-qoder-suggest-hint] {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(620px, 70vw);
+  padding: 4px 11px 4px 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsh-qoder-card-line);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-base, #fff);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--dsh-qoder-fs-secondary);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+html body [data-qoder-suggest-hint] kbd {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid var(--dsh-qoder-card-line);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-base, #fff);
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+html body [data-qoder-suggest-hint] .qoder-suggest-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

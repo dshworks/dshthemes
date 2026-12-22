@@ -1,0 +1,268 @@
+/* yigelaolizi-git/ai-wallpaper-bridge — codex-bg/theme-vars.css
+   fetched 2026-12-22 from https://raw.githubusercontent.com/yigelaolizi-git/ai-wallpaper-bridge/main/codex-bg/theme-vars.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ============================================================================
+   Codex Desktop (OpenAI.Codex) Custom Background Theme Variables & Composited Layer
+   Unified with shared-bg-service (DSH + Antigravity + Codex).
+   Light/dark signal: html.electron-light vs html:not(.electron-light).
+   ============================================================================ */
+
+:root {
+  --custom-accent: #6366f1;
+  --custom-accent-rgb: 99, 102, 241;
+  --custom-accent-soft: rgba(99, 102, 241, 0.22);
+  --custom-surface-bg: rgba(14, 16, 26, 0.48);
+  --custom-surface-elevated: rgba(20, 22, 34, 0.58);
+  --custom-surface-subtle: rgba(255, 255, 255, 0.08);
+  --custom-surface-border: rgba(255, 255, 255, 0.14);
+  --custom-bg-darkness: 0.34;
+  --custom-bg-light-veil: 0.32;
+  --custom-bg-blur: 0px;
+  --custom-surface-blur: 10px;
+  --custom-surface-filter: blur(10px) saturate(118%);
+  --custom-bg-position: center center;
+}
+
+/* Independent GPU-composited background layer (zero layout reflow) */
+#codex-custom-bg-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  contain: strict !important;
+  transform: translateZ(0) !important;
+  will-change: transform !important;
+  background-color: #0d0f18 !important;
+}
+
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) #codex-custom-bg-layer {
+  background-color: #eef2fa !important;
+}
+
+#codex-custom-bg-layer .codex-bg-media {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: var(--custom-bg-position, center center) !important;
+  transform: translateZ(0) !important;
+  filter: blur(var(--custom-bg-blur, 0px)) !important;
+  opacity: 0;
+  transition: opacity 320ms ease !important;
+}
+
+#codex-custom-bg-layer .codex-bg-media.is-active {
+  opacity: 1 !important;
+}
+
+#codex-custom-bg-layer iframe.codex-bg-web {
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
+#codex-custom-bg-layer .codex-bg-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: rgba(0, 0, 0, var(--custom-bg-darkness, 0.34)) !important;
+  transform: translateZ(0) !important;
+}
+
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) #codex-custom-bg-layer .codex-bg-scrim {
+  background: rgba(248, 250, 255, var(--custom-bg-light-veil, 0.32)) !important;
+}
+
+/* Keep app shell above the background layer without disturbing Radix portals */
+html[data-codex-bg="active"],
+html[data-codex-bg="active"] body {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-codex-bg="active"] body > #root,
+html[data-codex-bg="active"] body > #app,
+html[data-codex-bg="active"] body > [data-codex-app-shell="1"] {
+  position: relative;
+  z-index: 1;
+}
+
+/* Clear Codex / Codex structural opaque surfaces so wallpaper shines cleanly */
+html[data-codex-bg="active"] #root,
+html[data-codex-bg="active"] #root > div,
+html[data-codex-bg="active"] [data-app-shell-page-surface="true"],
+html[data-codex-bg="active"] [data-app-shell-surface-backing="true"],
+html[data-codex-bg="active"] aside.app-shell-left-panel .sidebar-navigation,
+html[data-codex-bg="active"] [data-sidebar-navigation-root="true"]::before,
+html[data-codex-bg="active"] nav[class*="sidebar-rail"],
+html[data-codex-bg="active"] [class~="bg-surface"][class~="absolute"][class~="inset-0"][class~="z-10"],
+html[data-codex-bg="active"] main:is(.main-surface, .bg-surface, [data-app-shell-main-surface], [class*="MainContentSurface"]),
+html[data-codex-bg="active"] .thread-scroll-container,
+html[data-codex-bg="active"] .messaging-root.messaging-embedded:not([data-floating]),
+html[data-codex-bg="active"] .messaging-root.messaging-embedded:not([data-floating]) :is(.thread-pane, .composer-disclaimer) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Clear opaque top/bottom gradient fog bands & composer wrapper glow */
+html[data-codex-bg="active"] :is(.app-shell-main-content-top-fade, [data-app-shell-main-content-top-fade]:not(:has(*)), [class*="MainContentTopFade"]),
+html[data-codex-bg="active"] div.pointer-events-none.absolute.inset-x-0.top-0[class*="app-shell-content-fade"],
+html[data-codex-bg="active"] main:is(.main-surface, [data-app-shell-main-surface], [class*="MainContentSurface"]) [class~="pointer-events-none"][class~="absolute"][class~="from-surface"],
+html[data-codex-bg="active"] main:is(.main-surface, [data-app-shell-main-surface], [class*="MainContentSurface"]) [class~="pointer-events-none"][class~="absolute"][class~="bg-surface"],
+html[data-codex-bg="active"] main:is(.main-surface, [data-app-shell-main-surface], [class*="MainContentSurface"]) [class*="composer-action-bar"],
+html[data-codex-bg="active"] [class*="footer-"]::before,
+html[data-codex-bg="active"] [class*="footer-"]::after {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+html[data-codex-bg="active"] :is(.composer-surface-chrome, [class*="ComposerLayoutRoot"], [data-composer-surface-variant][data-composer-radius-variant]),
+html[data-codex-bg="active"] [data-composer-trailing-controls="true"],
+html[data-codex-bg="active"] [data-composer-leading-controls="true"],
+html[data-codex-bg="active"] [class*="ComposerLayoutBody"] [class*="composer-layout-surface-background"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Translucent frosted chrome: sidebar, top menubar, floating dock */
+html[data-codex-bg="active"] aside.app-shell-left-panel {
+  margin-top: 0 !important;
+  padding-top: 8px !important;
+  background-color: var(--custom-surface-bg) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border-right: 1px solid var(--custom-surface-border) !important;
+}
+
+html[data-codex-bg="active"] div.h-toolbar-sm[class*="header-tint"],
+html[data-codex-bg="active"] div.h-toolbar-sm:has([role="menubar"]),
+html[data-codex-bg="active"] header:is(.h-toolbar, .draggable, .app-header-tint, [data-app-shell-header-edge-scroll], [class*="_Header_"]):not([data-app-shell-titlebar="true"]) {
+  background-color: var(--custom-surface-bg) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border-bottom: 1px solid var(--custom-surface-border) !important;
+}
+
+/* Keep in-conversation titlebar transparent without frosted bar */
+html[data-codex-bg="active"] header[data-app-shell-titlebar="true"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom-color: transparent !important;
+}
+
+html[data-codex-bg="active"] [data-d-component="card"] {
+  background-color: var(--custom-surface-elevated) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+}
+
+html[data-codex-bg="active"] [class*="app-shell-panel-background"] {
+  background-color: var(--custom-surface-bg) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+}
+
+/* Translucent frosted input composer card */
+html[data-codex-bg="active"] [class*="ComposerLayoutBody"][class*="ComposerLayoutBody"] {
+  background-color: var(--custom-surface-elevated) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border: 1px solid var(--custom-surface-border) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Auto-detected opaque layout surfaces (future-proof fallback across Codex updates) */
+html[data-codex-bg="active"] [data-codex-surface="clear"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-codex-bg="active"] [data-codex-surface="frosted"] {
+  background-color: var(--custom-surface-bg) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+}
+
+html[data-codex-bg="active"] [data-codex-surface="card"] {
+  background-color: var(--custom-surface-elevated) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+}
+
+/* Optional frosted reading card for AI assistant replies (toggleable in Control Panel) */
+html[data-codex-bg="active"][data-codex-reply-card="1"]:not(.electron-light):not([data-theme="light"]) :is([data-local-conversation-final-assistant], [data-chatgpt-assistant-response], [data-message-author-role="assistant"]) {
+  background-color: rgba(12, 15, 28, var(--custom-reply-card-opacity, 0.46)) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-codex-bg="active"][data-codex-reply-card="1"]:is(.electron-light, [data-theme="light"]) :is([data-local-conversation-final-assistant], [data-chatgpt-assistant-response], [data-message-author-role="assistant"]) {
+  background-color: rgba(255, 255, 255, var(--custom-reply-card-opacity, 0.72)) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border: 1px solid rgba(24, 30, 54, 0.09) !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.16) !important;
+}
+
+/* Match user question bubbles to the same translucent frosted card style as AI replies */
+html[data-codex-bg="active"]:not(.electron-light):not([data-theme="light"]) :is([data-user-message-bubble="true"], .bg-user-message) {
+  background-color: rgba(12, 15, 28, var(--custom-reply-card-opacity, 0.46)) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.40) !important;
+}
+
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) :is([data-user-message-bubble="true"], .bg-user-message) {
+  background-color: rgba(255, 255, 255, var(--custom-reply-card-opacity, 0.72)) !important;
+  backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  -webkit-backdrop-filter: var(--custom-surface-filter, blur(10px) saturate(118%)) !important;
+  border: 1px solid rgba(24, 30, 54, 0.09) !important;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Prevent nested assistant response markers from double-wrapping into overlapping cards */
+html[data-codex-bg="active"][data-codex-reply-card="1"] :is([data-local-conversation-final-assistant], [data-chatgpt-assistant-response], [data-message-author-role="assistant"]) :is([data-local-conversation-final-assistant], [data-chatgpt-assistant-response], [data-message-author-role="assistant"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Subtle text halo in light mode so dark text stays sharp over animated wallpapers */
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) main {
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) pre,
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) code,
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) input,
+html[data-codex-bg="active"]:is(.electron-light, [data-theme="light"]) textarea {
+  text-shadow: none;
+}
+
+/* Subtle accent tint on focus rings */
+html[data-codex-bg="active"] :focus-visible {
+  outline-color: var(--custom-accent) !important;
+}
+

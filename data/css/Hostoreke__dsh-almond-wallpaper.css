@@ -1,0 +1,229 @@
+/* Hostoreke/dsh-almond-wallpaper — client.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/Hostoreke/dsh-almond-wallpaper/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* Full-window painting. This lives on the frame so it never re-crops when
+         the sidebar changes the width of the conversation column. */
+      #root div:has(> [data-shell-overlay]) {
+        /* A frame-level stacking context lets the sidebar pseudo paint above
+           the frame painting without making the sidebar column itself a
+           stacking context (which could trap its fixed settings panel). */
+        isolation: isolate;
+        background-color: var(--dsw-alias-bg-base);
+        background-image: var(--dsh-almond-wallpaper);
+        background-position: 50% 44%;
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+
+      /* Windows gives the centre column a 16px rounded top-left corner. The
+         notch that corner leaves beside the sidebar currently shows the
+         painting; paint exactly that notch black (a 16px black tile with the
+         rounded corner cut out) while leaving the rounded corner itself
+         transparent for the glass header. */
+      html[data-windows-titlebar] #root div:has(> [data-shell-overlay]):not([data-animating]):not([data-dragging]) {
+        background-image:
+          radial-gradient(circle 16px at 16px 16px, transparent 15.5px, #000 16px),
+          var(--dsh-almond-wallpaper);
+        background-size: 16px 16px, cover;
+        background-position:
+          var(--dsh-windows-sidebar-width, 0px) var(--dsh-windows-titlebar-height, 0px),
+          50% 44%;
+        background-repeat: no-repeat;
+      }
+
+      /* Glass tints, tuned per theme. Sidebar/header/chips go heavier in dark
+         mode for light text over a bright painting; the chat and context
+         surfaces stay lighter so the painting remains visible. */
+      body {
+        --dsh-almond-sidebar-glass: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 70%, transparent);
+        --dsh-almond-header-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 68%, transparent);
+        --dsh-almond-chat-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+        --dsh-almond-code-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 76%, transparent);
+        --dsh-almond-chip-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+        /* One shared bottom fade for both the blank home and an active chat.
+           Stops are measured from the viewport bottom (vh), not from the top of
+           the conversation body, so the taller active header cannot shift the
+           fade: both phases land on exactly the same pixels. */
+        --dsh-almond-bottom-fade: linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0%,
+          color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) calc(100% - 57vh),
+          color-mix(in srgb, var(--dsw-alias-bg-base) 10%, transparent) calc(100% - 44vh),
+          color-mix(in srgb, var(--dsw-alias-bg-base) 28%, transparent) calc(100% - 31vh),
+          color-mix(in srgb, var(--dsw-alias-bg-base) 52%, transparent) calc(100% - 21vh),
+          color-mix(in srgb, var(--dsw-alias-bg-base) 78%, transparent) calc(100% - 12vh),
+          color-mix(in srgb, var(--dsw-alias-bg-base) 95%, transparent) calc(100% - 5vh),
+          var(--dsw-alias-bg-base) 100%
+        );
+        --dsh-almond-sidebar-blur: 22px;
+        --dsh-almond-header-blur: 18px;
+        --dsh-almond-chat-blur: 14px;
+        --dsh-almond-ease: var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
+        --dsh-almond-duration: var(--ds-transition-duration-slow, 260ms);
+      }
+
+      body[data-ds-dark-theme] {
+        --dsh-almond-sidebar-glass: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 76%, transparent);
+        --dsh-almond-header-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 76%, transparent);
+        --dsh-almond-chat-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent);
+        --dsh-almond-code-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 64%, transparent);
+        --dsh-almond-chip-glass: color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent);
+      }
+
+      /* Only the conversation makes the centre column transparent. Entry pages
+         keep their normal base fill; the sidebar glass still sits on the frame. */
+      #root div:has(> [data-shell-overlay]) > div:has([data-slot="main"]):not(:has([data-conversation-content])) {
+        background-color: var(--dsw-alias-bg-base);
+      }
+
+      #root div:has(> [data-shell-overlay]) > div:has([data-slot="main"]):has([data-conversation-content]) {
+        background: transparent;
+      }
+
+      /* The conversation root stays out of the stacking order in active
+         conversations (DSH relies on that for its unportalled popovers); the
+         frame-level context already keeps negative veils above the painting. */
+      #root [data-slot="main"] [data-phase]:has([data-conversation-content]) {
+        background: transparent;
+      }
+
+      /* Context/code/tool cards inside a chat use the same dark glass family
+         as the reading column instead of an opaque black fill. */
+      #root [data-slot="main"] [data-phase="active"] {
+        --dsw-alias-markdown-code-block: var(--dsh-almond-code-glass);
+        --dsw-alias-markdown-code-block-banner: var(--dsh-almond-code-glass);
+        --dsw-alias-turn-trigger-bg: var(--dsh-almond-code-glass);
+      }
+
+      /* The same bottom fade runs in both the blank home and an active chat.
+         The blank home adds no radial veil or shadow behind the headline, so
+         the painting remains untouched around the centered text. */
+      [data-almond-veil] {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image: var(--dsh-almond-bottom-fade);
+      }
+
+      /* The blank home's only header control sits directly on the painting:
+         give just that button a small glass chip instead of a top scrim. */
+      #root [data-slot="main"] [data-phase="hero"] [data-sidebar-right-expand] {
+        border-radius: 999px;
+        background-color: var(--dsh-almond-chip-glass);
+        backdrop-filter: blur(14px) saturate(115%);
+        -webkit-backdrop-filter: blur(14px) saturate(115%);
+      }
+
+      #root [data-slot="main"] [data-phase="hero"] [data-sidebar-right-expand]:hover {
+        background-color: color-mix(in srgb, var(--dsw-alias-bg-base) 86%, transparent);
+      }
+
+      /* Active conversations: a glass header + a translucent reading column
+         keep every control and every line legible without hiding the painting
+         around them. */
+      #root [data-slot="main"] [data-phase="active"] [data-slot="conversation.header"] > header {
+        position: relative;
+        background: transparent;
+        border-bottom-color: color-mix(in srgb, var(--dsw-alias-border-l3) 55%, transparent);
+      }
+
+      #root [data-slot="main"] [data-phase="active"] [data-slot="conversation.header"] > header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: var(--dsh-almond-header-glass);
+        backdrop-filter: blur(var(--dsh-almond-header-blur)) saturate(115%);
+        -webkit-backdrop-filter: blur(var(--dsh-almond-header-blur)) saturate(115%);
+      }
+
+      /* Only the main transcript column gets the reading glass. Step/process
+         groups inside it also carry data-chat-flow; matching those too would
+         stack another dark layer for every group (and turn running chats
+         black). */
+      #root [data-slot="main"] [data-phase="active"] [data-chat-flow]:not([data-step-process-content]):has(> [data-slot="conversation.chat.flow"])::before {
+        content: '';
+        position: absolute;
+        inset: -12px -16px -8px;
+        z-index: -1;
+        box-sizing: border-box;
+        pointer-events: none;
+        border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 55%, transparent);
+        border-radius: 22px;
+        background-color: var(--dsh-almond-chat-glass);
+        backdrop-filter: blur(var(--dsh-almond-chat-blur)) saturate(115%);
+        -webkit-backdrop-filter: blur(var(--dsh-almond-chat-blur)) saturate(115%);
+      }
+
+      /* DSH paints an opaque base behind the whole active composer seat. That
+         is what made the bottom look solid black while the blank home showed
+         the painting there. Drop it and let the same bottom fade paint behind
+         the task/composer cards; the cards keep their own surfaces. */
+      #root [data-slot="main"] [data-phase="active"] [data-composer-seat] {
+        background: transparent;
+      }
+
+      /* The blank home's existing layout: composer on the floor, headline in
+         the free space above it. */
+      #root [data-slot="main"] [data-phase="hero"] [data-conversation-content] [data-composer-seat] {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      #root [data-slot="main"] [data-phase="hero"] [data-chain-overlay-fallback="conversation.composer"] > div {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        box-sizing: border-box;
+        padding-bottom: clamp(14px, 2.6vh, 28px);
+      }
+
+      #root [data-slot="main"] [data-phase="hero"] [data-chain-overlay-fallback="conversation.composer"] > div > :first-child {
+        flex: 1 1 auto;
+        height: auto;
+      }
+
+      /* Sidebar glass. The fixed painting is on the frame; this pseudo-element
+         blurs and tints only the part the sidebar currently covers. */
+      #root div:has(> [data-slot="sidebar"]) {
+        position: relative;
+        background: transparent;
+      }
+
+      #root [data-slot="sidebar"] > div {
+        background: transparent;
+      }
+
+      #root div:has(> [data-slot="sidebar"])::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: transparent;
+        backdrop-filter: blur(0px) saturate(100%);
+        -webkit-backdrop-filter: blur(0px) saturate(100%);
+        transition:
+          background-color var(--dsh-almond-duration) var(--dsh-almond-ease),
+          backdrop-filter var(--dsh-almond-duration) var(--dsh-almond-ease),
+          -webkit-backdrop-filter var(--dsh-almond-duration) var(--dsh-almond-ease);
+      }
+
+      #root div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) div:has(> [data-slot="sidebar"])::before {
+        background-color: var(--dsh-almond-sidebar-glass);
+        backdrop-filter: blur(var(--dsh-almond-sidebar-blur)) saturate(115%);
+        -webkit-backdrop-filter: blur(var(--dsh-almond-sidebar-blur)) saturate(115%);
+      }
+
+      /* A fading session list fades into glass, not into an opaque strip. */
+      #root [data-slot="sidebar"] [data-sidebar-scrollport] + span {
+        background: linear-gradient(to bottom, transparent, var(--dsh-almond-sidebar-glass));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #root div:has(> [data-slot="sidebar"])::before {
+          transition: none;
+        }
+      }

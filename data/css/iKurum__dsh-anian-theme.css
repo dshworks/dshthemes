@@ -1,0 +1,381 @@
+/* iKurum/dsh-anian-theme — client.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/iKurum/dsh-anian-theme/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* 阿念主题：壁纸。只挂在开启皮肤时的 body 上，皮肤关掉立刻回到宿主原样。 */
+html[data-anian-skin="on"] body {
+  background-color: #f5ecd9;
+  background-size: cover, cover;
+  background-position: left center, left center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+html[data-anian-skin="on"] body[data-ds-dark-theme] {
+  background-color: #17120e;
+  background-size: cover, cover;
+  background-position: left center, left center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+/* 手机竖屏：横构图壁纸在 9:16 视口里只能露出一条窗格，人物会被裁掉。
+   这里换成原生竖构图的 wallpaper-phone.jpg（1152×2047，无字底图），阿念与灯都在画面里。
+   竖幅图在竖屏里按高度铺满，左右只裁掉极窄的边，人物居中。 */
+@media (max-width: 767px) and (orientation: portrait) {
+  html[data-anian-skin="on"] body {
+    background-image:
+      linear-gradient(180deg,
+        rgba(247, 240, 226, 0.10) 0%,
+        rgba(247, 240, 226, 0.14) 18%,
+        rgba(247, 240, 226, 0.20) 34%,
+        rgba(247, 240, 226, 0.26) 58%,
+        rgba(247, 240, 226, 0.24) 100%),
+      url("/anian-theme/assets/wallpaper-phone.jpg");
+    background-size: cover, cover;
+    background-position: center top, center top;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+    background-color: #f5ecd9;
+    /* 2026-12-17：手机上正文压在人物上读不清（实测底色 α 只有 0.26，壁纸几乎全透）。
+       这里把纸纱加厚到 0.52，叠加纵向渐变后正文背后约六成是不透明宣纸：
+       人物仍留一层水墨淡影做氛围，文字底下不再和脸、头发打架。
+       试过 0.60：更干净但人像几乎看不见，遂定在 0.52。
+       要更透就把这个 α 往回降，要更素就往上加。 */
+    --dsw-alias-bg-base: rgba(249, 243, 231, 0.52) !important;
+  }
+  html[data-anian-skin="on"] body[data-ds-dark-theme] {
+    background-image:
+      linear-gradient(180deg,
+        rgba(18, 14, 11, 0.24) 0%,
+        rgba(18, 14, 11, 0.30) 20%,
+        rgba(18, 14, 11, 0.46) 42%,
+        rgba(18, 14, 11, 0.52) 100%),
+      url("/anian-theme/assets/wallpaper-phone.jpg");
+    background-size: cover, cover;
+    background-position: center top, center top;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+    background-color: #17120e;
+    /* 深色同理：0.40 压不住亮灯和大袖，抬到 0.62。 */
+    --dsw-alias-bg-base: rgba(22, 18, 14, 0.62) !important;
+  }
+  /* 压低 bg-base 只为让壁纸透进会话区。停靠面板（文件预览、设置等）的底色同样吃
+     这个 token，压低后盖不住下面聊天的字，就成了字叠字。这里把面板本体拉回
+     近不透明的宣纸/墨色；浮动小窗走 layer-2，不在此列。 */
+  html[data-anian-skin="on"] body [data-dockkit-host="dock"] > section[data-dockkit-content] {
+    background-color: rgba(252, 247, 238, 0.97) !important;
+  }
+  html[data-anian-skin="on"] body[data-ds-dark-theme] [data-dockkit-host="dock"] > section[data-dockkit-content] {
+    background-color: rgba(26, 22, 18, 0.97) !important;
+  }
+}
+
+/* 选中文字用一点灯色 */
+html[data-anian-skin="on"] ::selection {
+  background: rgba(201, 138, 60, 0.28);
+}
+
+/* 执灯挂件：宽屏浮在右下角；窄屏（含手机）嵌进会话顶栏，绝不压在输入框上 */
+.anian-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-overlay);
+  color: var(--dsw-alias-label-primary);
+  border: 1px solid var(--dsw-alias-border-l2);
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: auto;
+}
+.anian-dock--overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+}
+.anian-dock--header {
+  display: none;
+  position: static;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(60, 40, 20, 0.12);
+}
+.anian-dock button {
+  -webkit-app-region: no-drag;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.anian-dock button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.anian-dock button:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 1px;
+}
+.anian-dock .anian-lamp {
+  padding: 0 8px;
+}
+.anian-dock .anian-lamp svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+.anian-dock .anian-lamp[data-on="true"] {
+  color: var(--dsw-alias-state-business-primary);
+  background: var(--dsw-alias-button-ghost-active-fill);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-button-ghost-active-border);
+}
+.anian-dock .anian-lamp[data-on="false"] {
+  color: var(--dsw-alias-label-tertiary);
+}
+.anian-dock .anian-music svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.anian-dock .anian-track {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.anian-dock .anian-flame {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-warn-primary);
+  box-shadow: 0 0 6px var(--dsw-alias-state-warn-primary);
+  opacity: 0.35;
+}
+.anian-dock .anian-music[data-playing="true"] .anian-flame {
+  opacity: 1;
+  animation: anian-breathe 2.4s ease-in-out infinite;
+}
+@keyframes anian-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anian-dock .anian-music[data-playing="true"] .anian-flame { animation: none; }
+}
+/* 视口窄于 1280px 时右下角会碰上输入框：右下角挂件让位，改用顶栏里的常驻挂件。
+   顶栏挂件走 conversation.header.leading 的文档流，不悬浮、不遮挡任何输入控件。 */
+@media (max-width: 1279px) {
+  .anian-dock--overlay { display: none; }
+  .anian-dock--header { display: inline-flex; }
+  .anian-dock--header button { height: 28px; padding: 0 8px; }
+  .anian-dock--header .anian-lamp { padding: 0 6px; }
+  .anian-dock--header .anian-lamp svg { width: 16px; height: 16px; }
+}
+/* 手机布局里宿主的侧栏开关浮在左上角 [12..40]；顶栏挂件从它右边让出 28px，不与其重叠。 */
+@media (max-width: 767px) {
+  .anian-dock--header { margin-left: 28px; }
+}
+@media (max-width: 520px) {
+  .anian-dock--header .anian-track { display: none; }
+  .anian-dock--header .anian-music { padding: 0 7px; gap: 5px; }
+}
+
+/* 首屏标题：宿主「探索未至之境 + 预览版」与前导鲸鱼图标，开灯时换成阿念题诗两句。
+   规则全部挂在 html[data-anian-skin="on"] 下——熄灯（移除该属性）立刻回到宿主原题、预览角标与鲸鱼。
+   宿主 HeroShell.module.css 的 .fishHitbox / .titleGroup>span 也带 display，同特异性下谁后到谁赢，
+   所以隐藏时带 !important，不赌样式表顺序。
+   类名是 CSS Modules 的 hash 前缀（0.3.0-rc.1 为 pXSMma_titleGroup / pXSMma_fishHitbox），
+   这里只用后缀匹配，升级后若前缀变化仍有效；后缀也变了就去新包 lib/client.js 里搜 titleGroup / fishHitbox。 */
+html[data-anian-skin="on"] [class$="_fishHitbox"] {
+  display: none !important;
+}
+html[data-anian-skin="on"] [class$="_titleGroup"] > span {
+  display: none !important;
+}
+/* 题诗拆成两段伪元素：「未睡人」三个字单独走主色（浅色朱砂 / 深色暖米白），
+   其余沿用正文墨色。宿主 .titleGroup 是 flex 且有 column-gap:7px，开灯时清零，
+   两段才接得上（角标此时已被上面的规则藏掉）。 */
+html[data-anian-skin="on"] [class$="_titleGroup"] {
+  column-gap: 0;
+}
+html[data-anian-skin="on"] [class$="_titleGroup"]::before,
+html[data-anian-skin="on"] [class$="_titleGroup"]::after {
+  text-align: center;
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+}
+html[data-anian-skin="on"] [class$="_titleGroup"]::before {
+  content: "孤光一点不成春 念及人间";
+}
+html[data-anian-skin="on"] [class$="_titleGroup"]::after {
+  content: "未睡人";
+  color: var(--dsw-alias-brand-primary);
+}
+/* 手机端（≤767px）按诗句断成两行：上句「孤光一点不成春」，下句「念及人间未睡人」。
+   宿主 .titleGroup 是 flex-wrap:wrap 的横向 flex；窄屏下原来的「::before 一长段 + ::after」会被自动折成
+   三行甚至把「间」字挤到单独一行。这里改成竖向两块：::before 只放上句，::after 放下句整句，
+   两行各自居中、不折行；767px 以上桌面端仍保持原样的一整行。
+   下句仍只有「未睡人」三字走主色：::after 用从左到右的硬分界渐变（前四字墨色、后三字主色）做文字裁剪着色，
+   七个字等宽等距，分界点 4/7 正好落在「未」字起笔处；颜色全用主题变量，浅/深色自动适配。 */
+@media (max-width: 767px) {
+  html[data-anian-skin="on"] [class$="_titleGroup"] {
+    flex-direction: column;
+    row-gap: 0;
+  }
+  html[data-anian-skin="on"] [class$="_titleGroup"]::before {
+    content: "孤光一点不成春";
+    white-space: nowrap;
+  }
+  html[data-anian-skin="on"] [class$="_titleGroup"]::after {
+    content: "念及人间未睡人";
+    white-space: nowrap;
+    color: var(--dsw-alias-label-primary);
+    background-image: linear-gradient(to right, var(--dsw-alias-label-primary) 0, var(--dsw-alias-label-primary) 57.142857%, var(--dsw-alias-brand-primary) 57.142857%, var(--dsw-alias-brand-primary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+/* ── 侧边栏顶：品牌位与新会话按钮换皮 ────────────────────────────────
+   宿主在 sidebar.brand.mark / sidebar.brand.name / sidebar.session.action
+   留了官方槽位；这里不顶掉官方 occupant，只在皮肤点亮时（data-anian-skin="on"）
+   用 CSS 把看得见的内容换成阿念的，熄灯即恢复原样：
+   - 品牌位：鲸鱼 + deepseek HARNESS → 一盏灯 + 「阿念」+ 朱砂小印「执灯」
+   - 新会话按钮：「新会话」→「新起一盏」，图标、快捷键、点击行为全不动
+   类名带 CSS Modules hash 前缀（0.3.0-rc.1 为 hHd-Xa_），这里用后缀/整词匹配；
+   升级后若后缀变了，去新包 lib/client.js 里搜 brandMark / brandName / newSessionLabel。 */
+html[data-anian-skin="on"] [class$="_brandMark"] > [data-slot="sidebar.brand.mark"] > svg,
+html[data-anian-skin="on"] [class$="_railMark"] > [data-slot="sidebar.brand.mark"] > svg {
+  display: none;
+}
+html[data-anian-skin="on"] [class$="_brandMark"]::before,
+html[data-anian-skin="on"] [class$="_railMark"]::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  background-color: var(--dsw-alias-brand-text);
+}
+html[data-anian-skin="on"] [class$="_brandName"] > [data-slot="sidebar.brand.name"] {
+  display: none !important;
+}
+html[data-anian-skin="on"] [class$="_brandName"]::before {
+  content: "阿念";
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-anian-skin="on"] [class$="_brandName"]::after {
+  content: "执灯";
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  padding: 3px 3px 3px 5px;
+  border-radius: 3px;
+  color: #fff3e2;
+  background: #9c4030;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, 0.18);
+  transform: translateY(-1px);
+}
+/* 新会话按钮的文案只显示在宽侧栏；折叠成 rail 时宿主本来就不渲染原 span。
+   新文案的 ::after 挂在 .newSessionContent 上（它是 flex 容器，图标是另一个子项），
+   所以文字与图标同吃 align-items:center 和 gap:6px，不再受字号 0 的 strut 影响。
+   ::after 只参与 flex 的居中对齐，不吃宿主给 .newSessionLabel 的 max-width:0。 */
+html[data-anian-skin="on"] [class$="_newSessionContent"] > [class*="_newSessionLabel "] {
+  display: none !important;
+}
+html[data-anian-skin="on"] [class$="_newSessionContent"]:has(> [class*="_newSessionLabel "])::after {
+  content: "新起一盏";
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+}
+html[data-anian-skin="on"] [class$="_newSession"] svg {
+  color: var(--dsw-alias-brand-text);
+}
+
+/* ── 侧栏底部「更多」菜单：未登录时账号菜单（settings-account 的 AccountMenu）渲染成
+   「更多」这一行，展开是 设置 / 意见反馈 / 登录 三项。后两项用不上，开灯时藏掉，只留「设置」。
+   认法：只在未登录菜单上出现的 signedOutMenu 类，加上各自图标的 data-icon 名；
+   不按顺序认，宿主以后调换菜单顺序也还准。登录后的菜单（设置 / 退出登录）不带这个类，不受影响。 */
+html[data-anian-skin="on"] [class*="_signedOutMenu"] [class$="_itemWrap"]:has([data-icon="dsw-icon-paper-plane-outline-regular"]),
+html[data-anian-skin="on"] [class*="_signedOutMenu"] [class$="_itemWrap"]:has([data-icon="dsw-icon-user-outline-regular"]) {
+  display: none !important;
+}
+
+/* 设置直通车：皮肤亮时 settings.launcher 换成这颗自己的按钮（几何对齐原「更多」那一行：
+   宽栏高 32、左边距同侧栏行、圆角同宿主；rail 里 36×36 只留齿轮）。熄灯时该按钮根本不存在。 */
+.anian-settings-launcher {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 6px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+@media (hover: hover) {
+  .anian-settings-launcher:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+.anian-settings-launcher:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+.anian-settings-launcher[data-collapsed="true"] {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+.anian-settings-launcher .anian-settings-gear {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.anian-settings-launcher-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

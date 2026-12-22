@@ -1,0 +1,1179 @@
+/* shilei-ray/dsh-firefly-impression — client.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/shilei-ray/dsh-firefly-impression/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* 印象 · 流萤 — 0.8.0「四时」
+   春：薄荷纸、花瓣粉、蜂蜜金；夜：深蓝绿、雾绿、淡金与安静的萤火。
+   燃（ember）：炭黑、焦褐、炽橙熔金，普通燃烧的余烬焚风；
+   全燃（burn）：枪铁冷黑、萤翠白热、水青光翼，完全燃烧的向死而生。
+   不铺立绘、不用玻璃模糊；选择器只依赖 DSH 的布局类或数据属性，装饰不接管交互。 */
+
+body {
+  --ffi-center-base: #f5f9f2;
+  --ffi-page: #e7f0e9;
+  --ffi-chrome-bg: linear-gradient(90deg, #e7f2ed 0%, #edf5ef 42%, #f7f0e3 100%);
+  --ffi-sidebar-bg:
+    radial-gradient(ellipse 112% 38% at 0% 0%, rgba(158, 213, 231, .55) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 34% at 50% 104%, rgba(247, 184, 163, .34) 0%, transparent 72%),
+    linear-gradient(180deg, #f0f8f2 0%, #f5f8ef 54%, #fbf4e8 100%);
+  --ffi-main-bg:
+    radial-gradient(ellipse 66% 56% at 4% -8%, rgba(131, 192, 228, .40) 0%, transparent 68%),
+    radial-gradient(ellipse 45% 38% at 100% 4%, rgba(255, 194, 160, .36) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 46% at 94% 92%, rgba(134, 207, 165, .34) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 30% at 36% 108%, rgba(253, 218, 147, .28) 0%, transparent 72%),
+    linear-gradient(165deg, #fffdf7 0%, #f7fbf4 44%, var(--ffi-center-base) 100%);
+  --ffi-header-bg: linear-gradient(90deg, rgba(255, 255, 255, .72) 0%, rgba(244, 252, 246, .52) 46%, rgba(255, 246, 232, .66) 100%);
+  --ffi-accent: #2f8c77;
+  --ffi-accent-rgb: 47, 140, 119;
+  --ffi-accent-strong: #1c6558;
+  --ffi-gold-rgb: 201, 146, 82;
+  --ffi-shadow-rgb: 44, 98, 86;
+  --ffi-strong: #163842;
+  --ffi-title: #16414a;
+  --ffi-tab-active: #1c7767;
+  --ffi-tab-glow: 0 1px 3px rgba(var(--ffi-accent-rgb), .22);
+  --ffi-spark-bg: radial-gradient(circle at 35% 35%, #fffdf3 0%, rgba(244, 150, 143, .98) 48%, rgba(244, 150, 143, 0) 80%);
+  --ffi-spark-glow: 0 0 6px rgba(240, 136, 138, .45);
+  --ffi-line: rgba(35, 92, 83, .13);
+  --ffi-line-soft: rgba(35, 92, 83, .075);
+  --ffi-new-bg: linear-gradient(135deg, #ffffff 0%, #eefaf2 48%, #fff5df 100%);
+  --ffi-new-bg-hover: linear-gradient(135deg, #ffffff 0%, #f4fcf7 44%, #fff8e8 100%);
+  --ffi-new-border: rgba(var(--ffi-accent-rgb), .30);
+  --ffi-new-border-hover: rgba(var(--ffi-gold-rgb), .58);
+  --ffi-new-text: #176b5c;
+  --ffi-new-shadow: 0 12px 24px -18px rgba(38, 107, 93, .45), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(244, 190, 142, .18);
+  --ffi-new-shadow-hover: 0 14px 28px -16px rgba(var(--ffi-accent-rgb), .46), 0 4px 16px -8px rgba(238, 162, 124, .34), inset 0 1px 0 rgba(255, 255, 255, .98);
+  --ffi-selected-bg: linear-gradient(90deg, rgba(58, 164, 136, .22) 0%, rgba(124, 199, 165, .13) 48%, rgba(248, 186, 150, .13) 100%);
+  --ffi-selected-mark: rgba(221, 152, 92, .94);
+  --ffi-paper-bg:
+    radial-gradient(circle at 98% 0%, rgba(255, 204, 180, .26) 0%, transparent 34%),
+    radial-gradient(circle at 0% 100%, rgba(158, 221, 198, .20) 0%, transparent 38%),
+    linear-gradient(135deg, rgba(255, 255, 255, .88) 0%, rgba(255, 252, 244, .72) 58%, rgba(252, 255, 249, .80) 100%);
+  --ffi-paper-border: rgba(196, 150, 96, .24);
+  --ffi-paper-shadow: 0 24px 44px -34px rgba(44, 110, 94, .36), 0 8px 20px -16px rgba(226, 148, 112, .20), inset 3px 0 0 rgba(233, 170, 111, .72);
+  --ffi-prose-color: #243d46;
+  --ffi-prose-strong: #112e39;
+  --ffi-inline-code-bg: rgba(44, 142, 119, .10);
+  --ffi-inline-code-text: #1a6758;
+  --ffi-quote-bg: rgba(108, 190, 167, .12);
+  --ffi-quote-text: #2c4f57;
+  --ffi-selection: rgba(96, 194, 164, .28);
+  --ffi-code-border: rgba(38, 104, 92, .13);
+  --ffi-bubble-bg:
+    radial-gradient(circle at 96% 4%, rgba(255, 255, 255, .9) 0%, transparent 44%),
+    linear-gradient(135deg, #fff7e5 0%, #ffe8db 55%, #fff0e1 100%);
+  --ffi-bubble-border: rgba(222, 149, 121, .40);
+  --ffi-bubble-text: #3d3a42;
+  --ffi-bubble-shadow: 0 16px 30px -24px rgba(179, 104, 86, .42), inset 0 1px 0 rgba(255, 255, 255, .88);
+  --ffi-composer-bg:
+    radial-gradient(ellipse 44% 150% at 100% 0%, rgba(255, 195, 165, .38) 0%, transparent 68%),
+    radial-gradient(ellipse 34% 130% at 0% 100%, rgba(142, 218, 191, .28) 0%, transparent 68%),
+    linear-gradient(145deg, #ffffff 0%, #f9fdf8 48%, #fff7ea 100%);
+  --ffi-composer-border: rgba(218, 162, 103, .44);
+  --ffi-composer-shadow: 0 26px 50px -32px rgba(42, 107, 92, .38), 0 12px 30px -22px rgba(232, 148, 112, .28), inset 0 1px 0 rgba(255, 255, 255, .98);
+  --ffi-composer-shadow-focus: var(--ffi-composer-shadow), 0 0 0 4px rgba(var(--ffi-accent-rgb), .12), 0 16px 40px -24px rgba(var(--ffi-accent-rgb), .48);
+  --ffi-send-bg: linear-gradient(145deg, #ff9f83 0%, #ffb66f 55%, #ffd27f 100%);
+  --ffi-send-bg-hover: linear-gradient(145deg, #ff9575 0%, #ffb45f 52%, #ffd77f 100%);
+  --ffi-send-ink: #3d2119;
+  --ffi-send-shadow: 0 8px 18px -8px rgba(224, 126, 90, .62), inset 0 1px 0 rgba(255, 255, 255, .52);
+  --ffi-send-shadow-hover: 0 10px 22px -8px rgba(224, 126, 90, .68), 0 0 0 3px rgba(255, 170, 123, .16), inset 0 1px 0 rgba(255, 255, 255, .60);
+  --ffi-add-bg: linear-gradient(180deg, rgba(255, 255, 255, .96) 0%, #ecf8ef 100%);
+  --ffi-add-bg-hover: linear-gradient(180deg, #ffffff 0%, #effbf3 100%);
+  --ffi-add-border: rgba(var(--ffi-accent-rgb), .30);
+  --ffi-add-ink: #176b5c;
+}
+
+body[data-ds-dark-theme] {
+  --ffi-center-base: #0d1a22;
+  --ffi-page: #061118;
+  --ffi-chrome-bg: linear-gradient(90deg, #0c1e28 0%, #0a1820 48%, #0d1f29 100%);
+  --ffi-sidebar-bg:
+    radial-gradient(ellipse 115% 40% at 0% 0%, rgba(47, 104, 140, .34) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 36% at 50% 104%, rgba(56, 148, 124, .22) 0%, transparent 72%),
+    linear-gradient(180deg, #0d202a 0%, #0a1820 56%, #0b181c 100%);
+  --ffi-main-bg:
+    radial-gradient(ellipse 62% 52% at 4% -8%, rgba(58, 122, 160, .40) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 42% at 100% 22%, rgba(222, 184, 112, .11) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 44% at 96% 78%, rgba(55, 154, 131, .26) 0%, transparent 72%),
+    linear-gradient(165deg, #112632 0%, #0e1e28 46%, var(--ffi-center-base) 100%);
+  --ffi-header-bg: linear-gradient(180deg, rgba(24, 52, 64, .38) 0%, rgba(16, 38, 48, 0) 100%);
+  --ffi-accent: #88d7b9;
+  --ffi-accent-rgb: 136, 215, 185;
+  --ffi-accent-strong: #a9e7d0;
+  --ffi-gold-rgb: 213, 180, 119;
+  --ffi-shadow-rgb: 1, 9, 14;
+  --ffi-strong: #eff5f0;
+  --ffi-title: #f2ecde;
+  --ffi-tab-active: #c5f1df;
+  --ffi-tab-glow: 0 0 10px rgba(var(--ffi-accent-rgb), .48);
+  --ffi-spark-bg: radial-gradient(circle at 35% 35%, #fff8d6 0%, rgba(var(--ffi-gold-rgb), .95) 45%, rgba(var(--ffi-gold-rgb), 0) 78%);
+  --ffi-spark-glow: 0 0 9px rgba(var(--ffi-gold-rgb), .62);
+  --ffi-line: rgba(156, 207, 193, .16);
+  --ffi-line-soft: rgba(156, 207, 193, .085);
+  --ffi-new-bg: linear-gradient(180deg, rgba(33, 77, 82, .96) 0%, rgba(17, 48, 56, .97) 100%);
+  --ffi-new-bg-hover: linear-gradient(180deg, rgba(41, 91, 94, .98) 0%, rgba(21, 58, 64, .98) 100%);
+  --ffi-new-border: rgba(var(--ffi-accent-rgb), .30);
+  --ffi-new-border-hover: rgba(var(--ffi-gold-rgb), .54);
+  --ffi-new-text: #c9f2e2;
+  --ffi-new-shadow: 0 16px 30px -22px rgba(0, 6, 10, .92), inset 0 1px 0 rgba(226, 255, 243, .10);
+  --ffi-new-shadow-hover: 0 16px 30px -20px rgba(0, 8, 12, .92), 0 0 20px -10px rgba(var(--ffi-gold-rgb), .24), inset 0 1px 0 rgba(235, 255, 246, .14);
+  --ffi-selected-bg: linear-gradient(90deg, rgba(var(--ffi-accent-rgb), .17) 0%, rgba(var(--ffi-accent-rgb), .08) 52%, rgba(var(--ffi-gold-rgb), .035) 100%);
+  --ffi-selected-mark: rgba(var(--ffi-gold-rgb), .88);
+  --ffi-paper-bg: linear-gradient(135deg, rgba(var(--ffi-accent-rgb), .07) 0%, rgba(var(--ffi-accent-rgb), 0) 46%), rgba(10, 27, 35, .58);
+  --ffi-paper-border: rgba(156, 207, 193, .155);
+  --ffi-paper-shadow: 0 22px 44px -34px rgba(0, 5, 10, .86), inset 2px 0 0 rgba(var(--ffi-gold-rgb), .54);
+  --ffi-prose-color: #dbe8e1;
+  --ffi-prose-strong: #f2f6ef;
+  --ffi-inline-code-bg: rgba(136, 215, 185, .11);
+  --ffi-inline-code-text: #b9ebd9;
+  --ffi-quote-bg: rgba(120, 204, 172, .075);
+  --ffi-quote-text: #c5dcda;
+  --ffi-selection: rgba(136, 215, 185, .22);
+  --ffi-code-border: rgba(156, 207, 193, .12);
+  --ffi-bubble-bg:
+    radial-gradient(circle at 100% 0%, rgba(var(--ffi-gold-rgb), .18) 0%, transparent 56%),
+    linear-gradient(140deg, #1e434a 0%, #16333d 58%, #183a3c 100%);
+  --ffi-bubble-border: rgba(var(--ffi-gold-rgb), .30);
+  --ffi-bubble-text: #f0eee2;
+  --ffi-bubble-shadow: 0 18px 34px -26px rgba(0, 6, 10, .88), 0 0 24px -16px rgba(var(--ffi-gold-rgb), .22), inset 0 1px 0 rgba(255, 244, 214, .09);
+  --ffi-composer-bg:
+    radial-gradient(ellipse 44% 140% at 100% 0%, rgba(var(--ffi-gold-rgb), .15) 0%, transparent 68%),
+    linear-gradient(145deg, #18333e 0%, #112833 48%, #102a30 100%);
+  --ffi-composer-border: rgba(var(--ffi-gold-rgb), .30);
+  --ffi-composer-shadow: 0 26px 54px -32px rgba(0, 5, 11, .92), 0 10px 34px -24px rgba(var(--ffi-accent-rgb), .32), inset 0 1px 0 rgba(255, 244, 214, .09);
+  --ffi-composer-shadow-focus: var(--ffi-composer-shadow), 0 0 0 3px rgba(var(--ffi-accent-rgb), .13), 0 12px 34px -20px rgba(var(--ffi-accent-rgb), .36);
+  --ffi-send-bg: linear-gradient(145deg, #f7e4a4 0%, #b4ebd2 48%, #7bd8bb 100%);
+  --ffi-send-bg-hover: linear-gradient(145deg, #fcecb5 0%, #c4f3de 48%, #8ce3c6 100%);
+  --ffi-send-ink: #092322;
+  --ffi-send-shadow: 0 8px 20px -8px rgba(var(--ffi-accent-rgb), .58), 0 4px 12px -6px rgba(var(--ffi-gold-rgb), .30), inset 0 1px 0 rgba(255, 255, 255, .58);
+  --ffi-send-shadow-hover: 0 10px 24px -8px rgba(var(--ffi-accent-rgb), .68), 0 4px 16px -6px rgba(var(--ffi-gold-rgb), .40), 0 0 0 3px rgba(var(--ffi-accent-rgb), .12), inset 0 1px 0 rgba(255, 255, 255, .66);
+  --ffi-add-bg: linear-gradient(180deg, #1c3d46 0%, #122b35 100%);
+  --ffi-add-bg-hover: linear-gradient(180deg, #244a52 0%, #17343e 100%);
+  --ffi-add-border: rgba(var(--ffi-gold-rgb), .26);
+  --ffi-add-ink: #b8e6d5;
+}
+
+body ::selection {
+  background: var(--ffi-selection);
+}
+
+/* 外框与标题栏：夜雨前的一线天光，不留生硬拼缝。 */
+body .mP3x-q_frame {
+  background: var(--ffi-chrome-bg) !important;
+}
+
+body .mP3x-q_frame::before {
+  background: var(--ffi-chrome-bg) !important;
+}
+
+body .mP3x-q_sidebarCol {
+  background: var(--ffi-sidebar-bg) !important;
+  box-shadow: inset -1px 0 0 var(--ffi-line-soft);
+}
+
+body .mP3x-q_sidebarCol .wtg9ga_root {
+  background: transparent !important;
+}
+
+body .mP3x-q_sidebarCol [class$="_quietBars"] {
+  background: transparent !important;
+}
+
+body .mP3x-q_centerCol {
+  position: relative;
+  background: var(--ffi-main-bg) !important;
+}
+
+body .mP3x-q_centerCol .an3WzG_root {
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* 萤光粒子层：挂在主面板底部，位于所有会话内容之后，不接管指针事件。 */
+#dsh-firefly-particles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 16px 0 0 0;
+}
+
+body[data-ds-dark-theme] #dsh-firefly-particles {
+  mix-blend-mode: screen;
+}
+
+/* 全燃追光流萤的前景层：画跟手的指尖微光、跟随光点和尾迹，也承载点击星绽（0.9.4 起），位置由脚本同步为主栏矩形。
+   它必须浮在会话文字与输入框之上（底层画布 z-index:0 会被气泡挡住），但绝不接管指针事件；
+   晶翼纹章、光尘、冷灰等背景效果仍全部留在底层 #dsh-firefly-particles。 */
+#dsh-firefly-followers {
+  position: fixed;
+  display: block;
+  pointer-events: none;
+  z-index: 2147482000;
+}
+
+body[data-ds-dark-theme] #dsh-firefly-followers {
+  mix-blend-mode: screen;
+}
+
+/* 会话抬头：一行宋体标题，旁边落一粒很小的萤光。 */
+body .mP3x-q_centerCol .an3WzG_header {
+  background: var(--ffi-header-bg);
+  box-shadow: 0 1px 0 var(--ffi-line-soft), 0 16px 30px -28px rgba(var(--ffi-shadow-rgb), .55);
+  border-radius: 16px 16px 0 0;
+}
+
+body .mP3x-q_centerCol .an3WzG_crumbCurrent {
+  font-family: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-weight: 600;
+  letter-spacing: .055em;
+  color: var(--ffi-title) !important;
+}
+
+body .mP3x-q_centerCol .an3WzG_crumbCurrent::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 8px;
+  vertical-align: .12em;
+  border-radius: 50%;
+  background: var(--ffi-spark-bg);
+  box-shadow: var(--ffi-spark-glow);
+}
+
+body .mP3x-q_centerCol .an3WzG_tabActive {
+  color: var(--ffi-tab-active) !important;
+}
+
+body .mP3x-q_centerCol .an3WzG_tabActive::after {
+  background: linear-gradient(90deg, rgba(var(--ffi-gold-rgb), .96) 0%, var(--ffi-accent) 100%) !important;
+  box-shadow: var(--ffi-tab-glow);
+}
+
+/* 侧栏：新会话是一盏温润的小灯；选中的那一行有一道细金边。 */
+body .wtg9ga_newSession {
+  color: var(--ffi-new-text) !important;
+  background: var(--ffi-new-bg) !important;
+  border-color: var(--ffi-new-border) !important;
+  box-shadow: var(--ffi-new-shadow) !important;
+  transition: border-color .2s ease, box-shadow .22s ease;
+}
+
+body .wtg9ga_newSession:hover {
+  background: var(--ffi-new-bg-hover) !important;
+  border-color: var(--ffi-new-border-hover) !important;
+  box-shadow: var(--ffi-new-shadow-hover) !important;
+}
+
+body .wtg9ga_newSessionShortcut {
+  color: var(--ffi-new-text);
+  opacity: .68;
+}
+
+body .wtg9ga_brandMark {
+  color: var(--ffi-accent);
+}
+
+body .wnFoaW_sessionRow.wnFoaW_selected {
+  background: var(--ffi-selected-bg) !important;
+  box-shadow: inset 2px 0 0 var(--ffi-selected-mark);
+}
+
+body .wnFoaW_sessionRow.wnFoaW_selected .wnFoaW_title {
+  color: var(--ffi-accent-strong) !important;
+  font-weight: 600;
+}
+
+body .wnFoaW_sessionRow.wnFoaW_selected .wnFoaW_slot,
+body .wnFoaW_projectRow .wnFoaW_folderActive {
+  color: var(--ffi-accent) !important;
+}
+
+/* 回复：一页微暖的信笺，正文仍是安静的宋体。 */
+body .mP3x-q_centerCol .GRA1Wq_markdown {
+  color: var(--ffi-prose-color);
+  font-family: Georgia, "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 15px;
+  line-height: 1.9;
+  letter-spacing: .014em;
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown:not(.GRA1Wq_compact) {
+  margin: 4px 0 2px;
+  padding: 18px 22px 19px;
+  background: var(--ffi-paper-bg);
+  border: 1px solid var(--ffi-paper-border);
+  border-radius: 16px 16px 16px 6px;
+  box-shadow: var(--ffi-paper-shadow);
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown strong {
+  color: var(--ffi-prose-strong);
+  font-weight: 650;
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit !important;
+  color: var(--ffi-prose-strong);
+  letter-spacing: .02em;
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown code,
+body .mP3x-q_centerCol .GRA1Wq_markdown pre,
+body .mP3x-q_centerCol .GRA1Wq_markdown kbd,
+body .mP3x-q_centerCol .GRA1Wq_markdown samp {
+  font-family: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Noto Sans Mono", monospace !important;
+  letter-spacing: 0;
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown :not(pre) > code {
+  background-color: var(--ffi-inline-code-bg) !important;
+  color: var(--ffi-inline-code-text);
+  border-color: var(--ffi-code-border);
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 10px 16px;
+  color: var(--ffi-quote-text);
+  border-left: 2px solid var(--ffi-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--ffi-quote-bg);
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown pre {
+  border: 1px solid var(--ffi-code-border);
+  border-radius: 12px;
+}
+
+body .mP3x-q_centerCol .GRA1Wq_markdown hr {
+  border-color: var(--ffi-line-soft);
+  background: var(--ffi-line-soft) !important;
+}
+
+/* 用户的话：一角小小的灯纸，暖而不刺眼。 */
+body [data-message-bubble] {
+  color: var(--ffi-bubble-text);
+  background: var(--ffi-bubble-bg) !important;
+  border: 1px solid var(--ffi-bubble-border) !important;
+  border-radius: 18px 18px 6px 18px !important;
+  box-shadow: var(--ffi-bubble-shadow) !important;
+}
+
+/* 输入框：灯下的一方深色纸面，细金收边，聚焦时一点雾绿的光。 */
+body .GRgSLq_card[data-composer-card] {
+  background: var(--ffi-composer-bg) !important;
+  border: 1px solid var(--ffi-composer-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--ffi-composer-shadow) !important;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+
+body .GRgSLq_card[data-composer-card]:focus-within {
+  border-color: rgba(var(--ffi-accent-rgb), .52) !important;
+  box-shadow: var(--ffi-composer-shadow-focus) !important;
+}
+
+body .GRgSLq_card[data-composer-card] [data-composer-placeholder] {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+body .GRgSLq_primary {
+  background: var(--ffi-send-bg) !important;
+  color: var(--ffi-send-ink) !important;
+  box-shadow: var(--ffi-send-shadow) !important;
+  transition: box-shadow .2s ease, filter .2s ease;
+}
+
+body .GRgSLq_primary:hover:not(:disabled) {
+  background: var(--ffi-send-bg-hover) !important;
+  box-shadow: var(--ffi-send-shadow-hover) !important;
+}
+
+body .GRgSLq_add {
+  background: var(--ffi-add-bg) !important;
+  color: var(--ffi-add-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ffi-add-border), 0 3px 8px -6px rgba(var(--ffi-shadow-rgb), .55) !important;
+  transition: box-shadow .2s ease;
+}
+
+body .GRgSLq_add:hover:not(:disabled) {
+  background: var(--ffi-add-bg-hover) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--ffi-accent-rgb), .46), 0 3px 10px -6px rgba(var(--ffi-accent-rgb), .35) !important;
+}
+
+
+/* ── 春日手信：只在浅色里出现的小细节 ───────────────────────────── */
+body:not([data-ds-dark-theme]) .an3WzG_header {
+  box-shadow: 0 1px 0 rgba(41, 116, 100, .09), 0 18px 34px -30px rgba(54, 130, 111, .42);
+}
+
+body:not([data-ds-dark-theme]) .an3WzG_tabActive::after {
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #3fa58c 0%, #8dd4b0 48%, #f3ad7d 100%) !important;
+  box-shadow: 0 2px 6px rgba(60, 155, 128, .26);
+}
+
+body:not([data-ds-dark-theme]) .wtg9ga_newSession {
+  border-radius: 15px !important;
+  font-weight: 600;
+  letter-spacing: .035em;
+}
+
+body:not([data-ds-dark-theme]) .wnFoaW_sessionRow.wnFoaW_selected {
+  border-radius: 10px;
+  box-shadow: inset 3px 0 0 var(--ffi-selected-mark), inset 0 0 0 1px rgba(var(--ffi-accent-rgb), .12);
+}
+
+body:not([data-ds-dark-theme]) .mP3x-q_centerCol .GRA1Wq_markdown:not(.GRA1Wq_compact) {
+  border-radius: 20px 20px 20px 7px;
+}
+
+body:not([data-ds-dark-theme]) .mP3x-q_centerCol .GRA1Wq_markdown :is(h1, h2, h3) {
+  color: #123e47;
+}
+
+body:not([data-ds-dark-theme]) [data-message-bubble] {
+  border-radius: 22px 22px 7px 22px !important;
+}
+
+body:not([data-ds-dark-theme]) .GRgSLq_add {
+  box-shadow: inset 0 0 0 1px var(--ffi-add-border), 0 4px 10px -7px rgba(var(--ffi-shadow-rgb), .50), inset 0 1px 0 rgba(255, 255, 255, .96) !important;
+}
+
+body:not([data-ds-dark-theme]) .GRgSLq_primary {
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .wtg9ga_newSession,
+  body .GRgSLq_card[data-composer-card],
+  body .GRgSLq_primary,
+  body .GRgSLq_add {
+    transition: none;
+  }
+}
+
+/* ── 白热 · 向死而生：0.6.0 的燃烧形态（底层走深色）────────────────────────
+   流萤的完全燃烧不是橙红炉火，而是银白装甲里亮起的青绿焰心：把自己烧成一道白光，
+   在将熄的一刻最亮。所以这里用冷枪铁、萤翠、白热与极少量余温金，棱角收成翅脉。 */
+@keyframes ffi-burn-travel {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   普通燃烧 · 余烬焚风（0.8.0 自 0.5.0 原样迁入，仅把作用域改名 ember）
+   冷钢黑与焦褐的底，炭火、暗红余烬、灰屑上浮；光标擦火，点击燎原。
+   ───────────────────────────────────────────────────────────── */
+html[data-ffi-mode="ember"] body {
+  --ffi-center-base: #0b0a0c;
+  --ffi-page: #050406;
+  --ffi-chrome-bg: linear-gradient(90deg, #09080a 0%, #111013 46%, #180d0b 100%);
+  --ffi-sidebar-bg:
+    radial-gradient(ellipse 115% 42% at 0% 0%, rgba(116, 124, 146, .16) 0%, transparent 68%),
+    radial-gradient(ellipse 100% 36% at 50% 104%, rgba(255, 87, 28, .25) 0%, transparent 72%),
+    linear-gradient(180deg, #111114 0%, #0a0a0d 56%, #110b09 100%);
+  --ffi-main-bg:
+    radial-gradient(ellipse 54% 42% at 71% 61%, rgba(255, 120, 42, .15) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 84% 57%, rgba(255, 197, 110, .075) 0%, transparent 72%),
+    radial-gradient(ellipse 66% 52% at 100% 104%, rgba(255, 92, 24, .34) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 44% at 100% 12%, rgba(255, 166, 68, .095) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 48% at 0% 0%, rgba(112, 120, 144, .15) 0%, transparent 68%),
+    linear-gradient(0deg, rgba(255, 84, 24, .07) 0%, transparent 24%),
+    linear-gradient(155deg, #1b191e 0%, #100f13 46%, var(--ffi-center-base) 100%);
+  --ffi-header-bg: linear-gradient(90deg, rgba(29, 27, 32, .92) 0%, rgba(18, 17, 21, .58) 48%, rgba(53, 22, 13, .62) 100%);
+  --ffi-accent: #ff8a3d;
+  --ffi-accent-rgb: 255, 138, 61;
+  --ffi-accent-strong: #ffd08b;
+  --ffi-gold-rgb: 255, 177, 84;
+  --ffi-shadow-rgb: 2, 1, 2;
+  --ffi-strong: #fff0e0;
+  --ffi-title: #ffe4cc;
+  --ffi-tab-active: #ffd18a;
+  --ffi-tab-glow: 0 0 14px rgba(255, 112, 36, .62);
+  --ffi-spark-bg: radial-gradient(circle at 38% 38%, #fffbe8 0%, #ffd27a 32%, #ff7a1f 62%, rgba(255, 84, 20, 0) 82%);
+  --ffi-spark-glow: 0 0 10px rgba(255, 125, 45, .9), 0 0 22px rgba(255, 82, 25, .45);
+  --ffi-line: rgba(255, 168, 108, .17);
+  --ffi-line-soft: rgba(255, 168, 108, .085);
+  --ffi-new-bg: linear-gradient(135deg, #2a1a15 0%, #1a1315 48%, #121114 100%);
+  --ffi-new-bg-hover: linear-gradient(135deg, #3a1e14 0%, #221518 48%, #171418 100%);
+  --ffi-new-border: rgba(255, 136, 66, .42);
+  --ffi-new-border-hover: rgba(255, 178, 88, .8);
+  --ffi-new-text: #ffd39c;
+  --ffi-new-shadow: 0 14px 28px -20px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 206, 160, .12), inset 0 -1px 0 rgba(255, 95, 35, .14);
+  --ffi-new-shadow-hover: 0 16px 30px -18px rgba(0, 0, 0, .96), 0 0 26px -10px rgba(255, 100, 35, .45), inset 0 1px 0 rgba(255, 222, 190, .18);
+  --ffi-selected-bg: linear-gradient(90deg, rgba(255, 105, 38, .25) 0%, rgba(255, 144, 66, .10) 55%, rgba(255, 177, 84, .025) 100%);
+  --ffi-selected-mark: #ff7430;
+  --ffi-paper-bg:
+    linear-gradient(135deg, rgba(255, 126, 56, .075) 0%, rgba(255, 126, 56, 0) 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, .018) 0%, transparent 24%),
+    rgba(15, 14, 17, .91);
+  --ffi-paper-border: rgba(255, 145, 82, .24);
+  --ffi-paper-shadow: 0 26px 52px -34px rgba(0, 0, 0, .96), inset 3px 0 0 #ff6f2c, inset 0 1px 0 rgba(255, 204, 155, .08), 0 0 46px -30px rgba(255, 86, 28, .55);
+  --ffi-prose-color: #ece3db;
+  --ffi-prose-strong: #fff5e8;
+  --ffi-inline-code-bg: rgba(255, 122, 52, .15);
+  --ffi-inline-code-text: #ffc58c;
+  --ffi-quote-bg: rgba(255, 105, 38, .085);
+  --ffi-quote-text: #e9d3c2;
+  --ffi-selection: rgba(255, 112, 44, .34);
+  --ffi-code-border: rgba(255, 145, 82, .17);
+  --ffi-bubble-bg:
+    radial-gradient(circle at 100% 0%, rgba(255, 166, 84, .22) 0%, transparent 55%),
+    linear-gradient(140deg, #2d1a15 0%, #1c1416 58%, #24140f 100%);
+  --ffi-bubble-border: rgba(255, 136, 70, .52);
+  --ffi-bubble-text: #ffe8d2;
+  --ffi-bubble-shadow: 0 18px 36px -26px rgba(0, 0, 0, .96), 0 0 28px -16px rgba(255, 96, 35, .4), inset 0 1px 0 rgba(255, 216, 180, .12);
+  --ffi-composer-bg:
+    radial-gradient(ellipse 42% 150% at 100% 0%, rgba(255, 104, 38, .19) 0%, transparent 68%),
+    radial-gradient(ellipse 34% 130% at 0% 100%, rgba(255, 176, 84, .07) 0%, transparent 68%),
+    linear-gradient(145deg, #201c20 0%, #131216 52%, #1a110e 100%);
+  --ffi-composer-border: rgba(255, 135, 68, .40);
+  --ffi-composer-shadow: 0 28px 55px -32px rgba(0, 0, 0, .98), 0 10px 36px -24px rgba(255, 92, 30, .36), inset 0 1px 0 rgba(255, 210, 165, .09);
+  --ffi-composer-shadow-focus: var(--ffi-composer-shadow), 0 0 0 3px rgba(255, 120, 48, .17), 0 14px 38px -20px rgba(255, 92, 30, .52);
+  --ffi-send-bg: linear-gradient(145deg, #ff4d1c 0%, #ff8a28 48%, #ffcf5d 100%);
+  --ffi-send-bg-hover: linear-gradient(145deg, #ff6528 0%, #ffa23a 48%, #ffe07a 100%);
+  --ffi-send-ink: #1c0904;
+  --ffi-send-shadow: 0 8px 22px -6px rgba(255, 90, 28, .72), 0 0 26px -8px rgba(255, 154, 58, .5), inset 0 1px 0 rgba(255, 255, 255, .45);
+  --ffi-send-shadow-hover: 0 10px 26px -6px rgba(255, 112, 38, .86), 0 0 34px -6px rgba(255, 182, 76, .58), inset 0 1px 0 rgba(255, 255, 255, .55);
+  --ffi-add-bg: linear-gradient(180deg, #2a2527 0%, #161317 100%);
+  --ffi-add-bg-hover: linear-gradient(180deg, #3a1f16 0%, #201417 100%);
+  --ffi-add-border: rgba(255, 136, 68, .4);
+  --ffi-add-ink: #ffb265;
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_sidebarCol {
+  box-shadow: inset -1px 0 0 rgba(255, 130, 70, .16), inset -18px 0 28px -28px rgba(255, 90, 30, .2);
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .an3WzG_header {
+  border-radius: 10px 10px 0 0;
+  background: var(--ffi-header-bg);
+  box-shadow: 0 1px 0 rgba(255, 140, 75, .19), 0 18px 36px -28px rgba(255, 80, 25, .3);
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .an3WzG_crumbCurrent {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-weight: 700;
+  letter-spacing: .075em;
+  color: var(--ffi-title) !important;
+  text-shadow: 0 0 22px rgba(255, 110, 40, .24);
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .an3WzG_crumbCurrent::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff3c4 0%, #ffae4a 40%, #ff5a1a 100%);
+  box-shadow: var(--ffi-spark-glow);
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .an3WzG_tabActive::after {
+  height: 2px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, #ff4a1c 0%, #ffb04e 55%, #ffe2a0 100%) !important;
+  box-shadow: 0 0 12px rgba(255, 100, 35, .65);
+}
+
+html[data-ffi-mode="ember"] body .wtg9ga_newSession {
+  border-radius: 7px !important;
+  border-left-width: 3px !important;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-shadow: 0 0 14px rgba(255, 134, 58, .35);
+}
+
+html[data-ffi-mode="ember"] body .wnFoaW_sessionRow.wnFoaW_selected {
+  border-radius: 6px;
+  background: var(--ffi-selected-bg) !important;
+  box-shadow: inset 3px 0 0 #ff7430, inset 0 0 0 1px rgba(255, 140, 74, .13);
+}
+
+html[data-ffi-mode="ember"] body .wnFoaW_sessionRow.wnFoaW_selected .wnFoaW_title {
+  color: #ffd18a !important;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .GRA1Wq_markdown {
+  font-family: "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.86;
+  letter-spacing: .012em;
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .GRA1Wq_markdown:not(.GRA1Wq_compact) {
+  border-radius: 5px 18px 5px 5px;
+  padding: 20px 24px;
+}
+
+html[data-ffi-mode="ember"] body .mP3x-q_centerCol .GRA1Wq_markdown :is(h1, h2, h3) {
+  color: var(--ffi-prose-strong);
+  letter-spacing: .035em;
+}
+
+html[data-ffi-mode="ember"] body [data-message-bubble] {
+  border-radius: 15px 15px 3px 15px !important;
+}
+
+html[data-ffi-mode="ember"] body .GRgSLq_card[data-composer-card] {
+  border-radius: 12px !important;
+}
+
+html[data-ffi-mode="ember"] body .GRgSLq_card[data-composer-card]:focus-within {
+  border-color: rgba(255, 132, 58, .78) !important;
+}
+
+html[data-ffi-mode="ember"] body .GRgSLq_add {
+  border-radius: 8px !important;
+}
+
+html[data-ffi-mode="ember"] body .GRgSLq_primary {
+  border-radius: 10px !important;
+  font-weight: 750;
+}
+
+html[data-ffi-mode="ember"] #dsh-firefly-particles {
+  mix-blend-mode: screen;
+}
+
+html[data-ffi-mode="burn"] body {
+  --ffi-center-base: #050b0d;
+  --ffi-page: #020709;
+  --ffi-chrome-bg: linear-gradient(90deg, #050b0e 0%, #0a1317 46%, #0c1b1d 100%);
+  --ffi-sidebar-bg:
+    radial-gradient(ellipse 115% 42% at 0% 0%, rgba(190, 228, 225, .115) 0%, transparent 68%),
+    radial-gradient(ellipse 100% 36% at 50% 104%, rgba(74, 255, 203, .17) 0%, transparent 72%),
+    linear-gradient(180deg, #0b1418 0%, #060d11 56%, #07110f 100%);
+  --ffi-main-bg:
+    radial-gradient(ellipse 54% 42% at 70% 61%, rgba(82, 255, 222, .145) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 28% at 86% 60%, rgba(185, 255, 244, .075) 0%, transparent 72%),
+    radial-gradient(ellipse 33% 24% at 94% 79%, rgba(255, 226, 146, .065) 0%, transparent 72%),
+    radial-gradient(ellipse 66% 52% at 100% 104%, rgba(74, 255, 204, .27) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 44% at 100% 10%, rgba(157, 244, 226, .11) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 48% at 0% 0%, rgba(176, 209, 214, .12) 0%, transparent 68%),
+    linear-gradient(152deg, #132328 0%, #0a1519 46%, var(--ffi-center-base) 100%);
+  --ffi-header-bg: linear-gradient(90deg, rgba(16, 29, 33, .94) 0%, rgba(8, 16, 19, .56) 48%, rgba(12, 38, 35, .64) 100%);
+  --ffi-accent: #78ffd9;
+  --ffi-accent-rgb: 120, 255, 217;
+  --ffi-accent-strong: #d7fff4;
+  --ffi-gold-rgb: 206, 248, 236;
+  --ffi-shadow-rgb: 1, 5, 7;
+  --ffi-strong: #f0fffa;
+  --ffi-title: #f3fffb;
+  --ffi-tab-active: #cafff0;
+  --ffi-tab-glow: 0 0 14px rgba(99, 255, 215, .68);
+  --ffi-spark-bg: radial-gradient(circle at 40% 38%, #ffffff 0%, #d7fff4 28%, #67ffe0 58%, rgba(80, 255, 215, 0) 82%);
+  --ffi-spark-glow: 0 0 10px rgba(160, 255, 232, .94), 0 0 24px rgba(84, 255, 208, .5);
+  --ffi-line: rgba(164, 246, 226, .17);
+  --ffi-line-soft: rgba(164, 246, 226, .085);
+  --ffi-new-bg: linear-gradient(135deg, #163030 0%, #0d1f22 48%, #081417 100%);
+  --ffi-new-bg-hover: linear-gradient(135deg, #1b4341 0%, #112c2e 48%, #0b1b1e 100%);
+  --ffi-new-border: rgba(124, 255, 220, .38);
+  --ffi-new-border-hover: rgba(208, 255, 246, .82);
+  --ffi-new-text: #d5fff2;
+  --ffi-new-shadow: 0 14px 28px -20px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(223, 255, 248, .14), inset 0 -1px 0 rgba(90, 255, 210, .16);
+  --ffi-new-shadow-hover: 0 16px 30px -18px rgba(0, 0, 0, .96), 0 0 28px -10px rgba(86, 255, 211, .44), inset 0 1px 0 rgba(231, 255, 249, .2);
+  --ffi-selected-bg: linear-gradient(90deg, rgba(94, 255, 214, .22) 0%, rgba(142, 255, 228, .085) 55%, rgba(205, 255, 245, .022) 100%);
+  --ffi-selected-mark: #8cffe1;
+  --ffi-paper-bg:
+    linear-gradient(135deg, rgba(118, 255, 222, .065) 0%, rgba(118, 255, 222, 0) 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, .02) 0%, transparent 24%),
+    rgba(7, 17, 20, .91);
+  --ffi-paper-border: rgba(151, 255, 231, .205);
+  --ffi-paper-shadow: 0 26px 52px -34px rgba(0, 0, 0, .96), inset 3px 0 0 #a8ffe9, inset 0 1px 0 rgba(220, 255, 246, .09), 0 0 52px -30px rgba(70, 255, 208, .55);
+  --ffi-prose-color: #e2efeb;
+  --ffi-prose-strong: #f5fffb;
+  --ffi-inline-code-bg: rgba(96, 255, 214, .13);
+  --ffi-inline-code-text: #99ffdf;
+  --ffi-quote-bg: rgba(96, 255, 214, .075);
+  --ffi-quote-text: #cfe6df;
+  --ffi-selection: rgba(96, 255, 214, .32);
+  --ffi-code-border: rgba(150, 255, 232, .16);
+  --ffi-bubble-bg:
+    radial-gradient(circle at 100% 0%, rgba(192, 255, 244, .22) 0%, transparent 55%),
+    linear-gradient(140deg, #14373b 0%, #0c1f23 58%, #0a181a 100%);
+  --ffi-bubble-border: rgba(154, 255, 232, .48);
+  --ffi-bubble-text: #ecfffb;
+  --ffi-bubble-shadow: 0 18px 36px -26px rgba(0, 0, 0, .96), 0 0 30px -16px rgba(84, 255, 214, .38), inset 0 1px 0 rgba(230, 255, 250, .14);
+  --ffi-composer-bg:
+    radial-gradient(ellipse 42% 150% at 100% 0%, rgba(108, 255, 221, .175) 0%, transparent 68%),
+    radial-gradient(ellipse 34% 130% at 0% 100%, rgba(225, 255, 249, .065) 0%, transparent 68%),
+    linear-gradient(145deg, #12252a 0%, #0a1418 52%, #081815 100%);
+  --ffi-composer-border: rgba(138, 255, 225, .38);
+  --ffi-composer-shadow: 0 28px 55px -32px rgba(0, 0, 0, .98), 0 10px 36px -24px rgba(68, 255, 208, .34), inset 0 1px 0 rgba(228, 255, 249, .10);
+  --ffi-composer-shadow-focus: var(--ffi-composer-shadow), 0 0 0 3px rgba(108, 255, 221, .17), 0 14px 38px -20px rgba(86, 255, 214, .5);
+  --ffi-send-bg: linear-gradient(140deg, #fff8df 0%, #d8fff2 32%, #7cffe1 68%, #2ee0c1 100%);
+  --ffi-send-bg-hover: linear-gradient(140deg, #ffffff 0%, #e4fff7 34%, #93ffe7 68%, #46eed2 100%);
+  --ffi-send-ink: #04211e;
+  --ffi-send-shadow: 0 8px 22px -6px rgba(74, 255, 214, .64), 0 0 28px -8px rgba(186, 255, 240, .44), inset 0 1px 0 rgba(255, 255, 255, .62);
+  --ffi-send-shadow-hover: 0 10px 26px -6px rgba(86, 255, 218, .8), 0 0 36px -6px rgba(204, 255, 245, .56), inset 0 1px 0 rgba(255, 255, 255, .72);
+  --ffi-add-bg: linear-gradient(180deg, #172b2e 0%, #0a1518 100%);
+  --ffi-add-bg-hover: linear-gradient(180deg, #1b3d3b 0%, #0e2121 100%);
+  --ffi-add-border: rgba(136, 255, 225, .4);
+  --ffi-add-ink: #b9ffef;
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_sidebarCol {
+  box-shadow: inset -1px 0 0 rgba(116, 255, 222, .16), inset -18px 0 28px -28px rgba(68, 255, 206, .2);
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_header {
+  border-radius: 4px 26px 0 0;
+  background: var(--ffi-header-bg);
+  box-shadow: 0 1px 0 rgba(147, 255, 230, .2), 0 18px 36px -28px rgba(64, 255, 210, .3);
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_crumbCurrent {
+  font-family: "Bahnschrift SemiCondensed", "Bahnschrift", "DIN Alternate", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+  letter-spacing: .085em;
+  color: var(--ffi-title) !important;
+  text-shadow: 0 0 20px rgba(125, 255, 222, .36), 0 0 3px rgba(244, 255, 250, .28);
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_crumbCurrent::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffffff 0%, #a9ffea 38%, #2be7c5 100%);
+  box-shadow: var(--ffi-spark-glow);
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_tabActive::after {
+  height: 2px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, #43f2cf 0%, #f6fffb 50%, #43f2cf 100%) !important;
+  background-size: 200% 100% !important;
+  box-shadow: 0 0 12px rgba(94, 255, 219, .68);
+  animation: ffi-burn-travel 3.8s linear infinite;
+}
+
+html[data-ffi-mode="burn"] body .wtg9ga_newSession {
+  border-radius: 5px 18px 5px 18px !important;
+  border-left-width: 3px !important;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-shadow: 0 0 14px rgba(125, 255, 222, .35);
+}
+
+html[data-ffi-mode="burn"] body .wnFoaW_sessionRow.wnFoaW_selected {
+  border-radius: 4px 13px 4px 4px;
+  background: var(--ffi-selected-bg) !important;
+  box-shadow: inset 3px 0 0 #9affdf, inset 0 0 0 1px rgba(149, 255, 230, .14);
+}
+
+html[data-ffi-mode="burn"] body .wnFoaW_sessionRow.wnFoaW_selected .wnFoaW_title {
+  color: #d0fff3 !important;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .GRA1Wq_markdown {
+  font-family: "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.86;
+  letter-spacing: .012em;
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .GRA1Wq_markdown:not(.GRA1Wq_compact) {
+  border-radius: 4px 24px 4px 9px;
+  padding: 21px 25px;
+}
+
+html[data-ffi-mode="burn"] body .mP3x-q_centerCol .GRA1Wq_markdown :is(h1, h2, h3) {
+  color: var(--ffi-prose-strong);
+  letter-spacing: .035em;
+}
+
+html[data-ffi-mode="burn"] body [data-message-bubble] {
+  border-radius: 15px 15px 3px 15px !important;
+}
+
+html[data-ffi-mode="burn"] body .GRgSLq_card[data-composer-card] {
+  border-radius: 7px 22px 7px 22px !important;
+}
+
+html[data-ffi-mode="burn"] body .GRgSLq_card[data-composer-card]:focus-within {
+  border-color: rgba(128, 255, 224, .82) !important;
+}
+
+html[data-ffi-mode="burn"] body .GRgSLq_add {
+  border-radius: 6px 13px 6px 13px !important;
+}
+
+html[data-ffi-mode="burn"] body .GRgSLq_primary {
+  border-radius: 7px 16px 7px 16px !important;
+  font-weight: 750;
+}
+
+html[data-ffi-mode="burn"] #dsh-firefly-particles {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_tabActive::after {
+    animation: none;
+  }
+}
+
+/* ── 日常态 · 全壳阅读与操作反馈（0.10.0）──────────────────────────
+   只在春 / 夜生效；燃与全燃继续用各自原来的专用外观，互不串色。
+   控制舱本身有独立样式（client.js 的 CONTROLS_CSS），暂停回原生时仍可点。 */
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown {
+  overflow-wrap: anywhere;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown a {
+  color: var(--ffi-accent-strong);
+  text-decoration-color: rgba(var(--ffi-accent-rgb), .42);
+  text-underline-offset: .2em;
+  transition: color .16s ease, text-decoration-color .16s ease;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown a:hover {
+  color: var(--ffi-tab-active);
+  text-decoration-color: currentColor;
+}
+
+/* 表格：像一页摊开的账簿，表头用极浅的萤光，行与行之间只留细线。 */
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown th {
+  background: rgba(var(--ffi-accent-rgb), .075) !important;
+  color: var(--ffi-prose-strong) !important;
+  font-weight: 650;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown :is(th, td) {
+  border-color: var(--ffi-line) !important;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .GRA1Wq_markdown tbody tr:nth-child(even) td {
+  background: rgba(var(--ffi-accent-rgb), .024);
+}
+
+/* 代码卡片：纸边收成细萤线，阴影只托起一点点，不压正文。 */
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .mP3x-q_centerCol .AhNOcG_card {
+  border: 1px solid var(--ffi-code-border) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 16px 30px -28px rgba(var(--ffi-shadow-rgb), .5);
+}
+
+/* 侧栏里的入口与历史会话：悬停有回声，选中保留原来的细金边。 */
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .wtg9ga_panelEntry {
+  border-radius: 10px;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .wtg9ga_panelEntry:hover {
+  background: rgba(var(--ffi-accent-rgb), .085) !important;
+  color: var(--ffi-accent-strong) !important;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .wnFoaW_sessionRow {
+  border-radius: 10px;
+  transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body .wnFoaW_sessionRow:not(.wnFoaW_selected):hover {
+  background: rgba(var(--ffi-accent-rgb), .075) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body :is(.GRA1Wq_markdown a, .wtg9ga_panelEntry, .wnFoaW_sessionRow) {
+    transition: none;
+  }
+}
+
+/* ── 手动低动态（0.11.0）────────────────────────────────────────────
+   与系统 prefers-reduced-motion 等效，但只由流萤自己的「低动态」开关触发；
+   仅停本插件加到自有选择器上的过渡与流光，不冻结 DSH 的加载/流式指示。 */
+html[data-ffi-motion="reduce"] body .wtg9ga_newSession,
+html[data-ffi-motion="reduce"] body .GRgSLq_card[data-composer-card],
+html[data-ffi-motion="reduce"] body .GRgSLq_primary,
+html[data-ffi-motion="reduce"] body .GRgSLq_add {
+  transition: none;
+}
+
+html[data-ffi-motion="reduce"][data-ffi-mode="burn"] body .mP3x-q_centerCol .an3WzG_tabActive::after {
+  animation: none;
+}
+
+html[data-ffi-motion="reduce"]:is([data-ffi-mode="spring"], [data-ffi-mode="night"]) body :is(.GRA1Wq_markdown a, .wtg9ga_panelEntry, .wnFoaW_sessionRow) {
+  transition: none;
+}
+
+/* ── 外壳语义表面（0.11.0）──────────────────────────────────────────
+   设置面板、弹窗、菜单、工具提示与 Toast 统一成当前形态的纸面/玻璃质感。
+   只用官方稳定语义属性（dialog/menu/tooltip/alert 等），不碰哈希类名、不改布局尺寸；
+   也不碰加载指示、流式光标、错误态与键盘焦点轮廓。 */
+body {
+  --ffi-shell-surface: linear-gradient(148deg, #fffdf7 0%, #f8fbf3 52%, #fff7ec 100%);
+  --ffi-shell-popover: linear-gradient(148deg, rgba(255, 253, 247, .985) 0%, rgba(248, 251, 243, .985) 54%, rgba(255, 247, 236, .985) 100%);
+  --ffi-shell-border: rgba(111, 156, 139, .32);
+  --ffi-shell-shadow: 0 32px 68px -34px rgba(34, 82, 68, .46), 0 12px 28px -22px rgba(166, 112, 56, .24), inset 0 1px 0 rgba(255, 255, 255, .72);
+  --ffi-shell-popover-shadow: 0 18px 42px -24px rgba(34, 82, 68, .44), 0 4px 12px -8px rgba(166, 112, 56, .22);
+  --ffi-shell-item-hover: rgba(72, 161, 142, .10);
+  --ffi-shell-item-active: rgba(72, 161, 142, .16);
+  --ffi-shell-item-active-border: rgba(72, 161, 142, .36);
+  --ffi-shell-divider: rgba(111, 156, 139, .22);
+  --ffi-shell-input: rgba(255, 255, 255, .68);
+}
+
+html[data-ffi-mode="night"] body {
+  --ffi-shell-surface: linear-gradient(148deg, #152832 0%, #0f1d27 54%, #0b1821 100%);
+  --ffi-shell-popover: linear-gradient(148deg, rgba(21, 40, 50, .975) 0%, rgba(15, 29, 39, .975) 54%, rgba(11, 24, 33, .975) 100%);
+  --ffi-shell-border: rgba(137, 196, 188, .24);
+  --ffi-shell-shadow: 0 34px 72px -34px rgba(0, 0, 0, .82), 0 0 44px -30px rgba(225, 192, 128, .28), inset 0 1px 0 rgba(222, 240, 235, .07);
+  --ffi-shell-popover-shadow: 0 20px 44px -24px rgba(0, 0, 0, .8), 0 0 30px -22px rgba(225, 192, 128, .22);
+  --ffi-shell-item-hover: rgba(225, 192, 128, .09);
+  --ffi-shell-item-active: rgba(225, 192, 128, .14);
+  --ffi-shell-item-active-border: rgba(225, 192, 128, .34);
+  --ffi-shell-divider: rgba(151, 196, 198, .16);
+  --ffi-shell-input: rgba(4, 12, 18, .46);
+}
+
+html[data-ffi-mode="ember"] body {
+  --ffi-shell-surface: linear-gradient(148deg, #282120 0%, #171418 54%, #1d120f 100%);
+  --ffi-shell-popover: linear-gradient(148deg, rgba(37, 27, 25, .975) 0%, rgba(20, 16, 18, .975) 54%, rgba(28, 15, 12, .975) 100%);
+  --ffi-shell-border: rgba(255, 145, 86, .31);
+  --ffi-shell-shadow: 0 34px 72px -34px rgba(0, 0, 0, .9), 0 0 52px -28px rgba(255, 96, 32, .46), inset 0 1px 0 rgba(255, 214, 172, .11);
+  --ffi-shell-popover-shadow: 0 20px 44px -24px rgba(0, 0, 0, .9), 0 0 34px -20px rgba(255, 96, 32, .42);
+  --ffi-shell-item-hover: rgba(255, 150, 72, .12);
+  --ffi-shell-item-active: rgba(255, 150, 72, .17);
+  --ffi-shell-item-active-border: rgba(255, 170, 86, .4);
+  --ffi-shell-divider: rgba(255, 168, 108, .16);
+  --ffi-shell-input: rgba(10, 7, 8, .5);
+}
+
+html[data-ffi-mode="burn"] body {
+  --ffi-shell-surface: linear-gradient(148deg, #122b2f 0%, #0a181d 54%, #071418 100%);
+  --ffi-shell-popover: linear-gradient(148deg, rgba(15, 35, 39, .975) 0%, rgba(7, 21, 26, .975) 54%, rgba(5, 16, 20, .975) 100%);
+  --ffi-shell-border: rgba(136, 255, 225, .26);
+  --ffi-shell-shadow: 0 34px 72px -34px rgba(0, 0, 0, .92), 0 0 54px -28px rgba(68, 255, 208, .42), inset 0 1px 0 rgba(220, 255, 246, .1);
+  --ffi-shell-popover-shadow: 0 20px 44px -24px rgba(0, 0, 0, .92), 0 0 36px -20px rgba(68, 255, 208, .38);
+  --ffi-shell-item-hover: rgba(94, 255, 214, .09);
+  --ffi-shell-item-active: rgba(94, 255, 214, .14);
+  --ffi-shell-item-active-border: rgba(124, 255, 220, .36);
+  --ffi-shell-divider: rgba(164, 246, 226, .16);
+  --ffi-shell-input: rgba(2, 10, 13, .48);
+}
+
+/* 模态与设置面板：暖纸/夜蓝纸/炭橙/冷青云母的统一边界与层次。 */
+body :is([role="dialog"], [data-shortcut-modal]) {
+  background: var(--ffi-shell-surface) !important;
+  border-color: var(--ffi-shell-border) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 0 0 1px var(--ffi-shell-border), var(--ffi-shell-shadow) !important;
+  color: var(--ffi-strong) !important;
+}
+
+body [role="dialog"] :is(hr, [role="separator"]) {
+  border-color: var(--ffi-shell-divider) !important;
+}
+
+body [role="dialog"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+  background-color: var(--ffi-shell-input) !important;
+  border-color: var(--ffi-shell-border) !important;
+  color: var(--ffi-strong) !important;
+  caret-color: var(--ffi-accent) !important;
+}
+
+body [role="dialog"] :is([role="tab"], [role="menuitem"], [role="option"], button[aria-current], a[aria-current]) {
+  border-radius: 10px;
+}
+
+body [role="dialog"] :is([role="tab"], [role="menuitem"], [role="option"], button[aria-current], a[aria-current]):hover {
+  background-color: var(--ffi-shell-item-hover) !important;
+  color: var(--ffi-strong) !important;
+}
+
+body [role="dialog"] :is([role="tab"][aria-selected="true"], [role="tab"][data-state="active"], [role="menuitem"][data-state="active"], [role="option"][aria-selected="true"], button[aria-current="page"], button[aria-current="true"], a[aria-current="page"], a[aria-current="true"]) {
+  background-color: var(--ffi-shell-item-active) !important;
+  color: var(--ffi-tab-active) !important;
+  box-shadow: inset 0 0 0 1px var(--ffi-shell-item-active-border) !important;
+}
+
+/* 下拉菜单 / 右键菜单：官方 MenuSurface 的稳定 data 属性；material 是背景层，backing 是系统模糊后的底板。 */
+body [data-menu-material="translucent"] {
+  border-radius: 14px;
+  color: var(--ffi-strong) !important;
+}
+
+body [data-menu-material="translucent"] > [aria-hidden="true"] {
+  background: var(--ffi-shell-popover) !important;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--ffi-shell-border), var(--ffi-shell-popover-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+
+body [data-menu-material="translucent"] [data-menu-backing] {
+  background: var(--ffi-shell-surface) !important;
+  border-radius: inherit;
+}
+
+body [data-menu-material] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
+  border-radius: 8px;
+}
+
+body [data-menu-material] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]):hover,
+body [data-menu-material] :is([aria-selected="true"], [data-state="active"], [data-highlighted]) {
+  background-color: var(--ffi-shell-item-hover) !important;
+}
+
+body [data-menu-material] :is(hr, [role="separator"]) {
+  border-color: var(--ffi-shell-divider) !important;
+}
+
+/* 工具提示与 Toast。 */
+body [role="tooltip"] {
+  background: var(--ffi-shell-popover) !important;
+  color: var(--ffi-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px var(--ffi-shell-border), var(--ffi-shell-popover-shadow) !important;
+}
+
+body [role="alert"] {
+  background: var(--ffi-shell-surface) !important;
+  border-color: var(--ffi-shell-border) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 1px var(--ffi-shell-border), var(--ffi-shell-shadow) !important;
+  color: var(--ffi-strong) !important;
+}
+
+
+
+.ffi-mode-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+  margin: 9px 4px 2px;
+  padding: 5px 4px;
+  border: 1px solid rgba(120, 138, 145, .24);
+  border-radius: 12px;
+  background: rgba(245, 248, 249, .72);
+  box-shadow: 0 6px 14px -12px rgba(0, 0, 0, .4);
+  position: relative;
+  z-index: 2;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+body[data-ds-dark-theme] .ffi-mode-switch {
+  background: rgba(17, 23, 28, .72);
+  border-color: rgba(170, 190, 198, .18);
+}
+.ffi-mode-switch.is-native { border-style: dashed; }
+.ffi-mode-row, .ffi-mode-options { display: flex; align-items: center; }
+.ffi-mode-row { gap: 2px; }
+.ffi-mode-label {
+  padding: 0 5px 0 6px;
+  font: 600 10px/1 "Segoe UI", "Microsoft YaHei", sans-serif;
+  letter-spacing: .1em;
+  color: #316b63;
+  opacity: .85;
+  white-space: nowrap;
+  user-select: none;
+}
+body[data-ds-dark-theme] .ffi-mode-label { color: #a9c9c1; }
+.ffi-mode-switch button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  color: #243b42;
+}
+body[data-ds-dark-theme] .ffi-mode-switch button { color: #dfeae8; }
+.ffi-mode-row button {
+  flex: 1;
+  min-width: 0;
+  opacity: .66;
+  padding: 6px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  transition: opacity .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.ffi-mode-row button:hover { opacity: 1; background: rgba(116, 152, 148, .14); }
+.ffi-mode-row button.is-active {
+  opacity: 1;
+  color: #176b5c;
+  background: rgba(72, 161, 142, .16);
+  border-color: rgba(72, 161, 142, .34);
+  box-shadow: 0 0 12px -6px rgba(46, 128, 116, .55), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+body[data-ds-dark-theme] .ffi-mode-row button.is-active {
+  color: #bff3df;
+  background: rgba(110, 203, 174, .15);
+  border-color: rgba(130, 220, 190, .32);
+}
+html[data-ffi-mode="night"] .ffi-mode-row button.is-active {
+  color: #e9d4a2;
+  background: rgba(225, 192, 128, .13);
+  border-color: rgba(225, 192, 128, .30);
+}
+html[data-ffi-mode="ember"] .ffi-mode-row button.is-active {
+  color: #ffd29a;
+  background: rgba(255, 167, 86, .14);
+  border-color: rgba(255, 177, 99, .34);
+}
+html[data-ffi-mode="burn"] .ffi-mode-row button.is-active { color: #aef4d5; }
+.ffi-mode-switch button:focus-visible { outline: 2px solid rgba(88, 177, 157, .85); outline-offset: 1px; }
+.ffi-mode-options { gap: 1px; padding-top: 5px; border-top: 1px solid rgba(120, 145, 145, .16); flex-wrap: wrap; }
+.ffi-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: .45;
+  white-space: nowrap;
+  transition: opacity .18s ease, background .18s ease;
+}
+.ffi-opt::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 5px currentColor;
+  opacity: .9;
+}
+.ffi-opt:hover:not(:disabled) { opacity: .9; background: rgba(116, 152, 148, .12); }
+.ffi-opt.is-on { opacity: .78; }
+.ffi-opt[data-opt="motion"].is-on::before { box-shadow: none; opacity: 1; }
+.ffi-opt:disabled { cursor: default; opacity: .28; }
+.ffi-native { margin-left: auto; padding: 2px 4px; border: 1px solid transparent; opacity: .68; }
+.ffi-native::before { display: none; }
+.ffi-native:hover:not(:disabled) { opacity: 1; }
+.ffi-native.is-paused {
+  opacity: 1;
+  color: #176b5c;
+  border-color: rgba(72, 161, 142, .34);
+  background: rgba(72, 161, 142, .14);
+}
+body[data-ds-dark-theme] .ffi-native.is-paused {
+  color: #bff3df;
+  border-color: rgba(130, 220, 190, .3);
+  background: rgba(110, 203, 174, .14);
+}
+.ffi-mode-switch.is-native .ffi-mode-row button { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  .ffi-mode-switch button { transition: none; }
+}
+html[data-ffi-motion="reduce"] .ffi-mode-switch button { transition: none; }

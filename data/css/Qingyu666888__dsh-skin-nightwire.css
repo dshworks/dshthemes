@@ -1,0 +1,230 @@
+/* Qingyu666888/dsh-skin-nightwire — client.js
+   fetched 2026-12-22 from https://raw.githubusercontent.com/Qingyu666888/dsh-skin-nightwire/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* NIGHTWIRE · 夜线 — structural skin and ambience */
+
+body[data-dsh-nightwire] {
+  --nw-accent: #63f2c2;
+  --nw-accent-strong: #a9ffe7;
+  --nw-ice: #9ff3d0;
+  --nw-mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+  background-color: #040b0a;
+  background-image:
+    radial-gradient(1200px 760px at 8% -10%, rgba(44, 188, 142, 0.11), transparent 62%),
+    radial-gradient(1000px 720px at 100% 112%, rgba(34, 160, 128, 0.12), transparent 62%);
+  background-attachment: fixed;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Open the app frame and the central column onto the fixed ambience stage. */
+body[data-dsh-nightwire] #root { position: relative; z-index: 1; }
+body[data-dsh-nightwire] #root [class*='frame'],
+body[data-dsh-nightwire] #root [class*='centerCol'],
+body[data-dsh-nightwire] [data-phase='hero'],
+body[data-dsh-nightwire] [data-phase='active'] { background: transparent; }
+
+body[data-dsh-nightwire] ::selection { background: rgba(99, 242, 194, 0.28); color: #f2fffb; }
+body[data-dsh-nightwire] :is(textarea, input, [contenteditable='true']) { caret-color: var(--nw-accent); }
+/* Keep native editing I-beams in text fields; everywhere else the small
+   NIGHTWIRE arrow applies (buttons keep their own pointer hand). */
+body[data-dsh-nightwire] :is(textarea, input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='range']), [contenteditable='true'], [contenteditable='plaintext-only']) { cursor: text; }
+
+/* A clearer sidebar: its own lighter pane, a lit edge and a faint cobalt spill
+   into the reading column — enough separation to find it at a glance. */
+body[data-dsh-nightwire] #root [class*='sidebarCol'] {
+  position: relative;
+  box-sizing: border-box;
+  border-right: 1px solid rgba(116, 242, 190, 0.34);
+  box-shadow:
+    1px 0 0 rgba(124, 242, 209, 0.12),
+    16px 0 34px -24px rgba(40, 196, 146, 0.52);
+  background-image:
+    linear-gradient(180deg, rgba(99, 242, 180, 0.08) 0%, rgba(40, 118, 92, 0.025) 26%, rgba(5, 18, 14, 0) 62%, rgba(34, 168, 124, 0.09) 100%);
+  background-origin: border-box;
+}
+body[data-dsh-nightwire] #root [class*='sidebarCol'] > * {
+  background-image: inherit;
+  background-origin: border-box;
+}
+
+/* ── ambience stage: beneath #root ───────────────────────────────── */
+.nw-stage, .nw-hudline, .nw-aura { display: none; }
+body[data-dsh-nightwire] .nw-stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 420ms ease;
+}
+/* While a composer is focused the rain steps further back. */
+body[data-dsh-nightwire]:has([data-composer-card]:focus-within) .nw-stage { opacity: 0.68; }
+
+.nw-rain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0.95; }
+body[data-dsh-nightwire] .nw-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99, 242, 194, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 242, 194, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(99, 242, 194, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 242, 194, 0.022) 1px, transparent 1px);
+  background-size: 280px 280px, 280px 280px, 56px 56px, 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 86% at 50% 44%, transparent 0%, rgba(0, 0, 0, 0.22) 40%, #000 100%);
+  mask-image: radial-gradient(ellipse 78% 86% at 50% 44%, transparent 0%, rgba(0, 0, 0, 0.22) 40%, #000 100%);
+  opacity: 0.85;
+}
+body[data-dsh-nightwire] .nw-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(209, 255, 242, 0.02) 0 1px, transparent 1px 3px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  opacity: 0.55;
+}
+body[data-dsh-nightwire] .nw-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 78% at 52% 46%, rgba(3, 8, 12, 0.82) 0%, rgba(3, 8, 12, 0.58) 42%, rgba(3, 8, 12, 0.2) 72%, transparent 100%),
+    linear-gradient(180deg, rgba(3, 8, 12, 0.36) 0%, transparent 16%, transparent 84%, rgba(3, 8, 12, 0.44) 100%);
+}
+
+/* Low, slow phosphor-green breathing around the window. It echoes the rain's
+   own mint/teal instead of the Computer Use blue; the bloom stays far dimmer
+   than that border, so it reads as a quiet pulse at the edge. */
+body[data-dsh-nightwire] .nw-aura {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 86;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(136, 255, 207, 0.26),
+    inset 0 0 14px rgba(72, 235, 171, 0.20),
+    inset 0 0 48px rgba(22, 143, 112, 0.14);
+  animation: nw-breathe 7.6s ease-in-out infinite;
+}
+@keyframes nw-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* one calm signal hairline at the very top of the window */
+body[data-dsh-nightwire] .nw-hudline {
+  display: block;
+  position: fixed;
+  /* The window's 2px OS focus border paints over row 0-1; sit just below it. */
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(99, 242, 194, 0.34) 10%, rgba(99, 242, 194, 0.08) 42%, rgba(111, 255, 196, 0.30) 78%, transparent 100%);
+}
+.nw-hudline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -24%;
+  width: 24%;
+  background: linear-gradient(90deg, transparent, rgba(190, 255, 235, 0.9), transparent);
+  animation: nw-sheen 19s linear infinite;
+  pointer-events: none;
+}
+@keyframes nw-sheen {
+  0% { left: -24%; opacity: 0; }
+  4% { opacity: 0.7; }
+  28% { opacity: 0.45; }
+  38% { left: 100%; opacity: 0; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* the composer earns a quiet mint halo only while it is in use */
+body[data-dsh-nightwire] [data-composer-card] {
+  --dsw-elevation-stroke-color: rgba(118, 226, 204, 0.20);
+  box-shadow: var(--dsw-elevation-soft), 0 0 30px -14px rgba(99, 242, 194, 0.28);
+  transition: box-shadow 180ms ease;
+}
+body[data-dsh-nightwire] [data-composer-card]:focus-within {
+  --dsw-elevation-stroke-color: rgba(99, 242, 194, 0.46);
+  box-shadow: var(--dsw-elevation-soft), 0 0 34px -12px rgba(99, 242, 194, 0.30);
+}
+
+/* ── NIGHTWIRE HUD chip in the sidebar footer ─────────────────────── */
+.nw-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  margin: 0 2px;
+  border: 1px solid rgba(99, 242, 194, 0.22);
+  border-radius: 4px;
+  background: rgba(5, 20, 17, 0.60);
+  color: #b5ccd4;
+  font: 500 11px/1 "Cascadia Mono", "Cascadia Code", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Consolas", ui-monospace, sans-serif;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.nw-chip:hover {
+  color: #e3fff7;
+  border-color: rgba(99, 242, 194, 0.45);
+  background: rgba(99, 242, 194, 0.08);
+  box-shadow: 0 0 16px -4px rgba(99, 242, 194, 0.30);
+}
+.nw-chip:focus-visible { outline: 2px solid #7dffd9; outline-offset: 2px; }
+.nw-chip-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--nw-accent, #63f2c2);
+  box-shadow: 0 0 8px rgba(99, 242, 194, 0.95);
+}
+.nw-chip[data-ambience='on'] .nw-chip-dot { animation: nw-pulse 2.8s ease-in-out infinite; }
+.nw-chip[data-ambience='quiet'] { color: #a9c3cd; border-color: rgba(139, 178, 190, 0.30); }
+.nw-chip[data-ambience='quiet'] .nw-chip-dot { background: #7c9eaa; box-shadow: none; animation: none; }
+.nw-chip-rail-glyph { display: none; font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1; }
+.nw-chip--rail {
+  position: relative;
+  width: 30px;
+  padding: 0;
+  gap: 0;
+}
+.nw-chip--rail .nw-chip-label { display: none; }
+.nw-chip--rail .nw-chip-rail-glyph { display: inline; }
+.nw-chip--rail .nw-chip-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+}
+@keyframes nw-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.78); }
+}
+
+/* QUIET means no motion at all: the top-hairline sheen stops with the rain. */
+body[data-dsh-nightwire][data-nw-ambience='quiet'] .nw-hudline::after { animation: none; display: none; }
+body[data-dsh-nightwire][data-nw-ambience='quiet'] .nw-aura { animation: none; opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-hudline::after { animation: none; display: none; }
+  .nw-chip[data-ambience='on'] .nw-chip-dot { animation: none; }
+  body[data-dsh-nightwire] .nw-stage { transition: none; }
+  body[data-dsh-nightwire] .nw-aura { animation: none; opacity: 0.6; }
+}

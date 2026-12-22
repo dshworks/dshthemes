@@ -1,0 +1,66 @@
+/* meishijianong-oss/dsh-jiangnan-garden-theme — src/theme.css
+   fetched 2026-12-22 from https://raw.githubusercontent.com/meishijianong-oss/dsh-jiangnan-garden-theme/main/src/theme.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ==========================================================================
+   翠微游园 · Jade Courtyard v2.0.0 — DeepSeek Harness native adapter
+   Colour tokens come from ctx.theme.overrideTokens(); this sheet carries
+   wallpapers, glass and the structural polish.
+   ========================================================================== */
+
+::selection {
+  background: var(--jg-selection);
+}
+
+/* --------------------------------------------------------------------------
+   Conversation stage
+   hero   = blank / new-session home  -> home garden painting
+   active = a live or replayed chat   -> gongbi blank-leaving chat backdrop
+   The data-* attributes are DSH's own hooks (ui-conversation). This keeps
+   the rules independent of hashed CSS-module class names.
+   -------------------------------------------------------------------------- */
+body [data-phase="hero"]:has([data-conversation-content]) {
+  background-color: var(--jg-bg);
+  background-image: var(--jg-hero-edge), var(--jg-hero-veil), var(--jg-wallpaper-home);
+  background-position: center top, center center, center center;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-repeat: no-repeat;
+}
+
+body [data-phase="active"]:has([data-conversation-content]) {
+  background-color: var(--jg-bg);
+  background-image: var(--jg-chat-edge), var(--jg-wallpaper-chat);
+  background-position: center top, center bottom;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat;
+}
+
+/* The docked composer seat normally fades to an opaque bg-base. Replace that
+   with a translucent veil so the lotus and pavilion stay visible around the
+   frosted input card. */
+body [data-conversation-content][data-content-phase="active"] [data-composer-seat] {
+  background: var(--jg-seat-veil) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Frosted glass
+   -------------------------------------------------------------------------- */
+body [data-composer-card] {
+  border: 1px solid var(--jg-glass-stroke) !important;
+  box-shadow: var(--jg-glass-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--jg-glass-blur)) saturate(1.08);
+  backdrop-filter: blur(var(--jg-glass-blur)) saturate(1.08);
+}
+
+body [data-message-bubble] {
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  backdrop-filter: blur(10px) saturate(1.05);
+  box-shadow: inset 0 0 0 1px var(--jg-glass-stroke);
+}
+
+/* Inline code takes the theme's cinnabar / lantern-gold "code" accent;
+   fenced blocks keep the Shiki palette supplied through --shiki-token-*. */
+body [data-conversation-content] :not(pre) > code,
+body [data-chat-flow] :not(pre) > code {
+  color: var(--jg-code);
+}
+
