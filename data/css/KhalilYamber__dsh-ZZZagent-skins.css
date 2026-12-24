@@ -1,5 +1,5 @@
 /* KhalilYamber/dsh-ZZZagent-skins — styles/theme.css
-   fetched 2026-12-16 from https://raw.githubusercontent.com/KhalilYamber/dsh-ZZZagent-skins/main/styles/theme.css
+   fetched 2026-12-24 from https://raw.githubusercontent.com/KhalilYamber/dsh-ZZZagent-skins/main/styles/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ============================================================
    Remielle Dan — 运行时样式（生成产物，勿手改）
@@ -20,6 +20,30 @@ html[data-remielle-dan] {
   --remielle-veil-top: rgba(7, 19, 33, 0);
   --remielle-veil-mid: rgba(7, 19, 33, 0);
   --remielle-veil-bot: rgba(7, 19, 33, 0);
+
+  /* ── 可读底色（2026-12-12）────────────────────────────────────────────────
+     壁纸的显示职责在**外壳与留白**：窗口外壳、聊天页外围、欢迎页留白由
+     patches.css 显式设成透明，让壁纸透出来。内容表面则共用下面这四档深蓝灰底，
+     文字与控件仍各用各的别名色——透明度只写在背景颜色上，不用全局 opacity，
+     也不拿 backdrop-filter 改停靠结构。
+
+     四档的先后关系：main（主区共享页面容器）→ side（右栏 / 开始页 / 聊天板）
+     → input（输入卡）→ overlay（设置、菜单、抽屉、浮窗）。数值以纯白壁纸为
+     最坏情况校准；scripts/check-contrast.mjs 的「亮底」组会拿 #fff 做叠色，
+     低于 4.5:1 就拦住。改这里必须同步跑那条护栏。
+
+     0.3.5 起 alpha 拆成独立的 --remielle-surface-*-alpha，设置页四行滑块
+     运行时把覆盖值写在 <html> 的内联样式上；这里只给回退值（86 / 78 / 90 / 94）。
+     **不要把这四个 alpha 变量声明进 token 块**：生成脚本会把 token 块同时写到
+     html 与 body，body 上的声明会盖掉 html 的覆盖，菜单和弹窗（挂在 body 下）
+     就只剩 CSS 回退值。回退必须留在 var() 的第二个参数里。
+     client.js 的 SURFACE_GROUPS.defaultPct 与这里一一对应，改一处要改两处。 */
+  --remielle-surface-main: rgba(8, 15, 28, var(--remielle-surface-main-alpha, 0.86));
+  --remielle-surface-side: rgba(8, 15, 28, var(--remielle-surface-side-alpha, 0.78));
+  --remielle-surface-input: rgba(8, 15, 28, var(--remielle-surface-input-alpha, 0.90));
+  --remielle-surface-overlay: rgba(8, 15, 28, var(--remielle-surface-overlay-alpha, 0.94));
+  /* 输入区红字（patches.css 读它；对比度护栏也拿它配对） */
+  --remielle-input-color: #FF4D4D;
 
   /* ── Glass tiers ─────────────────────────────────────────────────────────── */
   --dsw-glass-normal: rgba(18, 25, 39, 0.46);
@@ -80,10 +104,12 @@ html[data-remielle-dan] {
   /* ── Alias palette ───────────────────────────────────────────────────────── */
   /* 「应用底板」。上游皮肤这里是 var(--dsw-glass-normal) = rgba(18,25,39,0.46)，
      也就是 DSH 应用外壳那层铺满窗口的 46% 黑底 —— 壁纸在它下面，被压掉近一半亮度。
-     作者定位到「整张图偏暗」的真正来源就是它（不是背景图上那层 0.28 的渐变）。
-     取 transparent：让壁纸透上来；kimino 主题的同一个 token 也是全透明的。
+     0.1.5 曾把它改成 transparent 让壁纸透上来，结果所有**没有自绘底色的页面**
+     都直接坐在壁纸上，浅字在亮壁纸上读不清。
+     2026-12-12 起恢复为「可读底」：shared surface 的 main 档（约 86%），
+     壁纸改由外壳与留白显式展示（patches.css 把 frame / 会话根 / 欢迎页留白设透明）。
      面板/卡片仍由 --dsw-alias-bg-layer-1/2/3 提供，不靠这一层。 */
-  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-base: var(--remielle-surface-main);
   --dsw-alias-bg-layer-1: rgba(17, 25, 39, calc(.42 + var(--dsh-skin-scrim, 0) * .3));
   --dsw-alias-bg-layer-2: rgba(24, 31, 46, calc(.46 + var(--dsh-skin-scrim, 0) * .3));
   --dsw-alias-bg-layer-3: rgba(30, 28, 44, calc(.46 + var(--dsh-skin-scrim, 0) * .3));
@@ -93,7 +119,7 @@ html[data-remielle-dan] {
   --dsw-alias-bg-mask-photo: rgba(7, 19, 33, 0.9);
   --dsw-alias-bg-module-platform: var(--dsw-glass-normal);
   --dsw-alias-bg-multi-select: rgba(24, 31, 46, 0.46);
-  --dsw-alias-bg-overlay: rgba(20, 26, 42, 0.9);
+  --dsw-alias-bg-overlay: var(--remielle-surface-overlay);
   --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.06);
   --dsw-alias-border-inverted2: rgba(255, 255, 255, 0.6);
   --dsw-alias-border-inverted: rgba(255, 255, 255, 0.4);
@@ -129,7 +155,10 @@ html[data-remielle-dan] {
   --dsw-alias-interactive-bg-hover-danger: rgba(241, 113, 127, 0.12);
   --dsw-alias-interactive-bg-hover-solid: #1f3a56;
   --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.07);
-  --dsw-alias-label-caption: #8997A7;
+  /* 弱色文字（说明 / 时间 / 占位）在 78% 的右栏和聊天板上也要过 4.5:1。
+     纯白壁纸是最坏情况：旧的 #8997A7 在 side 档只有 3.3:1，这里提亮一档；
+     secondary 不动，仍保留三级层次。 */
+  --dsw-alias-label-caption: #A3B3C4;
   --dsw-alias-label-dimmed: #52709a;
   --dsw-alias-label-primary-bluish: #dcf8fa;
   --dsw-alias-label-primary-dimmed: #adbfd6;
@@ -139,7 +168,7 @@ html[data-remielle-dan] {
   --dsw-alias-label-primary-inverted: #071321;
   --dsw-alias-label-primary: #F8F3F5;
   --dsw-alias-label-secondary: #C0CAD5;
-  --dsw-alias-label-tertiary: #8997A7;
+  --dsw-alias-label-tertiary: #AEBECD;
   --dsw-alias-markdown-citation: rgba(24, 31, 46, 0.44);
   --dsw-alias-markdown-code-block-banner: var(--dsw-glass-high);
   --dsw-alias-markdown-code-block: var(--dsw-glass-high);
@@ -189,9 +218,13 @@ html[data-remielle-dan] {
   --dsw-alias-onboarding-checkbox-border: var(--dsw-alias-border-l2); /* DSH 暗色原值就是这样取的 */
   --dsw-specific-bubble-highlight: #1f3a56;
   --dsw-specific-bubble: #1d334f;
-  --dsw-specific-input-major: rgba(10, 17, 31, 0.44);
+  --dsw-specific-input-major: var(--remielle-surface-input);
   --dsw-specific-login-input: rgba(13, 22, 39, 0.5);
-  --dsw-specific-menu: var(--dsw-glass-float);
+  /* 菜单面（MenuSurface 的 .material 读 --dsw-menu-surface-fill；
+     一些自绘 popover 读 --dsw-specific-menu）。两者都落到 overlay 档，
+     让原生菜单与自绘浮层是同一块可读底。 */
+  --dsw-menu-surface-fill: var(--remielle-surface-overlay);
+  --dsw-specific-menu: var(--remielle-surface-overlay);
   --dsw-specific-selector: rgba(24, 31, 46, 0.5);
   /* 侧栏底色。2026-11-25：从 0.10 调到 0.42，向 kimino 的侧栏实度靠齐
      （原来 0.10 太透，壁纸把字压得发飘）。色相仍是本主题的深蓝。
@@ -256,6 +289,30 @@ html[data-remielle-dan] body {
   --remielle-veil-mid: rgba(7, 19, 33, 0);
   --remielle-veil-bot: rgba(7, 19, 33, 0);
 
+  /* ── 可读底色（2026-12-12）────────────────────────────────────────────────
+     壁纸的显示职责在**外壳与留白**：窗口外壳、聊天页外围、欢迎页留白由
+     patches.css 显式设成透明，让壁纸透出来。内容表面则共用下面这四档深蓝灰底，
+     文字与控件仍各用各的别名色——透明度只写在背景颜色上，不用全局 opacity，
+     也不拿 backdrop-filter 改停靠结构。
+
+     四档的先后关系：main（主区共享页面容器）→ side（右栏 / 开始页 / 聊天板）
+     → input（输入卡）→ overlay（设置、菜单、抽屉、浮窗）。数值以纯白壁纸为
+     最坏情况校准；scripts/check-contrast.mjs 的「亮底」组会拿 #fff 做叠色，
+     低于 4.5:1 就拦住。改这里必须同步跑那条护栏。
+
+     0.3.5 起 alpha 拆成独立的 --remielle-surface-*-alpha，设置页四行滑块
+     运行时把覆盖值写在 <html> 的内联样式上；这里只给回退值（86 / 78 / 90 / 94）。
+     **不要把这四个 alpha 变量声明进 token 块**：生成脚本会把 token 块同时写到
+     html 与 body，body 上的声明会盖掉 html 的覆盖，菜单和弹窗（挂在 body 下）
+     就只剩 CSS 回退值。回退必须留在 var() 的第二个参数里。
+     client.js 的 SURFACE_GROUPS.defaultPct 与这里一一对应，改一处要改两处。 */
+  --remielle-surface-main: rgba(8, 15, 28, var(--remielle-surface-main-alpha, 0.86));
+  --remielle-surface-side: rgba(8, 15, 28, var(--remielle-surface-side-alpha, 0.78));
+  --remielle-surface-input: rgba(8, 15, 28, var(--remielle-surface-input-alpha, 0.90));
+  --remielle-surface-overlay: rgba(8, 15, 28, var(--remielle-surface-overlay-alpha, 0.94));
+  /* 输入区红字（patches.css 读它；对比度护栏也拿它配对） */
+  --remielle-input-color: #FF4D4D;
+
   /* ── Glass tiers ─────────────────────────────────────────────────────────── */
   --dsw-glass-normal: rgba(18, 25, 39, 0.46);
   --dsw-glass-high: rgba(10, 18, 31, 0.78);
@@ -315,10 +372,12 @@ html[data-remielle-dan] body {
   /* ── Alias palette ───────────────────────────────────────────────────────── */
   /* 「应用底板」。上游皮肤这里是 var(--dsw-glass-normal) = rgba(18,25,39,0.46)，
      也就是 DSH 应用外壳那层铺满窗口的 46% 黑底 —— 壁纸在它下面，被压掉近一半亮度。
-     作者定位到「整张图偏暗」的真正来源就是它（不是背景图上那层 0.28 的渐变）。
-     取 transparent：让壁纸透上来；kimino 主题的同一个 token 也是全透明的。
+     0.1.5 曾把它改成 transparent 让壁纸透上来，结果所有**没有自绘底色的页面**
+     都直接坐在壁纸上，浅字在亮壁纸上读不清。
+     2026-12-12 起恢复为「可读底」：shared surface 的 main 档（约 86%），
+     壁纸改由外壳与留白显式展示（patches.css 把 frame / 会话根 / 欢迎页留白设透明）。
      面板/卡片仍由 --dsw-alias-bg-layer-1/2/3 提供，不靠这一层。 */
-  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-base: var(--remielle-surface-main);
   --dsw-alias-bg-layer-1: rgba(17, 25, 39, calc(.42 + var(--dsh-skin-scrim, 0) * .3));
   --dsw-alias-bg-layer-2: rgba(24, 31, 46, calc(.46 + var(--dsh-skin-scrim, 0) * .3));
   --dsw-alias-bg-layer-3: rgba(30, 28, 44, calc(.46 + var(--dsh-skin-scrim, 0) * .3));
@@ -328,7 +387,7 @@ html[data-remielle-dan] body {
   --dsw-alias-bg-mask-photo: rgba(7, 19, 33, 0.9);
   --dsw-alias-bg-module-platform: var(--dsw-glass-normal);
   --dsw-alias-bg-multi-select: rgba(24, 31, 46, 0.46);
-  --dsw-alias-bg-overlay: rgba(20, 26, 42, 0.9);
+  --dsw-alias-bg-overlay: var(--remielle-surface-overlay);
   --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.06);
   --dsw-alias-border-inverted2: rgba(255, 255, 255, 0.6);
   --dsw-alias-border-inverted: rgba(255, 255, 255, 0.4);
@@ -364,7 +423,10 @@ html[data-remielle-dan] body {
   --dsw-alias-interactive-bg-hover-danger: rgba(241, 113, 127, 0.12);
   --dsw-alias-interactive-bg-hover-solid: #1f3a56;
   --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.07);
-  --dsw-alias-label-caption: #8997A7;
+  /* 弱色文字（说明 / 时间 / 占位）在 78% 的右栏和聊天板上也要过 4.5:1。
+     纯白壁纸是最坏情况：旧的 #8997A7 在 side 档只有 3.3:1，这里提亮一档；
+     secondary 不动，仍保留三级层次。 */
+  --dsw-alias-label-caption: #A3B3C4;
   --dsw-alias-label-dimmed: #52709a;
   --dsw-alias-label-primary-bluish: #dcf8fa;
   --dsw-alias-label-primary-dimmed: #adbfd6;
@@ -374,7 +436,7 @@ html[data-remielle-dan] body {
   --dsw-alias-label-primary-inverted: #071321;
   --dsw-alias-label-primary: #F8F3F5;
   --dsw-alias-label-secondary: #C0CAD5;
-  --dsw-alias-label-tertiary: #8997A7;
+  --dsw-alias-label-tertiary: #AEBECD;
   --dsw-alias-markdown-citation: rgba(24, 31, 46, 0.44);
   --dsw-alias-markdown-code-block-banner: var(--dsw-glass-high);
   --dsw-alias-markdown-code-block: var(--dsw-glass-high);
@@ -424,9 +486,13 @@ html[data-remielle-dan] body {
   --dsw-alias-onboarding-checkbox-border: var(--dsw-alias-border-l2); /* DSH 暗色原值就是这样取的 */
   --dsw-specific-bubble-highlight: #1f3a56;
   --dsw-specific-bubble: #1d334f;
-  --dsw-specific-input-major: rgba(10, 17, 31, 0.44);
+  --dsw-specific-input-major: var(--remielle-surface-input);
   --dsw-specific-login-input: rgba(13, 22, 39, 0.5);
-  --dsw-specific-menu: var(--dsw-glass-float);
+  /* 菜单面（MenuSurface 的 .material 读 --dsw-menu-surface-fill；
+     一些自绘 popover 读 --dsw-specific-menu）。两者都落到 overlay 档，
+     让原生菜单与自绘浮层是同一块可读底。 */
+  --dsw-menu-surface-fill: var(--remielle-surface-overlay);
+  --dsw-specific-menu: var(--remielle-surface-overlay);
   --dsw-specific-selector: rgba(24, 31, 46, 0.5);
   /* 侧栏底色。2026-11-25：从 0.10 调到 0.42，向 kimino 的侧栏实度靠齐
      （原来 0.10 太透，壁纸把字压得发飘）。色相仍是本主题的深蓝。
@@ -503,16 +569,115 @@ html[data-remielle-dan] body::selection { background: rgba(221, 143, 172, 0.38);
   background: none;
 }
 
-/* 窗口底：Windows 标题栏形态下，AppFrame 的 .frame 会拿侧栏填充色给整个窗口
-   垫一层（AppFrame.module.css:27-32）。侧栏填充调到 0.42 后，这层会把聊天区
-   四周的留白一起压暗，壁纸不再是原样。
-   这里只撤 frame 的底：侧栏列（.sidebarCol）与标题栏条（.frame::before）各自
-   仍用 0.42，聊天区的留白回到原生壁纸，零遮罩。
+/* ── 窗口外壳：壁纸由这一层显式展示（2026-12-12）───────────────────────────
+   AppFrame 的 .frame 默认给整个窗口垫 --dsw-alias-bg-base；现在那个 token 是
+   可读底（86%），若不动它，壁纸会被外壳整层盖掉。
+   这里把 frame 的底撤掉，让 #remielle-dan-bg 透出来；可读底交给中栏的
+   [data-global-panel]、右侧停靠面和会话自己的板/输入卡。
+   侧栏列（.sidebarCol）与 Windows 标题栏条（.frame::before）各自仍用
+   --dsw-specific-sidebar-fill（0.42），左栏的通透观感保留。
    选择器用「frame 是唯一直接包含 [data-shell-bottom] 的 div」锁定，不依赖
    构建哈希类名（AppFrame.tsx:325 的 bottomRow 是 frame 的直接子节点）。 */
-[data-windows-titlebar] div:has(> [data-shell-bottom]) {
-  background: transparent !important;
+html[data-remielle-dan] div:has(> [data-shell-bottom]) {
+  background-color: transparent !important;
 }
+
+/* 中栏 / 右栏轨道：中栏在 Windows 下也会铺一层 --dsw-alias-bg-base，并带左上圆角；
+   右栏轨道在 darwin 下同样铺 bg-base（AppFrame.module.css:187）。
+   它们是**外壳/轨道**，不是内容面：撤掉它，壁纸才能从会话留白与右栏透出来。
+   结构锁定：frame 的直接子 div 中，包含主区共享容器、会话正文或右栏面板的那个。
+   主区页面的连续底由下一条 [data-global-panel] 负责；右栏停靠面由自己的 side 档
+   负责（见下一条），所以这里可以放心留透明。圆角裁切仍在 centerCol 自己身上
+   （DSH 的 overflow: hidden），页面底不会画出圆角。 */
+html[data-remielle-dan] div:has(> [data-shell-bottom]) > div:has([data-global-panel], [data-conversation-content], [data-sidebar-right-panel]) {
+  background-color: transparent !important;
+}
+
+/* 主区共享页面容器：DSH 的 main slot 只有这一层包住「所有注册到主区的页面」
+   （AppFrame.tsx:61；panelId 非空时才有 data-global-panel）。
+   自动化任务和任务看板的根容器已经读取 bg-base，直接由它们绘制。
+   看板内框跟随外壳的连续底色。 */
+html[data-remielle-dan] [data-global-panel]:not(:has(> [data-testid="task-manager-page"], > [data-dsh-taskboard-view])) {
+  background-color: var(--dsw-alias-bg-base) !important;
+}
+
+html[data-remielle-dan] [data-global-panel] [data-dsh-taskboard-view] [data-dsh-taskboard-board] {
+  background-color: transparent;
+}
+
+/* 会话根（ConversationRoot.module.css 的 .root，data-phase 在 ConversationMainPanel.tsx:38）
+   原本整块铺 --dsw-alias-bg-base。改成透明：聊天页外围、欢迎页留白直接展示壁纸；
+   正文与过程组由消息板、输入卡各自的可读底接住。
+   data-phase 也出现在输入编辑器等内部节点上，这里用 :has([data-conversation-content])
+   把范围收在「包含会话正文」的那一个根上。 */
+html[data-remielle-dan] [data-phase]:has([data-conversation-content]) {
+  background-color: transparent !important;
+}
+
+/* 会话头部与欢迎标题局部使用 side 底。HeroShell 的 CSS 模块保留了类名后缀，
+   用头像与标题组合定位。它们周围的留白仍可展示壁纸。 */
+html[data-remielle-dan] [data-phase="active"]:has([data-conversation-content]) > header[data-window-drag] {
+  background-color: var(--remielle-surface-side);
+}
+
+html[data-remielle-dan] [data-conversation-content][data-content-phase="hero"]
+  [data-composer-seat] [class$="_headline"]:has(> [class$="_fishHitbox"]) {
+  align-self: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background-color: var(--remielle-surface-side);
+}
+
+/* ── 右栏停靠面：与聊天板同一档 side 底（2026-12-12）───────────────────────
+   dockkit 的 .tabHost:not(.float) 与 .emptyTabHost 已经读 --dsw-alias-bg-base
+   （dockkit.module.css:170-173）。所以不另画一层，只把作用域里的变量换成 side：
+   停靠内容、空态、「开始」页都会拿到 78% 的可读底，且不会与容器叠成两层。
+   浮窗不在这里：.float 有自己的 --dsw-alias-bg-layer-2，下面单独接 overlay。 */
+html[data-remielle-dan] [data-sidebar-right-panel] {
+  --dsw-alias-bg-base: var(--remielle-surface-side);
+}
+
+/* 右栏浮窗：DSH 已有 .float 底色（dockkit.module.css:818 的 bg-layer-2）。
+   0.46 在亮壁纸上不够，这里只改它的背景颜色，位置/尺寸/分栏仍由 DSH 排版。 */
+html[data-remielle-dan] [data-dockkit-float] {
+  background-color: var(--remielle-surface-overlay) !important;
+  --dsw-alias-bg-base: var(--remielle-surface-overlay);
+}
+
+/* ── 浮层：设置窗、模态对话框、账号全屏层、侧栏抽屉（2026-12-12）─────────
+   - 设置窗有 [data-shortcut-modal="settings"]（SettingsRoot.tsx:77）；
+   - 账号全屏层有 [data-shortcut-modal="platform"]（PlatformOverlay.tsx:85）；
+   - 侧栏在抽屉形态才有 [data-shortcut-modal="sidebar"]（SidebarRoot.tsx:291）；
+   - 通用 Modal 带 role="dialog" + aria-modal（Modal.tsx:65-67）。
+   这些面板原本读 --dsw-alias-bg-layer-2（0.46）。浮层要压住背后的壁纸与穿透
+   文字，所以统一落 overlay 档；卡片/行/开关仍用各自 token，不在这里改字色。 */
+html[data-remielle-dan] :is(
+  [data-shortcut-modal="settings"],
+  [data-shortcut-modal="platform"],
+  [data-shortcut-modal="sidebar"],
+  [role="dialog"][aria-modal="true"]
+) {
+  background-color: var(--remielle-surface-overlay) !important;
+  /* 浮层内部的“应用底”也跟 overlay 档走，避免它再按 main 档叠一层。 */
+  --dsw-alias-bg-base: var(--remielle-surface-overlay);
+}
+
+/* 时间线设置页的主按钮（2026-12-14）：
+   dsh-timeline 的 .timeline-primary 用 --dsw-alias-label-primary（浅墨）作底，
+   却把 --dsw-alias-bg-base 当作前景色。bg-base 现在是 86% 的可读底，用户把
+   「主内容区」滑块拖到 0% 时它变成全透明，字与底会一起消失。
+   这里换成固定的深色前景别名（label-primary-inverted = #071321），与浅底成对，
+   不受滑块影响。选择器带 .dsh-timeline 前缀，只接这一处主按钮。 */
+html[data-remielle-dan] .dsh-timeline .timeline-primary {
+  color: var(--dsw-alias-label-primary-inverted) !important;
+}
+
+/* 原生菜单面：MenuSurface 的 .material 读 --dsw-menu-surface-fill
+   （MenuSurface.module.css:26），属性 [data-menu-material] 是源码里的稳定标记。
+   该 token 已在 skin.css 接到 overlay 档；这里不再给根节点叠一层，避免双底
+   把菜单做得比设置窗还实。自绘菜单/浮层读 --dsw-specific-menu，同样在 token 层。 */
 
 /* 靠上这一块原本铺着一条深色横带：composerSeat 的 :before 用
    linear-gradient + backdrop-filter: blur(34px) 给输入区压了一层底。
@@ -539,12 +704,20 @@ html[data-remielle-dan] body::selection { background: rgba(221, 143, 172, 0.38);
 /* ── 对话板：学 kimino 的「整条消息流一张板」（2026-11-25）───────────────
    画在 [data-chat-flow] 上。它就是 ChatView 的 .column（ChatView.tsx:244），
    只包消息流、不包输入座位，所以板外就是壁纸。
+   板底用 side 档（78%）：亮壁纸上正文/时间的对比度才够，同时仍留 22% 壁纸；
+   会话根是透明的，壁纸在板外留白里完整显示（2026-12-12）。
    坑：同样的属性也出现在 ChatGroupSeat 的组内容层（ChatGroupSeat.tsx:202，
    同一元素还带 data-step-process-content）。不排除的话，每个过程组会各长出
    一圈框，变成「板中板」。所以第二条用 :not() 把它排掉。
    第一条是兜底：把两处 [data-chat-flow] 上可能残留的板压成 0（别的主题
    写过同样选择器时也压得住），第二条再只给列上板。
-   不要加 backdrop-filter：作者要的是透明，不是毛玻璃。 */
+   不要加 backdrop-filter：作者要的是透明，不是毛玻璃。
+
+    2026-12-14：气泡透明度也从这张板派生，且这里是唯一派生位置。
+    合成不透明度 = min(1, B + 0.1364)，气泡自身 = 0.1364 / max(0.1364, 1 - B)，
+    B 直接取现有 side 滑块的 --remielle-surface-side-alpha（缺省 0.78）。
+    默认 78% → 气泡自身 62%，与消息板叠成 91.64%。板内的普通用户气泡与待发送
+    回显都是它的后代，继承这个值；过程组与板外队列各自固定/回退 62%。 */
 html[data-remielle-dan] [data-chat-flow] {
   background-color: transparent !important;
   border: 0 !important;
@@ -557,7 +730,8 @@ html[data-remielle-dan] [data-chat-flow] {
 
 html[data-remielle-dan] [data-chat-flow]:not([data-step-process-content]) {
   box-sizing: border-box;
-  background-color: rgba(11, 18, 30, 0.30) !important;
+  --remielle-bubble-alpha: calc(0.1364 / max(0.1364, 1 - var(--remielle-surface-side-alpha, 0.78)));
+  background-color: var(--remielle-surface-side) !important;
   border: 1px solid rgba(103, 220, 231, 0.12) !important;
   border-radius: 20px !important;
   padding: 12px 14px 20px !important;
@@ -570,8 +744,11 @@ html[data-remielle-dan] [data-chat-flow]:not([data-step-process-content]) {
    形状来源：作者给的参考图（kimino）把一轮里散落的过程行——运行命令 /
    搜索文件内容 / 思考·结果——包进同一块圆角深底，读作一个整体，而不是
    一行行浮在壁纸上。要求照此形状做。
-   唯一改动：底不做实心。用半透明，壁纸仍从块底透出来，透的程度对齐
-   用户气泡那一档（同一个 --remielle-bubble-alpha，默认 0.62）。
+   唯一改动：底不做实心。用半透明，壁纸仍从块底透出来。2026-12-14 起这里
+   固定在 62%，不随「右栏与聊天消息板」滑块变动——过程组位于消息板内部，
+   若继续继承板上派生的 --remielle-bubble-alpha，会跟着板一起变深或变透。
+   底色与气泡一起换成更深的蓝黑（2026-12-12），因为板本身已用 78% 的 side 档；
+   两层半透明叠起来仍留壁纸，而组内的弱色文字能过 4.5:1。
 
    落点：ChatGroupSeat 的 .root（ChatGroupSeat.tsx:194）上的 data-step-process。
    核对过三件事：
@@ -597,7 +774,7 @@ html[data-remielle-dan] [data-chat-flow]:not([data-step-process-content]) {
    所以在 [data-step-process] 上重新声明，只作用于该组内部。 */
 html[data-remielle-dan] [data-step-process] {
   box-sizing: border-box;
-  background-color: rgba(29, 51, 79, var(--remielle-bubble-alpha, 0.62)) !important;
+  background-color: rgba(8, 15, 28, 0.62) !important;
   border: 1px solid rgba(103, 220, 231, 0.16) !important;
   border-radius: 14px !important;
   padding: 8px 12px !important;
@@ -639,8 +816,8 @@ html[data-remielle-dan] :is(
      纯红的相对亮度只有 0.21，压在暗底上反而发闷；#FF4D4D 约 0.26，视觉上更跳。
      若还想更亮一档：`#FF6B6B`（约 0.32）。
      光标同色，否则红字配紫光标像坏了一半。 */
-  color: #FF4D4D !important;
-  caret-color: #FF4D4D;
+  color: var(--remielle-input-color, #FF4D4D) !important;
+  caret-color: var(--remielle-input-color, #FF4D4D);
 }
 
 /* 历史：这里试过给文字加白色微光晕（贴边 1px / 外扩 8px），
@@ -652,6 +829,8 @@ html[data-remielle-dan] :is(
    原来的写法是 1.5px 紫边 + 紫色光晕；kimino 没有光晕、边也更细，所以收细、
    去光晕。底色必须显式写：宿主 .card 读的是 --dsw-specific-input-major，
    不写就会被别的主题的 background !important 盖掉。
+   2026-12-12：input-major 改为 90% 的深蓝灰（skin.css 的 shared surface input），
+   让亮壁纸上的红字与占位文字仍有 4.5:1；卡片本身仍留 10% 壁纸。
    [data-composer-card] 是 DSH 源码里的稳定属性（InputBar.tsx:462），
    依据 InputBar.module.css 的 .card 规则（border:0 / background:
    var(--dsw-specific-input-major) / border-radius: var(--dsw-radius-panel)）。 */
@@ -682,13 +861,15 @@ html[data-remielle-dan] [data-composer-card] {
    （display:flex; flex-direction:column; align-items:flex-end）。
    改法：内层画、外层不画。内层元素正好包住文字，宽度天然贴着字。 */
 
-/* 气泡透明度（0–1）：只声明在 html 上，刻意不写进 skin.css 的 token 块。
+/* 气泡透明度（0–1）：这里是**板外回退值** 0.62，刻意不写进 skin.css 的 token 块。
    生成脚本会把 token 块在 html 与 body 各写一份；若 body 也声明这个变量，
    内联样式上的值会被 body 的声明盖掉。
 
-   0.1.7 起这就是**定值**，右下角那个能拖 20–90% 的浮窗已整套删除，运行时
-   不再有任何东西改写它。2026-11-25 从 55% 调到 62%：向 kimino 的气泡实度
-   靠齐，气泡更实一点、字更站得住。设置页仍只读展示这个值。 */
+   0.1.7 起右下角那个能拖 20–90% 的浮窗已整套删除，运行时没有任何东西改写它。
+   2026-11-25 从 55% 调到 62%，向 kimino 的气泡实度靠齐。
+   2026-12-14 起消息板内的气泡改由板上规则按 side 滑块派生（默认 78% → 62%，
+   叠加后 91.64%）；板外的待发送队列（QueueDock 的 data-submission-echo）没有
+   板这个祖先，继续用这里的 62%；过程组在自己的规则里固定 62%。 */
 html[data-remielle-dan] {
   --remielle-bubble-alpha: 0.62;
 }
@@ -703,13 +884,15 @@ html[data-remielle-dan] {
   max-width: 100%;
   padding: 10px 16px;
   border-radius: 22px;
-  background-color: rgba(29, 51, 79, var(--remielle-bubble-alpha, 0.62));
+  background-color: rgba(8, 15, 28, var(--remielle-bubble-alpha, 0.62));
   border: 1px solid rgba(103, 220, 231, 0.35);
   box-shadow: var(--dsw-shadow-lv1);
 }
 
 /* 没有内层气泡的那些（pending 回显，或将来独立的 steering 气泡），才退回把
    外框画在节点自己身上。用 :has() 判断，避免内外两层同时上底。
+   板内的回显位于 [data-chat-flow] 之下，继承板上派生的 --remielle-bubble-alpha；
+   QueueDock 挂在板外，沿用 html 上的 62% 回退。
    这条路径的「恒宽」问题依旧存在，但它们是临时态，几秒就落账成普通消息。 */
 :is(
   [data-chat-flow-kind="user"],
@@ -723,7 +906,7 @@ html[data-remielle-dan] {
   margin-left: auto;
   padding: 10px 16px;
   border-radius: 22px;
-  background-color: rgba(29, 51, 79, var(--remielle-bubble-alpha, 0.62));
+  background-color: rgba(8, 15, 28, var(--remielle-bubble-alpha, 0.62));
   border: 1px solid rgba(103, 220, 231, 0.35);
   box-shadow: var(--dsw-shadow-lv1);
 }

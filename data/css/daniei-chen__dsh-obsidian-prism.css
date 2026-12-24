@@ -1,5 +1,5 @@
 /* daniei-chen/dsh-obsidian-prism — src/theme/client/styles/prism-core.css
-   fetched 2026-12-16 from https://raw.githubusercontent.com/daniei-chen/dsh-obsidian-prism/main/src/theme/client/styles/prism-core.css
+   fetched 2026-12-24 from https://raw.githubusercontent.com/daniei-chen/dsh-obsidian-prism/main/src/theme/client/styles/prism-core.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* Prism Core Optical Stylesheet for DeepSeek Harness (100% ASCII, 0 pseudo-has) */
 
@@ -1768,7 +1768,21 @@ html[data-ag-cs-style] [data-phase="hero"] #ag-prism-pulse-bar {
   transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-/* Reuse the native chevron seat; a decorative model glyph adds no toolbar width. */
+/*
+ * Keep the native model trigger in charge of its name/icon switching. The
+ * decorative glyph consumes enough width to trip the host's compact layout
+ * breakpoint, replacing the readable model name with an icon-only seat.
+ * Brand glyphs remain available in the model menu rows.
+ */
+html[data-ag-prism-native][data-ag-cs-style] [data-slot="conversation.input.model"] button > .ag-cs-model-glyph {
+  display: none !important;
+}
+
+html[data-ag-prism-native][data-ag-cs-style] [data-slot="conversation.input.model"] button > .ag-cs-model-glyph ~ svg {
+  visibility: visible !important;
+}
+
+/* Reuse the native chevron seat on non-Harness hosts that opt into the glyph. */
 html[data-ag-cs-style] [data-model-selector-root] button[data-testid="model-selector-trigger"] {
   position: relative;
 }

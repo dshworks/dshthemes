@@ -1,5 +1,5 @@
 /* HelloGUOSHIJUN/dsh-claude-theme — theme.css
-   fetched 2026-12-16 from https://raw.githubusercontent.com/HelloGUOSHIJUN/dsh-claude-theme/main/theme.css
+   fetched 2026-12-24 from https://raw.githubusercontent.com/HelloGUOSHIJUN/dsh-claude-theme/main/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ==========================================================================
    Claude theme for DeepSeek Harness — generated, do not edit by hand.
@@ -551,8 +551,34 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   color: var(--dsw-alias-label-primary) !important;
 }
 
-/* The wordmark row is removed on request; the rail opens with New chat. */
-[class*='_logoRow'] {
+/* Hide the wordmark, not the row that carries it. On macOS the row is just the
+   brand (the toggle lives in the separate topStrip), so it can go entirely.
+   On Windows the sidebar toggle is mounted inside this row; hiding the row
+   hides the only control for reopening the sidebar. Keep the row in place and
+   hide only its brand child there. */
+[class*='_logoRow'] > [class*='_brand'] {
+  display: none !important;
+}
+html[data-platform='darwin'] [class*='_logoRow'] {
+  display: none !important;
+}
+
+/* On Windows the toggle is position:fixed in the titlebar but still a child
+   of the row. Collapse the row's brand-height reservation without hiding or
+   clipping it: New chat then starts where it did when the whole row was
+   hidden, while the fixed toggle remains visible and clickable. */
+html[data-windows-titlebar] [class*='_logoRow'] {
+  height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+/* The blank-session hero repeats the brand above the composer: whale mark,
+   "探索未至之境" and the preview badge. Hide the whole headline node, not just
+   the text, so the composer closes the gap. The fish hitbox is the unique
+   child that identifies this hero; a bare _headline suffix also hits other
+   components. Composer, workspace picker and suggestions stay untouched. */
+[class*='_headline']:has([class*='_fishHitbox']) {
   display: none !important;
 }
 
@@ -561,7 +587,7 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   align-items: center !important;
 }
 
-/* DSH 0.3.0-rc.2 limits its macOS glass fill to non-fullscreen windows, so
+/* DSH 0.4.0-alpha.1 limits its macOS glass fill to non-fullscreen windows, so
    fullscreen falls back to the white elevated fill and leaves a white slab on
    the warm rail. Restore the rail-coloured glass fill for the expanded button
    in both states; the collapsed rail keeps the host's transparent icon. */
@@ -578,12 +604,14 @@ body [class*='_root']:has([class*='_newSession']) ~ * :is([class*='_regionArea']
   stroke: currentColor;
 }
 
-/* The selected session row takes the same clay tint as the other selections. */
-[class*='_panelEntryActive'] {
+/* Selected navigation rows take the same clay tint as the other selections. */
+[class*='_panelEntryActive'],
+[class*='_entryRow'] > [class*='_entry'][aria-current='page'] {
   background-color: rgba(198, 97, 63, 0.1) !important;
 }
 
-body[data-ds-dark-theme] [class*='_panelEntryActive'] {
+body[data-ds-dark-theme] [class*='_panelEntryActive'],
+body[data-ds-dark-theme] [class*='_entryRow'] > [class*='_entry'][aria-current='page'] {
   background-color: rgba(217, 119, 87, 0.14) !important;
 }
 
@@ -594,35 +622,25 @@ body[data-ds-dark-theme] [class*='_panelEntryActive'] {
    row is not the control — the switch, button or link inside it is — so the
    hover affordance belongs on those, and they keep it through their own styles.
 
-   The Plugins page paints its row tint on the [_cardLink] list item itself
-   (DSH 0.3.0-rc.2); the old inner content button no longer exists. */
+   DSH 0.4.0-alpha.1's My Plugins navigation paints its hover tint on the
+   child button of [_entryRow]. Keep the host's current-row selection, but do
+   not let a non-current row paint a background under the pointer. */
 [class*='_panelEntry']:hover:not([class*='_panelEntryActive']),
 [class*='_panelRow']:hover,
 [class*='_newSession']:hover,
-[class*='_cardLink']:hover {
+[class*='_entryRow']:hover > [class*='_entry']:not([aria-current='page']) {
   background-color: transparent !important;
 }
 
-/* Safety net for the same surfaces: the plugins tab re-injects its own
-   stylesheet into <head> AFTER this theme mounts, so a same-specificity rule can
-   lose the ordering race. Adding the element type raises specificity, which
-   makes the suppression independent of injection order. */
-li[class*='_cardLink']:hover,
+/* Safety net for the same surfaces: module CSS can be injected into <head>
+   AFTER this theme mounts, so a same-specificity rule can lose the ordering
+   race. Adding the element type raises specificity, which makes the
+   suppression independent of injection order. */
 a[class*='_panelEntry']:hover:not([class*='_panelEntryActive']),
 div[class*='_panelRow']:hover,
 button[class*='_newSession']:hover {
   background-color: transparent !important;
   background-image: none !important;
-}
-
-/* The Plugins row opens from a stretched [_cardOpen] button whose ::after draws
-   the host's whole-row focus ring. Let that ring be the only one: the generic
-   focus rule would otherwise draw a second, title-sized shadow around the text.
-   The card row is not clipped (the old inventory page clipped its own .card),
-   so this outline survives outside the row. */
-[class*='_cardLink'] [class*='_cardOpen']:focus-visible {
-  box-shadow: none !important;
-  outline: none !important;
 }
 
 /* Rail iconography takes the clay accent as well. */
@@ -1003,17 +1021,23 @@ button[class*='_newSession']:hover {
 }
 
 /* 6 · Overlay surfaces: CDS menu material — white, hairline, 10px corners. */
-[role='menu'],
+:is([data-menu-popup], [role='menu']:not([data-menu-popup] *)),
 [role='dialog'],
 [role='listbox'],
 [role='tooltip'] {
   border-radius: 12px;
 }
 
+/* A searchable menu (the workspace picker and friends) moves role='menu' off
+   the popup and onto the scroll box that wraps its rows. Paint the popup
+   through its own data-menu-popup hook and leave the inner role='menu' group
+   bare: otherwise the ring below draws a second rounded card around the
+   workspace list. Without a search the popup itself keeps role='menu', so that
+   still names the surface. */
 
 /* CDS dual-ring popover: a 1px outer ring in light, a chamfer highlight inset
    in dark, plus the two-layer diffusion. */
-[role='menu'] {
+:is([data-menu-popup], [role='menu']:not([data-menu-popup] *)) {
   border: 0;
   box-shadow:
     0 0 0 1px var(--dsw-alias-border-l2),
@@ -1021,7 +1045,7 @@ button[class*='_newSession']:hover {
     0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-body[data-ds-dark-theme] [role='menu'] {
+body[data-ds-dark-theme] :is([data-menu-popup], [role='menu']:not([data-menu-popup] *)) {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 8px 28px rgba(0, 0, 0, 0.65),
@@ -1284,11 +1308,106 @@ header[data-window-drag] :not(pre, code, kbd, samp):not(:is(pre, code, kbd, samp
   stroke: currentColor;
 }
 
-/* 1 · Segmented control: CDS capsule track (999px) with a 1px inset and a
-   raised thumb for the selected view. Layout of the header is left native. */
+/* 1 · One-line header. The conversation header is the only header carrying
+   [data-conversation-header-leading]. DSH 0.4.0-alpha.1's Plugins page and
+   account overlay also put data-window-drag on a <header>; an unscoped header
+   rule would shrink those from 52px to 0 min-height, replace their padding and
+   turn their header into an inline-size container. Keep this layout local to
+   the conversation header. The host paints the title row and the view strip as two
+   grid rows, wrapping both in an unnamed div inside the header. Make that
+   wrapper and the title row transparent to layout: the leading control, title
+   cluster, tabs, utilities and corner then become five items of the header grid,
+   all pinned to row 1.
+
+   The title row is display:contents, so the host's title-row container query
+   no longer has a box. The title cluster takes over as the inline-size
+   container: the preset label and header actions still shed their text at the
+   host's breakpoints instead of squeezing the controls. The cluster also takes
+   over the row's left gutter so the title stays clear of the macOS shell's
+   floating sidebar controls. */
+header[data-window-drag]:has(> [data-conversation-header-leading]) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  min-height: 0 !important;
+  padding-block: 10px !important;
+  container-type: inline-size;
+}
+
+/* The real header nests titleRow and tabs one level below the header. Let both
+   through so the grid above can place them directly. */
+header[data-window-drag]:has(> [data-conversation-header-leading]) > div:not([class*='_']) {
+  display: contents !important;
+}
+
+/* A blank Session keeps its host 40px title-only header so the Hero stays
+   centred at the same offset. */
+header[data-window-drag]:has(> [data-conversation-header-leading])[class*='_headerBlank'] {
+  min-height: 40px !important;
+  padding-bottom: 0 !important;
+}
+
+header[data-window-drag]:has(> [data-conversation-header-leading]) [class*='_titleRow'] {
+  display: contents !important;
+}
+
+header[data-window-drag]:has(> [data-conversation-header-leading]) [class*='_titleRow'] > [class*='_titleCluster'] {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+  /* The macOS shell floats its sidebar/new-chat buttons over the header and
+     reserves a gutter on the title row via this variable. display:contents
+     removes that box, so carry the same gutter on the title cluster. */
+  padding-inline-start: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 20px)) !important;
+  container-type: inline-size;
+}
+
+/* The view strip sits between the title cluster and the utilities. Its width
+   is what the host's ResizeObserver measures to decide how many tabs fit:
+   max(1, floor((width - 48) / 120)). Sizing it from the header container makes
+   the observed width independent of how many tabs are currently shown, so a
+   tab folded at one width comes back when the header grows again.
+
+   38.4cqw reaches the host's 288px two-tab threshold at a header just under
+   800px wide (cqw resolves against the header's content box, i.e. minus its
+   48px horizontal padding) and caps at 320px. Narrower than that the host
+   keeps one tab and folds the rest into its existing ··· menu; the capsule
+   never shrinks its text or wraps. */
+/* CSS-module names are generic: the plugin manager's SegmentedTabs root is
+   also named _tabs and sits inside a data-window-drag header. Scope the
+   header layout to the conversation strip's own child marker, otherwise it
+   forces the plugin tabs into a right-aligned flex row and strands their
+   absolutely positioned indicator over the first label. */
+header[data-window-drag]:has(> [data-conversation-header-leading]) [class*='_tabs']:has(> [data-conversation-tabs]) {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex !important;
+  flex: none !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  width: clamp(124px, 38.4cqw, 320px) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+header[data-window-drag]:has(> [data-conversation-header-leading]) [class*='_titleRow'] > [class*='_headerUtilities'] {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+header[data-window-drag]:has(> [data-conversation-header-leading]) [class*='_titleRow'] > [class*='_headerCorner'] {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+/* CDS capsule track (999px) with a 1px inset and a raised thumb for the
+   selected view. */
 [data-conversation-tabs] {
   display: inline-flex !important;
   align-items: center !important;
+  flex: none !important;
   gap: 2px !important;
   min-height: 0 !important;
   padding: 1px !important;
@@ -1296,16 +1415,8 @@ header[data-window-drag] :not(pre, code, kbd, samp):not(:is(pre, code, kbd, samp
   background: rgba(0, 0, 0, 0.06) !important;
 }
 
-/* The host centers the tab row on a 25px line and pulls the "more views"
-   button up by 3px. The capsule is 26px (24px thumbs plus the 1px inset), so
-   center both against the capsule and give the row 10px below it, matching the
-   10px the host puts above it. */
-div:has(> [data-conversation-tabs]) {
-  align-items: center !important;
-  padding-bottom: 10px !important;
-  container-type: inline-size;
-}
-
+/* The host pulls the "more views" button up by 3px for its old tab strip; the
+   capsule is the height reference in the title row. */
 [class*='_viewsMore'] {
   margin-top: 0 !important;
 }
@@ -1345,30 +1456,6 @@ body[data-ds-dark-theme] [data-conversation-tabs] > [role='tab'][aria-selected='
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 2px 6px -1px rgba(0, 0, 0, 0.25) !important;
 }
-
-/* CDS collapses the tabs by container width, not viewport width. Claude's
-   pills have an icon to fall back to; DSH's View tabs are label-only (a
-   .tabLabel span, no svg), so hiding the text would leave blank pills. The
-   theme therefore tightens the same breakpoints instead of hiding: the two
-   thresholds still switch, the labels stay readable. */
-@container (width <= 254px) {
-  [data-conversation-tabs] {
-    gap: 1px !important;
-  }
-
-  [data-conversation-tabs] > [role='tab'] {
-    padding: 3px 10px !important;
-  }
-}
-
-@container (width <= 180px) {
-  [data-conversation-tabs] > [role='tab'] {
-    padding: 3px 7px !important;
-    font-size: 11px !important;
-  }
-}
-
-
 
 @media (prefers-reduced-motion: no-preference) {
   [data-conversation-tabs] > [role='tab'] {
@@ -1627,7 +1714,7 @@ body[data-ds-dark-theme] {
 
   /* Any surviving tint would stick to whatever was last tapped. Belt and
      braces: the block-level rows are already untinted. */
-  [class*='_cardLink']:hover {
+  [class*='_entryRow']:hover > [class*='_entry']:not([aria-current='page']) {
     background-color: transparent !important;
   }
 
