@@ -1,5 +1,5 @@
 /* kleinklein0824/dsh-official-skin — lib/client.js
-   fetched 2026-12-17 from https://raw.githubusercontent.com/kleinklein0824/dsh-official-skin/main/lib/client.js
+   fetched 2026-12-25 from https://raw.githubusercontent.com/kleinklein0824/dsh-official-skin/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /*!
  * dsh-deepseek-bg.css
@@ -129,6 +129,21 @@ body.dsh-ds-theme-anim .dsh-ds-bg-layer { will-change: opacity; }
 }
 
 .dsh-ds-whale { transition: opacity .3s cubic-bezier(.22, .61, .36, 1); }
+
+/* ------------------------------------------------------------------ *
+ * 浅色「鲸跃云澜」融合：官方首页点阵 / 代码鲸鱼仍是唯一主角。
+ *   - 仅当本插件的「鲸跃云澜」模块启用（html 标记）且处于浅色时接管官方画布的透明度与配色；
+ *     不匹配深色，不阻挡事件，不改官方节奏、尺寸、位置、canvas 或源文件。
+ *   - 官方原生只有 opacity .18 + grayscale(1)，在蓝色皮肤上几乎看不见；这里保留
+ *     其自身的半透明绘制 alpha，把整幅画布提到 .90 并染成皮肤的深钢蓝。
+ *   - 原生帧的峰值 alpha 为点阵 102 / 代码 124（0–255）。.90 下既看得清两轮，
+ *     代码仍像从玻璃后面浮现，不会压过前景标题与输入卡片。
+ *   - 两项都可调：在 DevTools 给 body（浅色）设同名自定义属性即可，无需改源码。
+ * ------------------------------------------------------------------ */
+html[data-dsh-ds-native-leap="on"] body:not([data-ds-dark-theme]) canvas[data-home-whale] {
+  opacity: var(--dsh-ds-native-whale-opacity, .90);
+  filter: var(--dsh-ds-native-whale-filter, grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg) drop-shadow(0 0 .38px rgba(2, 36, 82, .95)));
+}
 
 /* 切主题时宿主自己的面板底色/文字色是瞬间跳变的，跟背景的 500ms 淡入淡出
    对不上，看起来就是「背景在渐变、界面在闪」。给常见容器挂一条底色/文字的
@@ -484,4 +499,102 @@ body[data-ds-dark-theme] > span[style*="--dsw-specific-sidebar-fill"] {
   /* 万一宿主把按钮所在层也标成拖拽区，这一行确保它自己可点 */
   -webkit-app-region: no-drag;
   color: var(--dsw-alias-label-primary, #111827);
+}
+
+/* 鲸跃云澜触发设置：和主题开关同组，位于其左侧（无会话时的浮动变体） */
+.dsh-ds-whale-settings-toggle.dsh-ds-theme-toggle--floating {
+  right: 56px;
+}
+.dsh-ds-whale-settings-toggle[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px rgba(28, 88, 150, 0.58), 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+body[data-ds-dark-theme] .dsh-ds-whale-settings-toggle[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px rgba(158, 204, 255, 0.58), 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+.dsh-ds-whale-settings {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  z-index: 2147483001;
+  box-sizing: border-box;
+  width: min(352px, calc(100vw - 24px));
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(246, 250, 255, 0.94);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: 0 18px 48px rgba(20, 49, 82, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #14263b;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+.dsh-ds-whale-settings[hidden] { display: none !important; }
+body[data-ds-dark-theme] .dsh-ds-whale-settings {
+  color: #e8f0fb;
+  border-color: rgba(150, 185, 230, 0.22);
+  background: rgba(18, 29, 45, 0.95);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dsh-ds-ws-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dsh-ds-ws-kicker { margin-bottom: 2px; color: #52708f; font-size: 10px; font-weight: 700; letter-spacing: 0.13em; }
+body[data-ds-dark-theme] .dsh-ds-ws-kicker { color: #89a9cd; }
+.dsh-ds-whale-settings h2 { margin: 0; color: inherit; font-size: 16px; font-weight: 680; line-height: 1.35; letter-spacing: 0.01em; }
+.dsh-ds-ws-close {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px;
+  background: rgba(26, 68, 108, 0.07); color: inherit; font: inherit; font-size: 19px; line-height: 1; cursor: pointer;
+}
+.dsh-ds-ws-close:hover { background: rgba(26, 68, 108, 0.15); }
+body[data-ds-dark-theme] .dsh-ds-ws-close { background: rgba(255, 255, 255, 0.08); }
+.dsh-ds-ws-intro { margin: 8px 0 13px; color: #536b83; font-size: 12px; line-height: 1.6; }
+body[data-ds-dark-theme] .dsh-ds-ws-intro { color: #a9bbd0; }
+.dsh-ds-ws-group {
+  display: flex; flex-direction: column; gap: 2px; padding: 5px 10px; border-radius: 12px;
+  border: 1px solid rgba(56, 105, 150, 0.13); background: rgba(255, 255, 255, 0.56);
+}
+body[data-ds-dark-theme] .dsh-ds-ws-group { border-color: rgba(160, 195, 235, 0.12); background: rgba(255, 255, 255, 0.045); }
+.dsh-ds-ws-check { display: flex; align-items: flex-start; gap: 10px; padding: 8px 2px; cursor: pointer; }
+.dsh-ds-ws-check input { flex: 0 0 auto; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #24659c; cursor: pointer; }
+.dsh-ds-ws-check span { display: flex; flex-direction: column; gap: 1px; }
+.dsh-ds-ws-check b { color: inherit; font-size: 13px; font-weight: 620; }
+.dsh-ds-ws-check small { color: #60778e; font-size: 11px; line-height: 1.45; }
+body[data-ds-dark-theme] .dsh-ds-ws-check small { color: #9db1c9; }
+.dsh-ds-ws-times { display: grid; gap: 7px; margin-top: 11px; }
+.dsh-ds-ws-times label { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #3d556d; font-size: 12px; }
+body[data-ds-dark-theme] .dsh-ds-ws-times label { color: #b8c9dd; }
+.dsh-ds-ws-unit { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dsh-ds-ws-times input {
+  box-sizing: border-box; width: 62px; height: 30px; padding: 3px 7px; border-radius: 8px;
+  border: 1px solid rgba(43, 92, 138, 0.22); background: rgba(255, 255, 255, 0.8); color: inherit; font: inherit; text-align: right;
+}
+body[data-ds-dark-theme] .dsh-ds-ws-times input { border-color: rgba(160, 195, 235, 0.22); background: rgba(255, 255, 255, 0.07); }
+.dsh-ds-whale-settings button:focus-visible,
+.dsh-ds-whale-settings input:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary, #4d6bfe); outline-offset: 2px; }
+.dsh-ds-ws-status { margin: 11px 1px 12px; padding: 8px 10px; border-radius: 9px; background: rgba(32, 103, 156, 0.075); color: #395b79; font-size: 11px; line-height: 1.55; }
+body[data-ds-dark-theme] .dsh-ds-ws-status { background: rgba(116, 174, 232, 0.1); color: #b8d0e9; }
+.dsh-ds-ws-status[data-ws-tone="dirty"] { background: rgba(163, 105, 21, 0.11); color: #78500d; }
+body[data-ds-dark-theme] .dsh-ds-ws-status[data-ws-tone="dirty"] { background: rgba(245, 183, 91, 0.14); color: #ffd796; }
+.dsh-ds-ws-status[data-ws-tone="saved"] { background: rgba(21, 132, 91, 0.12); color: #105e45; }
+body[data-ds-dark-theme] .dsh-ds-ws-status[data-ws-tone="saved"] { background: rgba(86, 211, 161, 0.14); color: #a5eed1; }
+.dsh-ds-ws-status[data-ws-tone="error"] { background: rgba(181, 53, 53, 0.1); color: #8e2424; }
+body[data-ds-dark-theme] .dsh-ds-ws-status[data-ws-tone="error"] { background: rgba(255, 125, 125, 0.13); color: #ffc0c0; }
+.dsh-ds-ws-times input[aria-invalid="true"] { border-color: #b83b3b; box-shadow: 0 0 0 1px rgba(184, 59, 59, 0.28); }
+.dsh-ds-ws-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dsh-ds-ws-actions button { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(37, 88, 134, 0.2); background: rgba(255, 255, 255, 0.58); color: inherit; font: inherit; font-size: 12px; font-weight: 580; cursor: pointer; }
+.dsh-ds-ws-actions button:hover { background: rgba(255, 255, 255, 0.94); }
+.dsh-ds-ws-actions .dsh-ds-ws-save { margin-left: auto; }
+.dsh-ds-ws-actions .dsh-ds-ws-primary { border-color: transparent; background: #235d8e; color: #fff; }
+.dsh-ds-ws-actions .dsh-ds-ws-primary:hover { background: #184b76; }
+body[data-ds-dark-theme] .dsh-ds-ws-actions button { border-color: rgba(160, 195, 235, 0.2); background: rgba(255, 255, 255, 0.07); }
+body[data-ds-dark-theme] .dsh-ds-ws-actions .dsh-ds-ws-primary { border-color: transparent; background: #6db4f0; color: #0c2236; }
+body[data-ds-dark-theme] .dsh-ds-ws-actions .dsh-ds-ws-primary:hover { background: #8dc6f5; }
+@media (max-width: 520px) {
+  .dsh-ds-whale-settings { top: auto; bottom: 12px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 80px); }
 }
