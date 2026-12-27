@@ -1,5 +1,5 @@
 /* crispy-A/dsh-megastructure-theme — client.js
-   fetched 2026-12-19 from https://raw.githubusercontent.com/crispy-A/dsh-megastructure-theme/main/client.js
+   fetched 2026-12-27 from https://raw.githubusercontent.com/crispy-A/dsh-megastructure-theme/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* ─────────────────────────────────────────────────────────────────────
    Megastructure art theme — plugin-owned additions
@@ -269,6 +269,272 @@ body:not([data-ds-dark-theme]) .mg-theme-strata-label {
   }
 }
 
+/* ── Composer · observation console ────────────────────────────────────
+   The DSH composer card gets its own instrument skin: a slim readout rail
+   above the editor, a moon-white beacon action, and a rimed glass body over
+   a Dreamina-generated star-chart inset. The host card's data attributes are
+   stable, so every rule is anchored to [data-composer-card] rather than a
+   CSS-module class name. The rail only renders while the theme is applied,
+   so :has(.mg-console-rail) keeps the workspace picker and off-theme cards
+   on the untouched host styling. */
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) {
+  --mg-console-rim: linear-gradient(135deg, rgba(202, 218, 255, 0.72) 0%, rgba(100, 130, 212, 0.34) 22%, rgba(52, 78, 137, 0.26) 50%, rgba(110, 154, 98, 0.34) 80%, rgba(143, 189, 120, 0.64) 100%);
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  padding-top: 30px;
+  background-color: #07111f;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover, cover, 100% 100%;
+  background-position: center top, right top, left bottom, center, 50% 55%, center;
+  background-origin: padding-box, padding-box, padding-box, padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, border-box;
+  box-shadow: 0 18px 52px rgba(1, 5, 13, 0.52), 0 4px 14px rgba(1, 5, 13, 0.32);
+  transition: box-shadow 240ms ease;
+}
+
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail):focus-within {
+  box-shadow:
+    0 20px 56px rgba(1, 5, 13, 0.58),
+    0 0 0 1px rgba(160, 185, 255, 0.08),
+    0 0 38px rgba(79, 115, 223, 0.22);
+}
+
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 5px;
+  border-radius: 17px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(90deg, rgba(205, 220, 255, 0.5) 0%, rgba(205, 220, 255, 0) 100%),
+    linear-gradient(180deg, rgba(205, 220, 255, 0.5) 0%, rgba(205, 220, 255, 0) 100%),
+    linear-gradient(270deg, rgba(205, 220, 255, 0.28) 0%, rgba(205, 220, 255, 0) 100%),
+    linear-gradient(180deg, rgba(205, 220, 255, 0.28) 0%, rgba(205, 220, 255, 0) 100%),
+    linear-gradient(90deg, rgba(143, 189, 120, 0.34) 0%, rgba(143, 189, 120, 0) 100%),
+    linear-gradient(0deg, rgba(143, 189, 120, 0.34) 0%, rgba(143, 189, 120, 0) 100%),
+    linear-gradient(270deg, rgba(143, 189, 120, 0.6) 0%, rgba(143, 189, 120, 0) 100%),
+    linear-gradient(0deg, rgba(143, 189, 120, 0.6) 0%, rgba(143, 189, 120, 0) 100%);
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-size: 14px 1px, 1px 11px, 10px 1px, 1px 8px, 10px 1px, 1px 8px, 14px 1px, 1px 11px;
+}
+
+/* Rail readout (a slot-owned, non-interactive overlay inside the card). */
+.mg-console-rail {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 30px;
+  padding: 0 20px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mg-console-rail::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(139, 166, 244, 0) 0%, rgba(139, 166, 244, 0.32) 10%, rgba(210, 225, 255, 0.94) 44%, rgba(233, 239, 251, 0.44) 60%, rgba(143, 189, 120, 0.78) 86%, rgba(143, 189, 120, 0) 100%);
+  opacity: 0.72;
+  transition: opacity 240ms ease;
+}
+
+[data-composer-card]:has(.mg-console-rail):focus-within .mg-console-rail::before {
+  opacity: 1;
+}
+
+.mg-console-rail::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(164, 188, 255, 0.26) 0%, rgba(132, 158, 224, 0.12) 38%, rgba(143, 189, 120, 0.08) 68%, rgba(143, 189, 120, 0.28) 100%);
+}
+
+.mg-console-id,
+.mg-console-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.mg-console-id {
+  gap: 8px;
+  overflow: hidden;
+}
+
+.mg-console-sight {
+  display: inline-flex;
+  flex: none;
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.mg-console-sight svg {
+  display: block;
+}
+
+.mg-console-word {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.mg-console-slash {
+  flex: none;
+  width: 13px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(162, 188, 255, 0.5), rgba(162, 188, 255, 0));
+  transform: translateY(1px);
+}
+
+.mg-console-sub {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+}
+
+.mg-console-link {
+  flex: none;
+  gap: 7px;
+}
+
+.mg-console-ticks {
+  width: 24px;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, rgba(180, 202, 255, 0.56) 0 1px, transparent 1px 4px);
+  opacity: 0.55;
+}
+
+.mg-console-linkdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-success-primary);
+  box-shadow: 0 0 0 2px rgba(143, 189, 120, 0.12), 0 0 8px rgba(143, 189, 120, 0.4);
+}
+
+.mg-console-linktext {
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: 0.14em;
+}
+
+/* Editor and toolbar inside the console. */
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) [data-composer-input] {
+  padding: 4px 14px 0 20px;
+  letter-spacing: 0.005em;
+}
+
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) [data-composer-placeholder] {
+  inset: 4px 14px auto 20px;
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: 0.01em;
+}
+
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) > [data-input-scroll] + div {
+  padding: 6px 10px 9px;
+  background-image: linear-gradient(90deg, rgba(143, 189, 120, 0.14) 0%, rgba(154, 177, 238, 0.18) 30%, rgba(154, 177, 238, 0.08) 65%, rgba(143, 189, 120, 0.16) 100%);
+  background-repeat: no-repeat;
+  background-size: calc(100% - 24px) 1px;
+  background-position: 50% 0;
+}
+
+/* A moon-white beacon for send / stop; dark ink on light cobalt passes AA. */
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-busy]:not([aria-haspopup]) {
+  background-color: #d7e2ff;
+  background-image: radial-gradient(circle at 32% 27%, #ffffff 0%, #edf3ff 34%, #d2e0ff 68%, #a6baff 100%);
+  color: #071021;
+  box-shadow:
+    0 0 0 1px rgba(243, 247, 255, 0.62),
+    0 0 0 4px rgba(125, 155, 255, 0.13),
+    0 6px 18px rgba(1, 5, 13, 0.52),
+    0 0 22px rgba(125, 155, 255, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.70);
+  transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-busy]:not([aria-haspopup]):hover:not(:disabled) {
+    background-color: #e9effb;
+    background-image: radial-gradient(circle at 32% 27%, #ffffff 0%, #f2f6ff 40%, #d9e5ff 72%, #b7ccff 100%);
+    box-shadow:
+      0 0 0 1px rgba(243, 247, 255, 0.74),
+      0 0 0 4px rgba(125, 155, 255, 0.18),
+      0 8px 22px rgba(1, 5, 13, 0.55),
+      0 0 30px rgba(125, 155, 255, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.80);
+  }
+}
+
+body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-haspopup='listbox'] {
+  background-color: #0c1a30;
+  background-image: radial-gradient(circle at 35% 27%, rgba(167, 190, 255, 0.24) 0%, rgba(20, 39, 68, 0.9) 60%, rgba(8, 18, 34, 0.96) 100%);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: inset 0 0 0 1px rgba(155, 179, 246, 0.32), 0 0 0 1px rgba(3, 8, 17, 0.42);
+  transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-haspopup='listbox']:hover:not(:disabled) {
+    background-color: #11223e;
+    box-shadow: inset 0 0 0 1px rgba(179, 199, 255, 0.68), 0 0 18px rgba(79, 115, 223, 0.22);
+  }
+}
+
+@media (max-width: 680px) {
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) {
+    border-radius: 20px;
+    padding-top: 28px;
+  }
+  .mg-console-rail {
+    height: 28px;
+    padding: 0 16px;
+    gap: 10px;
+    font-size: 8.5px;
+  }
+  .mg-console-rail::before,
+  .mg-console-rail::after {
+    left: 16px;
+    right: 16px;
+  }
+  .mg-console-sub,
+  .mg-console-ticks,
+  .mg-console-linktext {
+    display: none;
+  }
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) [data-composer-input] {
+    padding-left: 16px;
+    padding-right: 12px;
+  }
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) [data-composer-placeholder] {
+    inset: 4px 12px auto 16px;
+  }
+}
+
 .mg-theme-dock {
   display: flex;
   align-items: center;
@@ -326,5 +592,11 @@ body:not([data-ds-dark-theme]) .mg-theme-strata-label {
   .mg-theme-beacon {
     transition: none;
     animation: none;
+  }
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail),
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-busy]:not([aria-haspopup]),
+  body[data-dsh-megastructure] [data-composer-card]:has(.mg-console-rail) button[aria-haspopup='listbox'],
+  .mg-console-rail::before {
+    transition: none;
   }
 }

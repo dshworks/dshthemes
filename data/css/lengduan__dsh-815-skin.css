@@ -1,5 +1,5 @@
 /* lengduan/dsh-815-skin — src/client/vj815.module.css
-   fetched 2026-12-19 from https://raw.githubusercontent.com/lengduan/dsh-815-skin/main/src/client/vj815.module.css
+   fetched 2026-12-27 from https://raw.githubusercontent.com/lengduan/dsh-815-skin/main/src/client/vj815.module.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* 1945-08-15 终战皮肤：史料照片底 + 可读玻璃层。 */
 
@@ -2391,6 +2391,43 @@ body[data-dsh-815] [class*='dpt-tb'] [class*='dpt-pv-link'][data-danger]:hover:n
 body[data-dsh-815] [class*='dpt-tb'] [class*='dpt-pv-link']:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* ——— 插件页顶部视图标签栏（已安装 / 连接器 / 内置插件 / Agent 预设，2026-12-25） ———
+
+   用户截图箭头指向这组标签：未选中的三项是浅字压浅底，几乎读不出。
+   根因：标签轨道取宿主 var(--dsw-alias-bg-module-platform)，皮肤此前没有在
+   这里重绑该 token；浅色宿主主题下它仍是近白 #f5f6f7，字色却已走皮肤的奶油
+   label-secondary #c8c0a4 —— 1600x900 本机客户端 GUI 实测 rgb(200,192,164) /
+   rgb(245,246,247) = 1.68:1。选中项文字 #f4ead6 落在半透明深橄榄指示条上为
+   9.11:1，只有未选中的三项读不清。
+
+   修法按规格「token 优先」：只在标签轨道自身重绑该 token 为皮肤的深橄榄面板档
+   #24261c，底保持不透明、字色与结构都不动；配合原有铜金描边的选中指示条和更亮的
+   选中字，选中 / 未选中仍可区分。不引用宿主的 ._095geW_tabs / .a1E3zG_* 构建
+   hash 类名，也不把这个 token 提到 body —— 它还喂着标签、下拉选择器、信息块等
+   几十处宿主组件，全站重绑会扩大影响面。
+
+   锚点：[role='tablist'][aria-label='插件视图'] 是宿主分段标签组件的 ARIA /
+   文案语义（A 级，不参与构建 hash），实测命中 1 个轨道、内含 4 个 [role='tab']；
+   外层 body[data-dsh-815]（B 级）只在皮肤生效期起作用，卸载即撤回。限定
+   :not([data-ds-dark-theme])：暗色宿主主题下宿主 token 本身是深底（实测 #353638），
+   不需再压。
+
+   [修后实测] 1600x900、本机客户端 GUI、浅色宿主主题：
+     标签轨道 1 个、tabs 4 个；轨道底 rgb(36,38,28)；
+     未选中字 rgb(200,192,164) / 轨道 = 8.42:1（修前 1.68:1）；
+     选中字 rgb(244,234,214) / 合成指示条底 = 11.66:1；
+     hover「连接器」时字 rgb(244,234,214) / 轨道 = 12.85:1；
+     选中指示条铜金描边对轨道 = 4.00:1；
+     暗色宿主主题（body[data-ds-dark-theme]）不套用本覆盖：轨道 #353638，
+     未选中字 #cfd3d6 = 8.03:1、选中字 #f9fafb = 11.57:1；
+     键盘 ArrowRight 切换后焦点环 2px 铜金 #c4a35a 对轨道 = 6.38:1。
+     模拟撤掉 body[data-dsh-815] 后规则命中 0，轨道回到宿主 #f5f6f7（无残留）。
+*/
+body[data-dsh-815]:not([data-ds-dark-theme])
+  [role='tablist'][aria-label='插件视图'] {
+  --dsw-alias-bg-module-platform: #24261c;
 }
 
 

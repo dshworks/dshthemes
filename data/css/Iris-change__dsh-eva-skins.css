@@ -1,7 +1,2631 @@
-/* Iris-change/dsh-eva-skins — client/intro-rei/intro-rei.css
-   fetched 2026-12-19 from https://raw.githubusercontent.com/Iris-change/dsh-eva-skins/main/client/intro-rei/intro-rei.css
+/* Iris-change/dsh-eva-skins — src/client/ui.css
+   fetched 2026-12-27 from https://raw.githubusercontent.com/Iris-change/dsh-eva-skins/main/src/client/ui.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
-:root{color-scheme:light}#confirmLayer{background:#f5fbfff5;border-left-color:#378bb6;border-top-color:#a9cfdf;color:#295b78}#confirmLayer .auth-heading{color:#3a84a9}.auth-status-dot{background:#479fc5}.auth-chip{color:#7196aa}#confirmIdentity{background:#398db6;color:#fff}#confirmIdentity:hover{background:#277ba3}.pilot-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#e1f0fa;border:1px solid #afcfdf;color:#6399b7}.pilot-placeholder b{font:300 31px 'Segoe UI',sans-serif}.pilot-placeholder small{font:9px 'Microsoft YaHei',sans-serif;white-space:nowrap;margin-top:6px}#systemCaption{color:#416f88;border-left-color:#64afd0}#playback{display:flex}#playback button{color:#316f90;background:#f4fbffdc;border-color:#b6d8e9}body.playing #playback #replay{display:none}#startupError{color:#8e4d61}
-:root{--rei-blue:#438ed0}#confirmLayer{background:linear-gradient(125deg,#fafdff,#e8f4ff);border-left-color:#438ed0;border-top-color:#9cc8eb}#confirmLayer .auth-heading{color:#327eb8}.auth-status-dot{background:#60a9e1}.auth-chip{color:#518db9}#confirmIdentity{background:#347fc3;color:#fff}#confirmIdentity:hover{background:#226cae}.pilot-placeholder{background:#cce7fb;border-color:#9bc8e9;color:#458ac1}
-.pilot-avatar{background:#fff;object-fit:cover;object-position:55% 40%;border-color:#a5cce9}
+/* dsh-eva-skins v3.0 — 工作台深色主题、五大 NERV 模块、胶囊战术浮窗与设置面板样式 */
+
+/* ───────── 1. 顶边衔接缝、装甲护轨与暴走高能态 ───────── */
+.evsk-seam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 2147482400;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--evsk-accent), var(--evsk-marking) 55%, var(--evsk-accent));
+}
+
+.evsk-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482001;
+  pointer-events: none;
+  border-left: 3px solid var(--evsk-accent);
+  border-right: 3px solid var(--evsk-accent);
+  background:
+    repeating-linear-gradient(135deg, var(--evsk-accent) 0 5px, transparent 5px 12px) left 1px top 150px / 7px calc(100% - 210px) no-repeat,
+    repeating-linear-gradient(45deg, var(--evsk-accent) 0 5px, transparent 5px 12px) right 1px top 150px / 7px calc(100% - 210px) no-repeat;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.evsk-frame::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: repeating-linear-gradient(125deg, var(--evsk-amber) 0 8px, transparent 8px 17px);
+  opacity: 0.65;
+}
+
+.evsk-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--evsk-accent), var(--evsk-marking), var(--evsk-accent));
+  opacity: 0.85;
+}
+
+/* 400% 暴走态：边缘高能脉冲与顶栏警戒纹，颜色跟随当前机体配色（accident-hot / marking-hot），
+   不再写死红色——否则切到零号机（蓝）、初号机（紫）、八号机（粉）时边框仍然是红的，
+   看上去就像「没适配皮肤」 */
+html[data-evsk-berserk="on"] .evsk-frame {
+  border-left-color: var(--evsk-accent-hot);
+  border-right-color: var(--evsk-accent-hot);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--evsk-accent-hot) 42%, transparent),
+    inset 0 0 38px color-mix(in srgb, var(--evsk-accent-hot) 16%, transparent);
+}
+
+html[data-evsk-berserk="on"] .evsk-frame::before {
+  height: 4px;
+  background: repeating-linear-gradient(125deg, var(--evsk-accent-hot) 0 10px, var(--evsk-bg) 10px 20px);
+  opacity: 0.92;
+}
+
+/* 暴走脉冲：以前直接在 .evsk-frame 上动画 box-shadow（全屏 inset blur 26→54px）。
+   浏览器没法把 box-shadow 动画交给合成器，等于主线程整屏重绘 60fps，菜单/切模式时立刻显形。
+   现在把强态光晕放到独立子层，只动画 opacity（合成器属性），观感一致、主线程几乎零开销。 */
+.evsk-frame-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--evsk-accent-hot) 68%, transparent),
+    inset 0 0 54px color-mix(in srgb, var(--evsk-accent-hot) 24%, transparent);
+  will-change: opacity;
+}
+
+html[data-evsk-berserk="on"] .evsk-frame-glow {
+  animation: evsk-berserk-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes evsk-berserk-glow {
+  0%, 100% { opacity: 0.34; }
+  50% { opacity: 1; }
+}
+
+/* 400% 暴走铭牌：移出顶栏/页签区（DSH 原生菜单栏 38~78、会话顶栏 38~78、页签条 78~108），
+   固定在对话区右上角，既醒目又不压住标题与 Chat/Trajectory/Context 页签 */
+.evsk-berserk-banner {
+  position: fixed;
+  top: 112px;
+  right: 20px;
+  left: auto;
+  z-index: 2147482410;
+  pointer-events: none;
+  max-width: min(52vw, 430px);
+  padding: 2px 12px;
+  background: rgba(24, 6, 9, 0.9);
+  border: 1px solid #ff2638;
+  border-left: 4px solid #ff8c28;
+  color: #ff625c;
+  font: 700 10px/1.45 "EVA Mono", "Share Tech Mono", monospace;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 18px rgba(255, 38, 56, 0.34);
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.evsk-berserk-banner.is-active {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ───────── 2. NERV 总部工程蓝图背景 + 人物线稿 + CRT 扫描 ───────── */
+.evsk-blueprint {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481990;
+  pointer-events: none;
+  opacity: var(--evsk-blueprint-op, 0.55);
+  background-image:
+    radial-gradient(64% 48% at 10% 4%, var(--evsk-glow), transparent 68%);
+  transition: opacity 0.25s ease;
+}
+
+.evsk-bp-ruler {
+  position: absolute;
+  right: 16px;
+  top: 160px;
+  bottom: 120px;
+  width: 10px;
+  opacity: 0.45;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--evsk-marking) 0 1px,
+    transparent 1px 12px
+  );
+}
+
+.evsk-bp-meta-left,
+.evsk-bp-meta-right {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 400 10px/1.25 "EVA Mono", "Share Tech Mono", monospace;
+  letter-spacing: 0.14em;
+  color: var(--evsk-text-ter, #91857a);
+  opacity: 0.26;
+}
+
+/* 蓝图坐标微标原 top:58px/left:268px 会压住会话标题与 Chat 页签，下移到对话区左外侧留白 */
+.evsk-bp-meta-left {
+  top: 116px;
+  left: 276px;
+}
+
+.evsk-bp-meta-right {
+  bottom: 18px;
+  right: 32px;
+  text-align: right;
+}
+
+.evsk-lineart {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481995;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  opacity: var(--evsk-lineart-op, 0.24);
+  -webkit-mask-image: linear-gradient(90deg, transparent 40%, rgba(0, 0, 0, 0.6) 68%, #000 92%);
+  mask-image: linear-gradient(90deg, transparent 40%, rgba(0, 0, 0, 0.6) 68%, #000 92%);
+  transition: opacity 0.2s ease;
+}
+
+html[data-evsk-skin="asuka"] .evsk-lineart {
+  filter: brightness(1.18) contrast(1.08);
+}
+
+html[data-evsk-skin="shinji"] .evsk-lineart {
+  filter: brightness(1.95) contrast(1.22);
+  opacity: calc(var(--evsk-lineart-op, 0.24) * 1.6);
+}
+
+/* 开机动画（shell.overlay 里的 cinema 宿主）挂载期间，人物线稿与暴走铭牌一律不显示：
+   它们是挂在 <body> 上的高 z-index 装饰层，会直接叠在开机动画画面上。
+   这里用 :has 做 CSS 兜底（JS 也会按 runtime.cinemaPlaying 同步 hidden），动画结束即恢复。 */
+html:has(.evsk-cinema-host) .evsk-lineart,
+html:has(.evsk-cinema-host) .evsk-berserk-banner {
+  display: none !important;
+}
+
+.evsk-scan {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481998;
+  pointer-events: none;
+  opacity: var(--evsk-scanline-op, 0.36);
+}
+
+.evsk-scan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.14) 2px 3px
+  );
+}
+
+.evsk-scan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 180px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--evsk-marking) 5%, transparent) 42%,
+    color-mix(in srgb, var(--evsk-marking) 12%, transparent) 50%,
+    color-mix(in srgb, var(--evsk-marking) 5%, transparent) 58%,
+    transparent 100%
+  );
+  animation: evsk-sweep 9s linear infinite;
+}
+
+@keyframes evsk-sweep {
+  0% { transform: translateY(-220px); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evsk-scan::after,
+  html[data-evsk-berserk="on"] .evsk-frame-glow {
+    animation: none !important;
+  }
+  html[data-evsk-berserk="on"] .evsk-frame-glow { opacity: 0.7; }
+}
+
+/* ───────── 3. 侧栏指挥台 & 品牌槽位样式 ───────── */
+html[data-evsk-skin] [class*="sidebarCol"] {
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--evsk-sidebar-glow) 85%, transparent) 0%, color-mix(in srgb, var(--evsk-sidebar-glow2) 55%, transparent) 180px, var(--evsk-sidebar) 360px) !important;
+  border-right: 1px solid var(--evsk-sidebar-edge) !important;
+}
+
+/* DSH 0.3 的侧栏把 newSession 拆成了多个子节点（newSessionRow / newSessionContent /
+   newSessionLabel / newSessionLabelMask / newSessionShortcut），子串选择器会把整组
+   子节点都套上渐变与阴影，悬停时出现叠层线框。这里只锁定按钮本体（<button>）。 */
+html[data-evsk-skin] button[class*="newSession"] {
+  background: linear-gradient(90deg, var(--evsk-accent), color-mix(in srgb, var(--evsk-accent) 78%, var(--evsk-marking))) !important;
+  /* 宿主自带的描边框在这里会变成机体标记色（初号机是荧光绿），方框太抢眼，统一去掉 */
+  border: 0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--evsk-accent) 32%, transparent) !important;
+}
+
+html[data-evsk-skin] button[class*="newSession"]:hover {
+  filter: brightness(1.1);
+}
+
+.evsk-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* DSH 0.3 侧栏品牌槽位：宿主把 .brandName 锁在 24px 高（单行 18px/24px），
+   且外层按钮 .brand 带 overflow:hidden。这里用 !important 解除槽位高度/裁切，
+   让两行标题与副标题完整呼吸，不再被截掉半行。 */
+html[data-evsk-skin] [class*="brandName"]:has(.evsk-brand-name) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-items: center !important;
+}
+html[data-evsk-skin] [class*="brandIdentity"]:has(.evsk-brand-name) {
+  height: auto !important;
+  overflow: visible !important;
+}
+html[data-evsk-skin] [class*="logoRow"] {
+  overflow: visible !important;
+}
+html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
+  overflow: visible !important;
+}
+
+.evsk-brand-name {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  line-height: 1.12;
+  gap: 2px;
+  min-width: 0;
+  overflow: visible;
+  padding: 1px 0;
+}
+
+.evsk-brand-title {
+  font: 700 13px/1.12 "EVA Condensed", "Barlow Condensed", sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--evsk-text);
+  white-space: nowrap;
+}
+
+.evsk-brand-sub {
+  font: 400 10px/1.15 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-marking);
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+/* 新会话首屏品牌板：无外框、无底色，让 NERV 校徽/IPA 文本成为主角 */
+.evsk-hero-plate {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+}
+
+.evsk-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.evsk-hero-leaf {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+
+.evsk-hero-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 2px;
+}
+
+.evsk-hero-code {
+  font: 700 13px/1 "EVA Mono", monospace;
+  letter-spacing: 0.12em;
+  color: var(--evsk-marking);
+}
+
+.evsk-hero-pilot {
+  font: 600 13px/1 "EVA Condensed", sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--evsk-text-sec);
+}
+
+.evsk-hero-num {
+  font: 700 44px/1 "EVA Condensed", sans-serif;
+  color: var(--evsk-marking-hot);
+  margin-left: 6px;
+}
+
+.evsk-hero-ja {
+  font: 900 40px/1.15 "Unit02 Mincho", "Noto Serif CJK JP", serif;
+  transform: scaleX(0.86);
+  letter-spacing: 0.06em;
+  color: var(--evsk-text);
+  text-align: center;
+}
+
+.evsk-hero-en {
+  font: 400 12px/1 "EVA Mono", monospace;
+  letter-spacing: 0.24em;
+  color: var(--evsk-text-ter);
+  text-align: center;
+}
+
+.evsk-sidebar-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--evsk-border-l2);
+  background: color-mix(in srgb, var(--evsk-accent) 14%, transparent);
+  color: var(--evsk-marking);
+  font: 700 11px/1 "EVA Condensed", sans-serif;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.evsk-sidebar-replay:hover {
+  border-color: var(--evsk-marking);
+  color: var(--evsk-text);
+}
+
+/* ───────── 4. 顶栏 MAGI · 缓存命中 · 额度遥测胶囊 ───────── */
+.evsk-magi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 9px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--evsk-layer2, #201b25) 90%, transparent);
+  border: 1px solid var(--evsk-border-l2, rgba(242, 114, 40, 0.23));
+  border-left: 2.5px solid var(--evsk-green, #5ad88e);
+  font: 700 11px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--evsk-text, #f0eae0);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.evsk-magi-pill:hover,
+.evsk-magi-pill.is-open {
+  background: color-mix(in srgb, var(--evsk-layer3) 94%, transparent);
+  border-color: var(--evsk-marking);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--evsk-marking) 20%, transparent);
+}
+
+.evsk-magi-pill.is-warn {
+  border-left-color: var(--evsk-amber);
+  color: var(--evsk-amber);
+}
+
+.evsk-magi-pill.is-critical {
+  border-left-color: #ff2638;
+  border-color: rgba(255, 38, 56, 0.58);
+  color: #ff6464;
+  box-shadow: 0 0 12px rgba(255, 38, 56, 0.28);
+}
+
+.evsk-magi-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--evsk-border-l2);
+  flex-shrink: 0;
+}
+
+.evsk-magi-cache {
+  font: 600 10.5px/1 "EVA Mono", monospace;
+  color: var(--evsk-text-ter);
+  letter-spacing: 0.04em;
+}
+
+.evsk-magi-cache b {
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.evsk-magi-cache.is-hit-high b {
+  color: var(--evsk-green-hot);
+}
+
+.evsk-magi-cache.is-hit-mid b {
+  color: var(--evsk-amber);
+}
+
+.evsk-magi-cache.is-hit-low b {
+  color: #ff8a5c;
+}
+
+.evsk-magi-quota {
+  font: 700 10.5px/1 "EVA Mono", monospace;
+  color: var(--evsk-marking-hot);
+  letter-spacing: 0.02em;
+}
+
+.evsk-magi-quota.is-q-warn {
+  color: var(--evsk-amber);
+}
+
+.evsk-magi-quota.is-q-critical {
+  color: #ff5858;
+}
+
+.evsk-magi-caret {
+  font-size: 9px;
+  color: var(--evsk-text-ter);
+  transition: transform 0.15s ease;
+}
+
+.evsk-magi-pill.is-open .evsk-magi-caret {
+  transform: rotate(180deg);
+  color: var(--evsk-marking-hot);
+}
+
+.evsk-magi-diamonds {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.evsk-magi-diamonds i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--evsk-border-l3);
+  background: transparent;
+}
+
+.evsk-magi-diamonds i.is-lit {
+  background: var(--evsk-green);
+  border-color: var(--evsk-green-hot);
+  box-shadow: 0 0 6px var(--evsk-green);
+}
+
+.evsk-magi-pill.is-warn .evsk-magi-diamonds i.is-lit {
+  background: var(--evsk-amber);
+  border-color: var(--evsk-amber);
+  box-shadow: 0 0 6px var(--evsk-amber);
+}
+
+.evsk-magi-pill.is-critical .evsk-magi-diamonds i.is-lit {
+  background: #ff2638;
+  border-color: #ff625c;
+  box-shadow: 0 0 8px #ff2638;
+}
+
+.evsk-magi-tag {
+  color: var(--evsk-text-ter);
+  font-size: 10px;
+}
+
+.evsk-magi-val {
+  font: 700 italic 12.5px/1 "EVA DSEG7", "EVA Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.evsk-magi-val small {
+  font: 700 10px/1 "EVA Condensed", sans-serif;
+  font-style: normal;
+  margin-left: 2px;
+}
+
+.evsk-magi-alert {
+  padding: 1px 5px;
+  background: rgba(255, 38, 56, 0.22);
+  border: 1px solid currentColor;
+  font: 900 10px/1.2 "Unit02 Mincho", serif;
+}
+
+/* ───────── 5. 活动限界 / 内部电源电量仪表 ───────── */
+.evsk-battery {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 9px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--evsk-layer2, #201b25) 86%, transparent);
+  border: 1px solid var(--evsk-border-l2, rgba(242, 114, 40, 0.23));
+  font: 700 10.5px/1 "EVA Condensed", sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.evsk-battery.is-external {
+  color: var(--evsk-text-sec, #c2b6a8);
+}
+
+.evsk-battery.is-internal {
+  border-color: var(--evsk-marking, #f27228);
+  color: var(--evsk-marking-hot, #ff9852);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--evsk-marking, #f27228) 22%, transparent);
+}
+
+.evsk-battery.is-critical {
+  border-color: #ff2638;
+  color: #ff625c;
+}
+
+.evsk-battery-mode {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* 标题行不足时用 EXT 短文案替换 EXTERNAL，保留 8 格电量 */
+.evsk-battery-mode-short {
+  display: none;
+}
+
+.evsk-battery-cells {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.evsk-battery-cells i {
+  display: block;
+  width: 4px;
+  height: 11px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.evsk-battery.is-external .evsk-battery-cells i.is-on {
+  background: var(--evsk-green, #5ad88e);
+}
+
+.evsk-battery.is-internal .evsk-battery-cells i.is-on {
+  background: var(--evsk-marking, #f27228);
+  box-shadow: 0 0 4px var(--evsk-marking, #f27228);
+}
+
+.evsk-battery.is-critical .evsk-battery-cells i.is-on {
+  background: #ff2638;
+}
+
+.evsk-battery-clock {
+  font: 700 italic 12.5px/1 "EVA DSEG7", "EVA Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.evsk-battery-clock small {
+  font-size: 9.5px;
+  opacity: 0.8;
+}
+
+.evsk-battery-umb {
+  font: 400 9.5px/1 "EVA Mono", monospace;
+  color: var(--evsk-green, #5ad88e);
+  opacity: 0.9;
+}
+
+/* ───────── 6. 思考同步率 / 400% 暴走徽章 ───────── */
+.evsk-effort-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border: 1px solid var(--evsk-border-l3, rgba(242, 114, 40, 0.38));
+  background: color-mix(in srgb, var(--evsk-layer2, #201b25) 86%, transparent);
+  color: var(--evsk-text, #f0eae0);
+  font: 700 11px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.evsk-effort-badge.is-full {
+  border-color: var(--evsk-green, #5ad88e);
+  color: var(--evsk-green-hot, #84f0b0);
+}
+
+.evsk-effort-badge.is-berserk {
+  border-color: #ff2638;
+  background: rgba(180, 20, 32, 0.28);
+  color: #ff625c;
+  box-shadow: 0 0 12px rgba(255, 38, 56, 0.32);
+}
+
+.evsk-effort-badge.is-error {
+  border-color: var(--evsk-amber, #ebc23c);
+  background: rgba(235, 194, 60, 0.12);
+  color: var(--evsk-amber, #ebc23c);
+  cursor: help;
+}
+
+.evsk-effort-num {
+  /* DSEG7 数码字体在 12px 下字重发虚、与原生 composer 高度错位；
+     改用等宽 EVA Mono + 整数像素行高，数字边缘更干净且垂直居中 */
+  display: inline-flex;
+  align-items: center;
+  font: 700 11.5px/1.15 "EVA Mono", "Share Tech Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ───────── 7. 对话台标志性「胶囊战术浮窗」 ───────── */
+.evsk-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  margin-right: 2px;
+  border: 1px solid var(--evsk-border-l3, rgba(255, 255, 255, 0.24));
+  background: color-mix(in srgb, var(--evsk-accent, #4a5568) 20%, var(--evsk-layer2, #181a22));
+  color: var(--evsk-text, #f0eae0);
+  font: 700 11.5px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+.evsk-capsule:hover,
+.evsk-capsule.is-open {
+  background: color-mix(in srgb, var(--evsk-accent, #4a5568) 32%, var(--evsk-layer2, #181a22));
+  border-color: var(--evsk-marking-hot, #e2e8f0);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--evsk-marking, #94a3b8) 26%, transparent);
+}
+
+.evsk-capsule[data-on="false"] {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary, #8a7f74);
+}
+
+.evsk-capsule.is-berserk {
+  border-color: #ff2638;
+  background: rgba(210, 24, 38, 0.28);
+  color: #ff9c8a;
+}
+
+.evsk-capsule-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--evsk-marking, #f27228);
+  box-shadow: 0 0 6px var(--evsk-marking, #f27228);
+}
+
+.evsk-capsule[data-on="false"] .evsk-capsule-dot {
+  background: #6b7480;
+  box-shadow: none;
+}
+
+.evsk-capsule-dot.has-update {
+  background: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
+}
+
+.evsk-capsule-caret {
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+/* 浮窗本体（三标签战术控制台） */
+.evsk-pod {
+  position: fixed;
+  z-index: 2147482800;
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 144px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--evsk-layer1, #16141a) 97%, #050508);
+  border: 1px solid var(--evsk-border-l3, rgba(242, 114, 40, 0.45));
+  border-top: 2px solid var(--evsk-accent, #c8282e);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  color: var(--evsk-text, #f0eae0);
+  font: 500 12px/1.35 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  animation: evsk-pod-in 0.14s ease-out both;
+}
+
+.evsk-pod.is-wide {
+  width: 376px;
+}
+
+.evsk-pod-tel-wrap {
+  padding: 0 !important;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100vh - 186px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--evsk-border-l3) transparent;
+}
+
+@keyframes evsk-pod-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.evsk-pod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--evsk-bg, #101014) 75%, transparent);
+}
+
+.evsk-pod-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.evsk-pod-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--evsk-text-ter, #91857a);
+  padding: 4px 9px;
+  font: 700 11.5px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.evsk-pod-tab.is-active {
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 26%, transparent);
+  border-color: var(--evsk-border-l3, rgba(242, 114, 40, 0.45));
+  color: var(--evsk-text, #f0eae0);
+}
+
+.evsk-pod-ver {
+  font: 400 10px/1 "EVA Mono", monospace;
+  color: var(--evsk-marking, #f27228);
+}
+
+.evsk-pod-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--evsk-border-l3) transparent;
+}
+
+.evsk-pod-units {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.evsk-pod-unit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--u-accent, #555);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.evsk-pod-unit:hover {
+  background: color-mix(in srgb, var(--u-accent, #888) 14%, transparent);
+}
+
+.evsk-pod-unit.is-active {
+  background: color-mix(in srgb, var(--u-accent, #888) 24%, transparent);
+  border-color: var(--u-mark, #aaa);
+}
+
+.evsk-pod-avatar-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid var(--u-mark, #aaa);
+  background: #0d0e14;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.evsk-pod-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 7px rgba(0, 0, 0, 0.48);
+}
+
+.evsk-pod-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  display: block;
+}
+
+.evsk-pod-off-tag {
+  font: 700 10px/1 "EVA Mono", monospace;
+  letter-spacing: 0.1em;
+  color: var(--evsk-text-ter, #8f8a84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 2px 5px;
+}
+
+.evsk-pod-unit-mark {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.evsk-pod-unit-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.evsk-pod-unit-main b {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+
+.evsk-pod-unit-main small {
+  font-size: 10.5px;
+  color: var(--evsk-text-ter, #8f8a84);
+}
+
+.evsk-pod-unit-num {
+  font: 700 18px/1 "EVA Condensed", sans-serif;
+  color: var(--u-mark, #aaa);
+}
+
+.evsk-pod-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.evsk-pod-actions.evsk-pod-actions-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.evsk-pod-act.is-audio-on {
+  border-color: var(--evsk-border-l3, rgba(242, 114, 40, 0.4));
+  color: var(--evsk-marking-hot, #ff9852);
+}
+
+.evsk-pod-act {
+  height: 28px;
+  padding-inline: 2px;
+  white-space: nowrap;
+  border: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.14));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--evsk-text, #f0eae0);
+  font: 700 11px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-pod-act:hover:not(:disabled) {
+  border-color: var(--evsk-marking, #f27228);
+}
+
+.evsk-pod-act.is-danger {
+  border-color: #ff2638;
+  background: rgba(220, 28, 42, 0.34);
+  color: #ff9c8a;
+}
+
+.evsk-pod-act:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.evsk-pod-update {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ff5a4e;
+  background: rgba(255, 59, 48, 0.14);
+  color: #ff9a7a;
+  font: 600 11px/1.2 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+/* Tab 2 滑块与开关矩阵 */
+.evsk-pod-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+
+.evsk-pod-slider span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--evsk-text-sec, #bbb);
+}
+
+.evsk-pod-slider b {
+  font: 700 11px/1 "EVA Mono", monospace;
+  color: var(--evsk-marking-hot, #ff9852);
+}
+
+.evsk-pod-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--evsk-marking, #f27228);
+}
+
+.evsk-pod-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--evsk-text-sec, #bbb);
+}
+
+.evsk-pod-pills {
+  display: flex;
+  gap: 3px;
+}
+
+.evsk-pod-pill {
+  padding: 3px 7px;
+  border: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: var(--evsk-text-ter, #888);
+  font: 700 11px/1 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-pod-pill.is-on {
+  border-color: var(--evsk-marking, #f27228);
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 30%, transparent);
+  color: #fff;
+}
+
+.evsk-pod-checks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.evsk-pod-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--evsk-text-ter, #888);
+  font: 600 11px/1 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-pod-chk i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+}
+
+.evsk-pod-chk.is-on {
+  border-color: var(--evsk-border-l3, rgba(242, 114, 40, 0.45));
+  color: var(--evsk-text, #f0eae0);
+}
+
+.evsk-pod-chk.is-on i {
+  background: var(--evsk-green, #5ad88e);
+  border-color: var(--evsk-green-hot, #84f0b0);
+}
+
+.evsk-pod-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid var(--evsk-border-l1, rgba(255, 255, 255, 0.08));
+}
+
+.evsk-pod-reset {
+  border: 0;
+  background: transparent;
+  color: var(--evsk-marking, #f27228);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.evsk-pod-hint {
+  font: 400 10px/1 "EVA Mono", monospace;
+  color: var(--evsk-text-ter, #777);
+}
+
+/* ───────── 8. 设置页镜像区块（Settings -> General -> EVA） ───────── */
+.evsk-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.14));
+  border-left: 3px solid var(--evsk-accent, #c8282e);
+  background: color-mix(in srgb, var(--evsk-layer1, #16141a) 75%, transparent);
+}
+
+.evsk-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.evsk-settings-title {
+  font: 900 16px/1.2 "Unit02 Mincho", "Microsoft YaHei", serif;
+  color: var(--evsk-text, inherit);
+}
+
+.evsk-settings-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--evsk-text-ter, #8a8a8a);
+}
+
+.evsk-settings-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.evsk-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--evsk-marking, #f27228);
+  background: var(--evsk-accent, #c8282e);
+  color: #fff;
+  font: 700 12px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-btn-ghost {
+  background: transparent;
+  color: var(--evsk-marking, #f27228);
+}
+
+.evsk-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.evsk-unit-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid var(--card-accent, #666);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.evsk-unit-card.is-active {
+  border-color: var(--card-mark, #ff9852);
+  background: color-mix(in srgb, var(--card-accent, #c8282e) 22%, transparent);
+}
+
+.evsk-unit-card-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.evsk-unit-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.evsk-unit-card-info strong {
+  font-size: 12.5px;
+}
+
+.evsk-unit-card-info small {
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.evsk-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.evsk-settings-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.evsk-settings-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.evsk-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.evsk-slider-row span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.evsk-slider-row input {
+  width: 100%;
+  accent-color: var(--evsk-marking, #f27228);
+}
+
+.evsk-seg-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.evsk-seg-btn {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.evsk-seg-btn.is-on {
+  border-color: var(--evsk-marking, #f27228);
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 28%, transparent);
+}
+
+.evsk-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.evsk-switch.is-on {
+  border-color: var(--evsk-marking, #f27228);
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 48%, transparent);
+}
+
+.evsk-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #d8d2c8;
+  transition: transform 0.14s ease;
+}
+
+.evsk-switch.is-on .evsk-switch-thumb {
+  transform: translateX(16px);
+  background: var(--evsk-marking-hot, #ff9852);
+}
+
+.is-dim {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ───────── 9. NERV 作战资源遥测驾驶舱 ───────── */
+.evsk-telemetry-pop {
+  position: fixed;
+  z-index: 2147482820;
+  width: 388px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--evsk-border-l3) transparent;
+  background: color-mix(in srgb, var(--evsk-layer1, #16141a) 97%, #040508);
+  border: 1px solid var(--evsk-border-l3, rgba(242, 114, 40, 0.45));
+  border-top: 2px solid var(--evsk-accent, #c8282e);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  color: var(--evsk-text, #f0eae0);
+  animation: evsk-tel-in 0.14s ease-out both;
+}
+
+@keyframes evsk-tel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.evsk-cockpit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 9px;
+  font: 500 11.5px/1.3 "Microsoft YaHei UI", "EVA Condensed", sans-serif;
+}
+
+.evsk-cockpit.is-compact {
+  padding: 7px 8px 8px;
+  gap: 6px;
+}
+
+.evsk-cp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.12));
+}
+
+.evsk-cp-head-l,
+.evsk-cp-head-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.evsk-cp-secret {
+  padding: 1px 4px;
+  border: 1px solid var(--evsk-accent-hot, #e83e44);
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 22%, transparent);
+  color: var(--evsk-accent-hot, #ff6c6c);
+  font: 900 10px/1.15 "Unit02 Mincho", serif;
+  letter-spacing: 0.05em;
+}
+
+.evsk-cp-title {
+  font: 700 12px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--evsk-text);
+}
+
+.evsk-cp-live-run {
+  padding: 1px 5px;
+  border: 1px solid var(--evsk-marking);
+  color: var(--evsk-marking-hot);
+  font: 700 9.5px/1.2 "EVA Mono", monospace;
+  animation: evsk-pulse-soft 1.4s ease-in-out infinite;
+}
+
+@keyframes evsk-pulse-soft {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+.evsk-cp-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--evsk-border-l2);
+  font: 700 9.5px/1 "EVA Mono", monospace;
+  letter-spacing: 0.06em;
+}
+
+.evsk-cp-src i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.evsk-cp-src.is-live {
+  border-color: color-mix(in srgb, var(--evsk-green) 55%, transparent);
+  background: color-mix(in srgb, var(--evsk-green) 14%, transparent);
+  color: var(--evsk-green-hot);
+}
+
+.evsk-cp-src.is-live i {
+  background: var(--evsk-green-hot);
+  box-shadow: 0 0 6px var(--evsk-green);
+}
+
+.evsk-cp-src.is-local {
+  border-color: color-mix(in srgb, var(--evsk-amber) 48%, transparent);
+  background: color-mix(in srgb, var(--evsk-amber) 12%, transparent);
+  color: var(--evsk-amber);
+}
+
+.evsk-cp-src.is-local i {
+  background: var(--evsk-amber);
+}
+
+.evsk-cp-icon-btn {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--evsk-border-l2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--evsk-text-sec);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.evsk-cp-icon-btn:hover {
+  border-color: var(--evsk-marking);
+  color: var(--evsk-text);
+}
+
+.evsk-cp-icon-btn.is-spin {
+  animation: evsk-spin 0.9s linear infinite;
+}
+
+@keyframes evsk-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.evsk-cp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  background: color-mix(in srgb, var(--evsk-bg, #101014) 55%, var(--evsk-layer2, #201b25));
+  border: 1px solid var(--evsk-border-l1, rgba(255, 255, 255, 0.1));
+  border-left: 2px solid var(--evsk-border-l3);
+}
+
+.evsk-cp-card.is-ctx-ok { border-left-color: var(--evsk-green); }
+.evsk-cp-card.is-ctx-warn { border-left-color: var(--evsk-amber); }
+.evsk-cp-card.is-ctx-critical { border-left-color: #ff2638; border-color: rgba(255, 38, 56, 0.45); }
+.evsk-cp-card.is-hit-high { border-left-color: var(--evsk-green); }
+.evsk-cp-card.is-hit-mid { border-left-color: var(--evsk-amber); }
+.evsk-cp-card.is-hit-low { border-left-color: #ff8a5c; }
+.evsk-cp-card.is-quota-ok { border-left-color: var(--evsk-marking); }
+.evsk-cp-card.is-quota-warn { border-left-color: var(--evsk-amber); }
+.evsk-cp-card.is-quota-critical { border-left-color: #ff2638; }
+
+.evsk-cp-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.evsk-cp-sec-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 11px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--evsk-text-sec);
+  text-transform: uppercase;
+}
+
+.evsk-cp-diamonds {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.evsk-cp-diamonds i {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border: 1px solid var(--evsk-border-l3);
+}
+
+.evsk-cp-diamonds i.is-lit {
+  background: var(--evsk-green);
+  border-color: var(--evsk-green-hot);
+  box-shadow: 0 0 5px var(--evsk-green);
+}
+
+.evsk-cp-card.is-ctx-warn .evsk-cp-diamonds i.is-lit {
+  background: var(--evsk-amber);
+  border-color: var(--evsk-amber);
+  box-shadow: 0 0 5px var(--evsk-amber);
+}
+
+.evsk-cp-card.is-ctx-critical .evsk-cp-diamonds i.is-lit {
+  background: #ff2638;
+  border-color: #ff625c;
+  box-shadow: 0 0 6px #ff2638;
+}
+
+.evsk-cp-ctx-right,
+.evsk-cp-hit-nums {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.evsk-cp-mode-chip {
+  padding: 2px 5px;
+  border: 1px solid var(--evsk-border-l2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--evsk-marking-hot);
+  font: 700 9.5px/1 "EVA Mono", monospace;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.evsk-cp-mode-chip:hover {
+  border-color: var(--evsk-marking);
+}
+
+.evsk-cp-dseg {
+  font: 700 italic 16px/1 "EVA DSEG7", "EVA Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--evsk-text);
+  letter-spacing: 0.02em;
+}
+
+.evsk-cp-dseg small {
+  font: 700 10px/1 "EVA Condensed", sans-serif;
+  font-style: normal;
+  margin-left: 2px;
+  opacity: 0.8;
+}
+
+.evsk-cp-dseg.is-hit-high { color: var(--evsk-green-hot); }
+.evsk-cp-dseg.is-hit-mid { color: var(--evsk-amber); }
+.evsk-cp-dseg.is-hit-low { color: #ff8a5c; }
+.evsk-cp-card.is-ctx-warn .evsk-cp-dseg { color: var(--evsk-amber); }
+.evsk-cp-card.is-ctx-critical .evsk-cp-dseg { color: #ff5858; text-shadow: 0 0 10px rgba(255, 38, 56, 0.45); }
+
+.evsk-cp-hit-sub {
+  font: 500 10.5px/1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-hit-sub b {
+  color: var(--evsk-text-sec);
+  font-weight: 700;
+}
+
+.evsk-cp-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.evsk-cp-mono {
+  font: 400 10.5px/1.2 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-sec);
+}
+
+.evsk-cp-badge {
+  padding: 1px 5px;
+  border: 1px solid var(--evsk-border-l2);
+  font: 700 9.5px/1.2 "EVA Mono", "Unit02 Mincho", monospace;
+  letter-spacing: 0.05em;
+}
+
+.evsk-cp-badge.is-ok {
+  color: var(--evsk-green-hot);
+  border-color: color-mix(in srgb, var(--evsk-green) 45%, transparent);
+  background: color-mix(in srgb, var(--evsk-green) 10%, transparent);
+}
+
+.evsk-cp-badge.is-warn {
+  color: var(--evsk-amber);
+  border-color: color-mix(in srgb, var(--evsk-amber) 55%, transparent);
+  background: color-mix(in srgb, var(--evsk-amber) 14%, transparent);
+}
+
+.evsk-cp-badge.is-critical {
+  color: #ff6c6c;
+  border-color: #ff2638;
+  background: rgba(255, 38, 56, 0.2);
+}
+
+.evsk-cp-badge.is-standby {
+  color: var(--evsk-text-ter);
+}
+
+/* 10 格分段能量槽（上下文 & 活动限界电池） */
+.evsk-cp-cells10,
+.evsk-cp-bat10 {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.evsk-cp-cells10 i {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.evsk-cp-cells10.is-lvl-ok i.is-on {
+  background: var(--evsk-green-hot);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--evsk-green) 58%, transparent);
+}
+
+.evsk-cp-cells10.is-lvl-warn i.is-on {
+  background: #f5b932;
+  box-shadow: 0 0 7px rgba(245, 185, 50, 0.55);
+}
+
+.evsk-cp-cells10.is-lvl-critical i.is-on {
+  background: #ff2e42;
+  box-shadow: 0 0 8px rgba(255, 46, 66, 0.68);
+}
+
+.evsk-cp-bat10 i {
+  height: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.evsk-cp-bat10 i.is-on.is-ok {
+  background: var(--evsk-marking);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--evsk-marking) 45%, transparent);
+}
+
+.evsk-cp-bat10 i.is-on.is-warn {
+  background: var(--evsk-amber);
+}
+
+.evsk-cp-bat10 i.is-on.is-critical {
+  background: #ff2638;
+  box-shadow: 0 0 7px rgba(255, 38, 56, 0.6);
+}
+
+/* 上下文三段构成条 */
+.evsk-cp-bd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.evsk-cp-bd-bar,
+.evsk-cp-hit-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  gap: 1px;
+}
+
+.evsk-cp-bd-bar .is-sys,
+.evsk-cp-bd-legend i.is-sys { background: #6b9eff; }
+.evsk-cp-bd-bar .is-tool,
+.evsk-cp-bd-legend i.is-tool { background: var(--evsk-amber, #ebc23c); }
+.evsk-cp-bd-bar .is-msg,
+.evsk-cp-bd-legend i.is-msg { background: var(--evsk-marking, #f27228); }
+.evsk-cp-card.is-ctx-critical .evsk-cp-bd-bar .is-msg,
+.evsk-cp-card.is-ctx-critical .evsk-cp-bd-legend i.is-msg { background: #ff4558; }
+
+.evsk-cp-bd-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 10px/1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-bd-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.evsk-cp-bd-legend i {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+}
+
+.evsk-cp-tip {
+  padding: 5px 7px;
+  background: color-mix(in srgb, var(--evsk-amber) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--evsk-amber) 48%, transparent);
+  color: var(--evsk-amber);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.evsk-cp-tip.is-critical {
+  background: rgba(255, 38, 56, 0.16);
+  border-color: rgba(255, 58, 72, 0.72);
+  color: #ff7a7a;
+}
+
+.evsk-cp-tip code {
+  padding: 0 3px;
+  background: rgba(0, 0, 0, 0.35);
+  font-family: "EVA Mono", monospace;
+}
+
+/* 缓存命中条 + KPI 格 */
+.evsk-cp-hit-bar .is-read { background: var(--evsk-green); }
+.evsk-cp-hit-bar .is-write { background: var(--evsk-amber); }
+.evsk-cp-hit-bar .is-miss { background: rgba(255, 110, 96, 0.58); }
+
+.evsk-cp-kpi3,
+.evsk-cp-kpi4 {
+  display: grid;
+  gap: 5px;
+}
+
+.evsk-cp-kpi3 { grid-template-columns: repeat(3, 1fr); }
+.evsk-cp-kpi4 { grid-template-columns: repeat(4, 1fr); }
+
+.evsk-cp-kpi3 > div,
+.evsk-cp-kpi4 > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.evsk-cp-kpi3 small,
+.evsk-cp-kpi4 small {
+  font-size: 9.5px;
+  color: var(--evsk-text-ter);
+  white-space: nowrap;
+}
+
+.evsk-cp-kpi3 b,
+.evsk-cp-kpi4 b {
+  font: 700 12px/1.1 "EVA Mono", monospace;
+  color: var(--evsk-text);
+}
+
+.evsk-cp-kpi3 b.is-green,
+.evsk-cp-kpi4 b.is-green,
+.evsk-cp-save-line .is-green { color: var(--evsk-green-hot); }
+
+.evsk-cp-kpi3 b.is-amber,
+.evsk-cp-kpi4 b.is-amber { color: var(--evsk-amber); }
+
+.evsk-cp-kpi4 b.is-mark { color: var(--evsk-marking-hot); }
+
+.evsk-cp-save-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 10.5px/1.2 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-sec);
+  padding-top: 2px;
+}
+
+/* 剩余额度 + 已消耗三维度 */
+.evsk-cp-countdown {
+  font: 400 10px/1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-quota-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.evsk-cp-quota-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evsk-cp-quota-pct {
+  font-size: 19px;
+  color: var(--evsk-marking-hot);
+}
+
+.evsk-cp-card.is-quota-warn .evsk-cp-quota-pct { color: var(--evsk-amber); }
+.evsk-cp-card.is-quota-critical .evsk-cp-quota-pct { color: #ff5858; }
+
+.evsk-cp-quota-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.evsk-cp-quota-meta b {
+  font: 700 12px/1.15 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text);
+}
+
+.evsk-cp-quota-meta small {
+  font-size: 10px;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-unconf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-ext-links {
+  display: flex;
+  gap: 6px;
+}
+
+.evsk-cp-ext-links a {
+  padding: 3px 8px;
+  border: 1px solid var(--evsk-border-l2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--evsk-text-sec);
+  text-decoration: none;
+  font-size: 10.5px;
+}
+
+.evsk-cp-ext-links a:hover {
+  border-color: var(--evsk-marking);
+  color: var(--evsk-text);
+}
+
+.evsk-cp-ext-links a.is-accent {
+  border-color: var(--evsk-accent-hot);
+  background: color-mix(in srgb, var(--evsk-accent) 22%, transparent);
+  color: var(--evsk-text);
+}
+
+.evsk-cp-divider {
+  height: 1px;
+  background: var(--evsk-border-l1);
+  margin: 2px 0;
+}
+
+.evsk-cp-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.evsk-cp-seg-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.evsk-cp-seg-div {
+  width: 1px;
+  height: 14px;
+  background: var(--evsk-border-l2);
+}
+
+.evsk-cp-seg {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.evsk-cp-seg button {
+  padding: 2px 7px;
+  border: 1px solid var(--evsk-border-l2);
+  background: transparent;
+  color: var(--evsk-text-ter);
+  font: 600 10.5px/1.2 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-cp-seg button.is-on {
+  border-color: var(--evsk-marking);
+  background: color-mix(in srgb, var(--evsk-accent) 28%, transparent);
+  color: #fff;
+}
+
+.evsk-cp-cost-tag {
+  font: 700 12px/1 "EVA Mono", monospace;
+  color: var(--evsk-marking-hot);
+}
+
+.evsk-cp-perf-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  background: rgba(255, 255, 255, 0.02);
+  font: 400 10px/1.2 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-foot-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.evsk-cp-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evsk-cp-link-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--evsk-text-ter);
+  font: 600 10.5px/1.2 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-cp-link-btn:hover,
+.evsk-cp-link-btn.is-active {
+  color: var(--evsk-marking-hot);
+}
+
+.evsk-cp-link-btn.is-danger {
+  color: #ff625c;
+}
+
+/* 内联预算与单价配置抽屉 */
+.evsk-cp-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 7px 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px dashed var(--evsk-border-l2);
+}
+
+.evsk-cp-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--evsk-text-sec);
+}
+
+.evsk-cp-input-grp {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.evsk-cp-input-grp input,
+.evsk-cp-price-grid input {
+  width: 72px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--evsk-border-l2);
+  background: var(--evsk-bg);
+  color: var(--evsk-text);
+  font: 600 11px/1 "EVA Mono", monospace;
+}
+
+.evsk-cp-input-grp button,
+.evsk-cp-mini-tog,
+.evsk-cp-presets button {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--evsk-border-l2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--evsk-text-sec);
+  font: 600 10px/1 "Microsoft YaHei UI", sans-serif;
+  cursor: pointer;
+}
+
+.evsk-cp-mini-tog.is-on {
+  border-color: var(--evsk-green);
+  color: var(--evsk-green-hot);
+}
+
+.evsk-cp-price-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.evsk-cp-price-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.evsk-cp-price-grid small {
+  font-size: 9.5px;
+  color: var(--evsk-text-ter);
+}
+
+.evsk-cp-price-grid input {
+  width: 100%;
+}
+
+.evsk-cp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 模块 E：近期回合迷你柱状图 + 模型分布 */
+.evsk-cp-turn-peek {
+  font: 600 10px/1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-marking-hot);
+}
+
+.evsk-cp-spark {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 38px;
+  padding: 4px 5px 2px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.evsk-cp-bar-col {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.12s ease;
+}
+
+.evsk-cp-bar-col:hover,
+.evsk-cp-bar-col.is-active {
+  opacity: 1;
+}
+
+.evsk-cp-bar-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1px;
+  min-height: 4px;
+}
+
+.evsk-cp-bar-col.is-active .evsk-cp-bar-stack {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--evsk-marking) 50%, transparent);
+}
+
+.evsk-cp-bar-stack i {
+  display: block;
+  width: 100%;
+}
+
+.evsk-cp-bar-stack i.is-read { background: var(--evsk-green); }
+.evsk-cp-bar-stack i.is-miss { background: var(--evsk-amber); }
+.evsk-cp-bar-stack i.is-out { background: var(--evsk-marking); }
+
+.evsk-cp-empty {
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--evsk-text-ter);
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.evsk-cp-models {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.evsk-cp-model-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.evsk-cp-model-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+}
+
+.evsk-cp-model-name {
+  font: 700 10.5px/1.1 "EVA Mono", monospace;
+  color: var(--evsk-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evsk-cp-model-stat {
+  font: 400 10px/1.1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  color: var(--evsk-text-ter);
+  flex-shrink: 0;
+}
+
+.evsk-cp-model-bar {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.evsk-cp-model-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--evsk-accent-hot), var(--evsk-marking-hot));
+}
+
+/* ───────── 10. rc.4 标题行已提供匿名 inline-size 容器，分栏时按行宽收紧 HUD ───────── */
+@container (max-width: 620px) {
+  /* 顶栏空间被压缩时把 EXTERNAL 换成 EXT、隐去 UMBILICAL 尾标，
+     保证 8 格电量与 MAGI 胶囊的边框/底色始终完整显示（完整文案仍在 title 里） */
+  .evsk-battery-mode-full {
+    display: none;
+  }
+
+  .evsk-battery-mode-short {
+    display: inline;
+  }
+
+  .evsk-battery-umb {
+    display: none;
+  }
+
+  .evsk-magi-pill,
+  .evsk-battery {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
+
+@container (max-width: 460px) {
+  .evsk-magi-sep,
+  .evsk-magi-cache,
+  .evsk-magi-quota,
+  .evsk-magi-caret {
+    display: none;
+  }
+
+  .evsk-magi-pill,
+  .evsk-battery {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+}
+
+/* 双侧栏时中心列最小 400px，标题行还要扣除左右内边距。 */
+@container (max-width: 400px) {
+  .evsk-magi-diamonds {
+    display: none;
+  }
+
+  .evsk-battery-cells {
+    gap: 1px;
+  }
+
+  .evsk-battery-cells i {
+    width: 3px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .evsk-berserk-banner {
+    top: 108px;
+    max-width: 60vw;
+  }
+}
+
+/* ───────── 11. 键盘焦点可见性补偿 ─────────
+   宿主焦点环已置透明（--dsw-focus-ring-color: transparent），
+   鼠标点击不再留下任何方框；只有键盘 Tab/方向键才显示这条低饱和虚线。 */
+html[data-evsk-skin] :focus-visible {
+  outline: 1px dashed var(--evsk-border-l4, rgba(255, 255, 255, 0.32)) !important;
+  outline-offset: 2px;
+}
+
+/* ───────── 12. 新会话首屏：只保留机体铭牌 ─────────
+   宿主原生标题（hero.headline + Preview 徽章）会和铭牌挤压/重叠，整组隐去；
+   背景像素鲸鱼是 brand-official 的 canvas[data-home-whale]，也一并隐去。 */
+html[data-evsk-skin] [class*="titleGroup"] {
+  display: none !important;
+}
+
+html[data-evsk-skin] canvas[data-home-whale] {
+  display: none !important;
+}
+
+/* ───────── 13. DSH 0.3 新增槽位：驾驶员指示灯 / 会话面板遥测分区 ─────────
+   sidebar.session.row.leading 只有 16px 宽，只放一枚菱形待机灯，不占文字位；
+   conversation.session.panel.section 是会话详情面板里的只读三格读数。 */
+.evsk-row-led {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  line-height: 0;
+}
+
+.evsk-row-led > i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--led-color, #f27228);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--led-color, #f27228) 55%, transparent);
+  opacity: 0.88;
+}
+
+.evsk-panel-sec {
+  margin: 10px 0 2px;
+  padding: 9px 10px 7px;
+  border: 1px solid var(--evsk-border-l2, rgba(242, 114, 40, 0.23));
+  border-left: 2px solid var(--evsk-accent, #f27228);
+  background: linear-gradient(135deg, rgba(8, 7, 10, 0.72), rgba(20, 16, 24, 0.5));
+  color: var(--evsk-text, #f0eae0);
+  font-family: "EVA Condensed", "Barlow Condensed", "Microsoft YaHei UI", sans-serif;
+}
+
+.evsk-panel-sec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.evsk-panel-cell {
+  min-width: 0;
+  padding: 5px 7px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.evsk-panel-cell > span {
+  display: block;
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--evsk-text-ter, #91857a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evsk-panel-cell > b {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: "EVA Mono", "Share Tech Mono", Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--evsk-text, #f0eae0);
+}
+
+.evsk-panel-cell > b > small {
+  font-size: 9px;
+  opacity: 0.6;
+}
+
+.evsk-panel-cell.is-ok > b,
+.evsk-panel-cell.is-high > b { color: var(--evsk-green, #5ad88e); }
+.evsk-panel-cell.is-warn > b,
+.evsk-panel-cell.is-mid > b { color: var(--evsk-amber, #ebc23c); }
+.evsk-panel-cell.is-critical > b,
+.evsk-panel-cell.is-low > b { color: var(--evsk-red-hot, #ff5f56); }
+
+.evsk-panel-sec-foot {
+  margin-top: 5px;
+  font-family: "EVA Mono", "Share Tech Mono", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--evsk-text-ter, #91857a);
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+/* ───────── 14. 减弱动效：尊重系统 prefers-reduced-motion ─────────
+   开机动画另有静态标题卡分支（cinema/index.js reducedMotion），这里统一关掉皮肤自身的循环动效与过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-evsk-skin] [class^="evsk-"],
+  html[data-evsk-skin] [class*=" evsk-"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ───────── 15. DSH 0.3 兼容：悬停才冒出的装饰线条 ─────────
+   0.3 给聊天列两侧加了 10px 的宽度拖拽热区（widthHandle），鼠标移入时
+   ::after 会淡入一条 2px×72px 的竖向光条（颜色取 --dsw-alias-scrollbar-bg-l1）。
+   皮肤下这条线看起来像凭空出现的「线条」。拖拽功能保留，仅让悬停光条不再显示。 */
+html[data-evsk-skin] [class*="widthHandle"]::after {
+  opacity: 0 !important;
+}
+
+/* ───────── 16. 对话框 · 01 左侧装甲 / MAGI / 右侧钢印 ─────────
+   仅裁切两层背景，卡片本身保持可溢出，给顶轨和宿主 overlay 留出空间。 */
+.evsk-cmp-frame { display: none; }
+
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) {
+  --cmp-cut: 16px;
+  --cmp-edge: color-mix(in srgb, var(--evsk-accent-hot) 68%, var(--evsk-layer3));
+  --cmp-panel: color-mix(in srgb, var(--evsk-layer1) 80%, var(--evsk-layer2));
+  --cmp-stripes: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 6px);
+  container: evsk-input / inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin-top: 10px;
+  padding-top: 22px;
+  gap: 8px;
+}
+
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)):focus-within {
+  --cmp-edge: var(--evsk-marking-hot);
+}
+
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::before,
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -2;
+  border: 0;
+  border-radius: 0;
+  background: var(--cmp-edge);
+  clip-path: polygon(0 0, calc(100% - var(--cmp-cut)) 0, 100% var(--cmp-cut), 100% 100%, var(--cmp-cut) 100%, 0 calc(100% - var(--cmp-cut)));
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::after {
+  inset: 1px;
+  z-index: -1;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--evsk-accent) 10%, var(--cmp-panel)), var(--cmp-panel) 72%);
+}
+
+/* 编辑器与 placeholder 在同一滚动区，一起避让钢印；附件、工具行不侵入左舷。
+   保持 data-composer-overlay 原有的卡片坐标系。 */
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > * {
+  --cmp-armor: clamp(56px, 11.8cqi, 80px);
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > :not([data-composer-overlay], .evsk-cmp-frame) {
+  margin-left: var(--cmp-armor);
+  min-width: 0;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+  margin-right: 88px;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > [data-input-scroll] {
+  min-height: 50px;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > [data-input-scroll] + div:not(.evsk-cmp-frame) {
+  border-top: 1px solid var(--evsk-border-l1);
+  padding: 9px 12px 11px 14px;
+  gap: 8px;
+}
+
+html[data-evsk-skin] [data-composer-card] > .evsk-cmp-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  color: var(--evsk-marking-hot);
+  font: 400 11px/1 "EVA Mono", monospace;
+  letter-spacing: .12em;
+}
+.evsk-cmp-frame > button {
+  appearance: none;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: .21em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.evsk-cmp-frame > button:focus-visible {
+  outline: 2px solid var(--evsk-marking-hot);
+  outline-offset: -2px;
+}
+.evsk-cmp-frame b {
+  font: 700 clamp(42px, 8.6cqi, 57px)/1 "EVA Condensed", sans-serif;
+  letter-spacing: -.025em;
+}
+.evsk-cmp-frame .evsk-cmp-armor {
+  inset: 1px auto 1px 1px;
+  width: calc(var(--cmp-armor) - 1px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cmp-cut) 100%, 0 calc(100% - var(--cmp-cut)));
+  color: #fff5e9;
+  background: linear-gradient(155deg, var(--evsk-accent-hot) -10%, var(--evsk-accent) 49%, var(--evsk-accent-deep) 105%);
+}
+.evsk-cmp-armor:hover { filter: brightness(1.15); }
+.evsk-cmp-armor::after {
+  content: "";
+  width: 54%;
+  height: 6px;
+  margin-top: 4px;
+  background: var(--cmp-stripes);
+  opacity: .7;
+}
+.evsk-cmp-rail {
+  position: absolute;
+  top: -10px;
+  left: calc(var(--cmp-armor) + 16px);
+  right: 27px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.evsk-cmp-rail b {
+  color: #211510;
+  background: var(--evsk-marking-hot);
+  font-size: 13px;
+  line-height: 19px;
+  padding: 0 14px 0 10px;
+  letter-spacing: .11em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.evsk-cmp-rail span {
+  padding: 2px 9px 2px 6px;
+  background: var(--cmp-panel);
+}
+.evsk-cmp-rail::after {
+  content: "";
+  width: 51px;
+  height: 7px;
+  margin-left: auto;
+  color: var(--evsk-marking);
+  background: var(--cmp-stripes), var(--cmp-panel);
+}
+.evsk-cmp-frame .evsk-cmp-stamp {
+  top: 12px;
+  right: 15px;
+  align-items: flex-end;
+  font-size: 10px;
+  letter-spacing: .3em;
+}
+.evsk-cmp-stamp span::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 6px;
+  background: var(--cmp-stripes);
+  margin-right: 5px;
+}
+.evsk-cmp-stamp b {
+  font-size: 54px;
+  line-height: .86;
+  transform: scaleX(1.16);
+  transform-origin: right;
+  color: color-mix(in srgb, var(--evsk-accent-hot) 17%, transparent);
+  -webkit-text-stroke: 1.2px var(--evsk-accent-hot);
+}
+.evsk-cmp-stamp:hover b { -webkit-text-stroke-color: var(--evsk-marking-hot); }
+
+/* 保留宿主同一按键的发送、排队、停止和加载状态，不伪造固定文案。 */
+@container evsk-input (min-width: 560px) {
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"] {
+    width: 52px;
+    border-radius: 0;
+    clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  }
+}
+@container evsk-input (min-width: 680px) {
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"][aria-label]:not([data-sending]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 70px;
+    max-width: 120px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"][aria-label]:not([data-sending])::after {
+    content: attr(aria-label);
+    font: 600 13px/1 var(--dsw-font-family, sans-serif);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+html[data-evsk-skin] [data-composer-card] button[class*="_primary"]:not(:disabled) {
+  background: linear-gradient(130deg, var(--evsk-marking-hot), var(--evsk-marking));
+  color: #101014;
+}
+html[data-evsk-skin] [data-composer-card] button[class*="_primary"]:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+html[data-evsk-skin] [data-composer-card] button[class*="_add"]:not(:disabled) {
+  box-sizing: border-box;
+  border: 1px solid var(--evsk-border-l3);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--evsk-text-sec);
+}
+html[data-evsk-skin] [data-composer-card] button[class*="_add"]:not(:disabled):hover {
+  border-color: var(--evsk-marking);
+  color: var(--evsk-marking);
+}
+
+/* 以实际卡片宽度为准，包括双侧栏、嵌入会话和分屏。 */
+@container evsk-input (max-width: 560px) {
+  html[data-evsk-skin] [data-composer-card] > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+    margin-right: 68px;
+  }
+  .evsk-cmp-frame .evsk-cmp-stamp { right: 10px; top: 15px; letter-spacing: .15em; }
+  .evsk-cmp-stamp b { font-size: 43px; }
+  .evsk-cmp-rail { left: calc(var(--cmp-armor) + 12px); right: 20px; font-size: 10px; }
+  .evsk-cmp-rail::after { width: 32px; }
+  html[data-evsk-skin] [data-composer-card] > [data-input-scroll] + div:not(.evsk-cmp-frame) {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  html[data-evsk-skin] [data-composer-card] .evsk-capsule,
+  html[data-evsk-skin] [data-composer-card] .evsk-effort-badge {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 5px;
+    letter-spacing: .02em;
+    gap: 4px;
+  }
+  html[data-evsk-skin] [data-input-scroll] + div > [class*="_tools"],
+  html[data-evsk-skin] [data-input-scroll] + div [class*="_standardControls"] {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+@container evsk-input (max-width: 410px) {
+  html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > * {
+    --cmp-armor: 44px;
+  }
+  .evsk-cmp-frame .evsk-cmp-armor { font-size: 9px; }
+  .evsk-cmp-armor b { font-size: 33px; }
+  .evsk-cmp-rail::after { display: none; }
+  .evsk-cmp-frame .evsk-cmp-stamp { font-size: 9px; }
+  .evsk-cmp-stamp b { font-size: 36px; }
+  html[data-evsk-skin] [data-composer-card] > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+    margin-right: 56px;
+  }
+  html[data-evsk-skin] [data-input-scroll] + div > [class*="_trailing"] {
+    max-width: 100%;
+    gap: 6px;
+  }
+}
+@container evsk-input (max-width: 260px) {
+  .evsk-cmp-rail span { display: none; }
+}
+
+/* 胶囊与暴走徽章：对齐轻线框 demo 的描边式控件（去填色、3px 圆角、菱形光点） */
+html[data-evsk-skin] .evsk-capsule {
+  border-radius: 3px;
+  corner-shape: round;
+  border-color: color-mix(in srgb, var(--evsk-accent, #4a5568) 48%, transparent);
+  background: transparent;
+  color: var(--evsk-text-sec, #c2b6a8);
+}
+
+html[data-evsk-skin] .evsk-capsule:hover,
+html[data-evsk-skin] .evsk-capsule.is-open {
+  background: color-mix(in srgb, var(--evsk-accent, #4a5568) 16%, transparent);
+  border-color: var(--evsk-marking-hot, #e2e8f0);
+}
+
+html[data-evsk-skin] .evsk-capsule[data-on="false"] {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary, #8a7f74);
+}
+
+html[data-evsk-skin] .evsk-capsule.is-berserk {
+  border-color: var(--evsk-accent-hot, #e83e44);
+  background: transparent;
+  color: var(--evsk-accent-hot, #e83e44);
+}
+
+html[data-evsk-skin] .evsk-capsule-dot {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+html[data-evsk-skin] .evsk-effort-badge {
+  border-radius: 3px;
+  border-color: color-mix(in srgb, var(--evsk-marking, #f27228) 34%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-evsk-skin] .evsk-effort-badge.is-full {
+  border-color: var(--evsk-green, #5ad88e);
+  color: var(--evsk-green-hot, #84f0b0);
+}
+
+html[data-evsk-skin] .evsk-effort-badge.is-berserk {
+  border-color: var(--evsk-accent-hot, #e83e44);
+  background: transparent;
+  color: var(--evsk-accent-hot, #e83e44);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--evsk-accent-hot, #e83e44) 26%, transparent);
+}
+
+html[data-evsk-skin] .evsk-effort-badge.is-error {
+  border-color: var(--evsk-amber, #ebc23c);
+  background: color-mix(in srgb, var(--evsk-amber, #ebc23c) 12%, transparent);
+  color: var(--evsk-amber, #ebc23c);
+}
 

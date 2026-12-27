@@ -1,7 +1,7 @@
 /* ZJ-Dragon/dsh-theme-endfield — src/styles/theme.css
-   fetched 2026-12-19 from https://raw.githubusercontent.com/ZJ-Dragon/dsh-theme-endfield/main/src/styles/theme.css
+   fetched 2026-12-27 from https://raw.githubusercontent.com/ZJ-Dragon/dsh-theme-endfield/main/src/styles/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
-      /* endfield-build/2026-12-18-model-menu-fix — read this to tell which build's sheet is mounted.
+      /* endfield-build/2026-12-26-selection-weight — read this to tell which build's sheet is mounted.
          Kept literal (no template interpolation): check.js requires the stylesheet literal to be
          interpolation-free. test/theme-sheet-refresh.test.js pins it equal to SHEET_MARKER. */
       /* ================= typography: SCOPED to the theme's own elements =====
@@ -413,7 +413,7 @@
       }
       /* The persist-mode watermark is a z-index:-1 child of the conversation column.
          Two properties are needed on that column, and only while the mark is mounted
-         there (the :has() guard makes this a no-op whenever the feature is off):
+         there (the data-endfield-watermark-host marker makes this a no-op whenever the feature is off):
            isolation: isolate — without a stacking context, z-index:-1 escapes to the
              nearest ancestor context and paints behind the column's own opaque
              background, i.e. invisible.
@@ -424,10 +424,13 @@
          Every absolute descendant the app itself renders (header:after, tab:after,
          heroGlow, the overlay composer seat) already has a positioned ancestor
          nearer than this column, so their containing blocks are unchanged. */
-      /* Suffix-only match: the :has(>) guard pins this to exactly the element the
-         JS mounted the watermark into (only the conversation column or the app
-         frame ever hosts it), so the broad '_root' suffix cannot over-match. */
-      [class$='_root']:has(> [data-endfield-watermark]) {
+      /* Suffix-only match plus the explicit host marker: the watermark JS sets
+         data-endfield-watermark-host on exactly the element it mounts the mark
+         into (only the conversation column or the app frame ever hosts it), so
+         the broad '_root' suffix cannot over-match. No CSS :has pseudo-class is involved —
+         that selector family made Chromium re-run style invalidation on every
+         transcript mutation (see the 2026-12-18 performance notes). */
+      [class$='_root'][data-endfield-watermark-host] {
         isolation: isolate;
         position: relative;
       }
@@ -437,9 +440,10 @@
          stacking context and paints below the frame's own opaque background —
          i.e. it never shows, which is exactly what the old body-level fallback
          did. The frame is already position:relative (see the contour notes), so
-         isolation alone is enough here. The :has() guard keeps the frame's
-         stacking behaviour stock whenever the mark is not mounted in it. */
-      [class*='_frame']:has(> [data-endfield-watermark]) {
+         isolation alone is enough here. The watermark JS marks the host frame
+         with data-endfield-watermark-host, keeping the frame's stacking
+         behaviour stock whenever the mark is not mounted in it. */
+      [class*='_frame'][data-endfield-watermark-host] {
         isolation: isolate;
       }
       /* The mark sits behind text, so it must never intercept selection or clicks. */
@@ -525,7 +529,7 @@
          Clearing them is safe and colour-neutral: the frame itself still supplies
          bg-base underneath, so the composited result is unchanged except that the
          contour is now visible through it. */
-      [class*='_frame']:has(> [data-endfield-contour]) {
+      [data-endfield-contour-host] {
         background: transparent !important;
       }
       /* WHY _centerCol / _rightbarCol and not a bare [class$='_root']: the current
@@ -546,14 +550,14 @@
          element that needs clearing is now the column, not a descendant. Left
          as-is, the right panel painted an opaque bg-base straight over the
          contour sheet whenever it was open. */
-      [class*='_frame']:has(> [data-endfield-contour]) [class$='_centerCol'] [class$='_root'],
-      [class*='_frame']:has(> [data-endfield-contour]) [class$='_rightbarCol'] {
+      [data-endfield-contour-host] [class$='_centerCol'] [class$='_root'],
+      [data-endfield-contour-host] [class$='_rightbarCol'] {
         background: transparent !important;
       }
       /* The sidebar reads --dsw-specific-sidebar-fill, which this theme sets to the
          SAME value as --dsw-alias-bg-base, so clearing it shifts no colour and
          simply lets the sheet run behind the sidebar as one continuous field. */
-      [class*='_frame']:has(> [data-endfield-contour]) [class$='_sidebarCol'] {
+      [data-endfield-contour-host] [class$='_sidebarCol'] {
         background: transparent !important;
       }
       /* Composer seat (issue #36). The app veils the region behind the input so
@@ -588,7 +592,7 @@
          phase, so the hero page carried a veil the app never draws. Matching the
          app's own two phases means the theme only ever overrides a background the
          app actually set. */
-      [class*='_frame']:has(> [data-endfield-contour]) :is([data-phase='active'], [data-content-phase='active']) [class$='_composerSeat'] {
+      [data-endfield-contour-host] :is([data-phase='active'], [data-content-phase='active']) [class$='_composerSeat'] {
         background: transparent !important;
       }
       /* Session-list bottom fade (issue #36). @deepseek-ai/dsh-client-ui-workspace
@@ -611,7 +615,7 @@
          this theme's stated priority for the sidebar (see the sidebarCol rule
          above); preferring list-overflow legibility instead means reverting this
          one rule and accepting the belt. */
-      [class*='_frame']:has(> [data-endfield-contour]) [class$='_sidebarCol'] [class$='_fade'] {
+      [data-endfield-contour-host] [class$='_sidebarCol'] [class$='_fade'] {
         background: transparent !important;
       }
       /* Windows title bar (issue #36). Two opaque layers stack over the top 40px on
@@ -627,7 +631,7 @@
               setTitleBarOverlay(). That overlay is drawn by the OS above the web
               content, so no page-level rule can uncover the sheet through it.
          Page side first: */
-      [class*='_frame']:has(> [data-endfield-contour])::before {
+      [data-endfield-contour-host]::before {
         background: transparent !important;
       }
       /* Native side. The probe's declaration is inline and carries no !important,
@@ -639,10 +643,12 @@
          colour, so a transparent symbol colour would erase the window buttons.
          Only the background is overridden here, which keeps their contrast.
 
-         WHY html:has() AND NOT the frame anchor used elsewhere: the probe is a
-         child of <body>, outside the app frame, so no frame-anchored gate can
-         reach it. The gate keys off the contour layer this theme mounts, so with
-         the feature off nothing matches and the probe is left exactly as written.
+         WHY html[data-endfield-contour-on] AND NOT the frame anchor used
+         elsewhere: the probe is a child of <body>, outside the app frame, so no
+         frame-anchored gate can reach it. The contour JS sets that attribute on
+         <html> while its layer is mounted (it replaced a :has selector), so
+         with the feature off nothing matches and the probe is left exactly as
+         written.
 
          WHAT IS NOT PROVEN HERE: the probe is matched through its inline style TEXT
          (style*='--dsw-specific-sidebar-fill'), and that match is locked against
@@ -651,7 +657,7 @@
          stops matching, the fallback is to report the opaque bg-base colour instead
          (uniform strip, contour not visible through it), never a half-transparent
          strip. */
-      html:has([data-endfield-contour]) body > span[style*='--dsw-specific-sidebar-fill'] {
+      html[data-endfield-contour-on] body > span[style*='--dsw-specific-sidebar-fill'] {
         background-color: transparent !important;
       }
       /* ---------- 背景底色（06 调整 › 背景底色） ----------
@@ -688,10 +694,10 @@
 
          IT MUST COVER, NEVER LETTERBOX: object-fit: cover crops the 1568x882 clip
          to whatever the viewport is, so no aspect ratio can produce a black bar. */
-      [class*='_frame']:has(> [data-endfield-video]) {
+      [data-endfield-video-host] {
         background: transparent !important;
       }
-      [class*='_frame']:has(> [data-endfield-video])::before {
+      [data-endfield-video-host]::before {
         background: transparent !important;
       }
       /* 0.2.x does not only paint the frame: the layout CSS puts
@@ -700,25 +706,74 @@
          exactly the regression where the video showed only in the sidebar.
          Clearing them is the same contract the contour sheet relies on, made
          explicit here because a background film must be under every surface. */
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_centerCol'],
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_bottomRow'] {
+      [data-endfield-video-host] [class$='_centerCol'],
+      [data-endfield-video-host] [class$='_bottomRow'] {
         background: transparent !important;
       }
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_centerCol'] [class$='_root'],
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_rightbarCol'],
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_sidebarCol'] {
+      [data-endfield-video-host] [class$='_centerCol'] [class$='_root'],
+      [data-endfield-video-host] [class$='_rightbarCol'],
+      [data-endfield-video-host] [class$='_sidebarCol'] {
         background: transparent !important;
       }
-      [class*='_frame']:has(> [data-endfield-video]) [class$='_sidebarCol'] [class$='_fade'] {
+      [data-endfield-video-host] [class$='_sidebarCol'] [class$='_fade'] {
         background: transparent !important;
       }
-      [class*='_frame']:has(> [data-endfield-video]) :is([data-phase='active'], [data-content-phase='active']) [class$='_composerSeat'] {
+      /* First-level panel + video (v1.2.40): the layer stays mounted and keeps
+         playing (no remount/replay), and the sidebar keeps showing the footage —
+         but the non-sidebar content areas get the host paper back so the
+         first-level interface is solid. JS writes data-endfield-video-panel on
+         <html> only while a [data-global-panel] is active AND the video wrap is
+         mounted (removed on destroy); these selectors are more specific than
+         the transparent clears above and come later, so they win under
+         video-host gating. Restores:
+           - _centerCol (and therefore the plugin/schedule mainPanel page area;
+             also restores Windows' rounded top-left corner and paper colour);
+           - _rightbarCol and _bottomRow (if a right sidebar is open on a global
+             panel, or a bottom seat is present, those stay solid too);
+           - Windows caption strip: host paints frame::before with sidebar-fill
+             and theme clears it under video; restore that fill so the caption
+             strip is solid and only the left sidebar content area shows video
+             (the OS titlebar probe stays transparent, its symbols keep their
+             colour and the page-painted solid strip shows through instead).
+         Left sidebar column/root/fade stay transparent (see rules above), so
+         the video is visible there. No has-selectors — the marker is written by 24-video-bg.js. */
+      html[data-endfield-video-panel] [class$='_centerCol'] {
+        background: var(--dsw-alias-bg-base) !important;
+      }
+      html[data-endfield-video-panel] [class$='_rightbarCol'],
+      html[data-endfield-video-panel] [class$='_bottomRow'] {
+        background: var(--dsw-alias-bg-base) !important;
+      }
+      html[data-endfield-video-panel] [data-endfield-video-host]::before {
+        background: var(--dsw-specific-sidebar-fill) !important;
+      }
+      /* Windows/Linux sidebar root (v1.2.39): ui-sidebar paints its own
+         background: var(--dsw-specific-sidebar-fill) on SidebarRoot.module.css .root.
+         Only the host's [data-platform='darwin'] .root rule makes it
+         transparent (macOS native vibrancy); on Windows it doesn't exist, so even
+         though the layout column above is already cleared, the inner root paints an
+         opaque sidebar-fill across the whole sidebar. The video layer is z-index:-1
+         (below every in-flow node — required so it never covers app icons), so that
+         fill hides the footage across the sidebar. (The contour sheet is z-index:0,
+         above in-flow backgrounds, which is why contour does not need this clear.)
+         Clear only the slot's DIRECT root while the video host exists; nested *_root
+         components inside the sidebar keep their own backgrounds. Anchors: the
+         ui-sidebar slot's data-slot="sidebar" (display:contents) and the _root
+         SUBSTRING. Why substring, not suffix: SidebarRoot appends state classes to
+         its root (collapsed / fading / railIn / quietBars), so [class$='_root'] stopped
+         matching the moment the sidebar was collapsed — the direct-child slot anchor
+         is what makes the substring safe here. No hash names and no has-selectors. */
+      [data-endfield-video-host] [class$='_sidebarCol'] [data-slot='sidebar'] > [class*='_root'],
+      [data-endfield-video-host] [class$='_sidebarCol'] > [class*='_root'] {
+        background: transparent !important;
+      }
+      [data-endfield-video-host] :is([data-phase='active'], [data-content-phase='active']) [class$='_composerSeat'] {
         background: transparent !important;
       }
       /* Windows title-bar probe: the shell paints its own overlay above the page,
          so the probe element has to report a transparent background for the
          footage to reach the top edge (same mechanism as the contour sheet). */
-      html:has([data-endfield-video]) body > span[style*='--dsw-specific-sidebar-fill'] {
+      html[data-endfield-video-on] body > span[style*='--dsw-specific-sidebar-fill'] {
         background-color: transparent !important;
       }
       /* The frame is the stacking context the video lives in. Its opaque fills are
@@ -730,7 +785,7 @@
          (0) only sits below non-positioned content by DOM order, and real-GPU
          compositing can reorder that. Negative z-index + isolation makes the
          order explicit and untouchable by compositor promotion. */
-      [class*='_frame']:has(> [data-endfield-video]) {
+      [data-endfield-video-host] {
         isolation: isolate;
       }
       [data-endfield-video] {
@@ -780,6 +835,56 @@
          20% 的纱变成另一种色。filter 作用在 <video> 上，不影响外面的任何东西。 */
       body[data-ds-dark-theme] [data-endfield-video-clip] {
         filter: invert(1);
+      }
+      /* ================= 会话底部渐变模糊（01 主题 › 底部渐变模糊，默认关闭） =================
+         Opt-in switch (html[data-endfield-bottom-blur], written by 18-bottom-blur.js from
+         prefs bottomBlur='1'; default '0' so low-power machines keep the plain fast page).
+         Draws a real backdrop-filter layer behind the composer seat — the input card plus
+         the 「x 轮 x 步 / token/s」 dock below it — and fades its strength from 0 at the
+         top to full toward the bottom edge:
+           - ::before on [data-composer-seat] (sticky / absolute at the bottom, z-index 9),
+             absolute left/right/bottom 0, height calc(100% + 64px), z-index -1 inside the
+             seat's own stacking context → above conversation content, below the card/dock;
+           - backdrop-filter: blur(16px) masked by transparent→black vertical gradient, so
+             the blur grows stronger downward (and extends 64px above the seat as a lead-in);
+           - the host's own opaque composerSeat paper gradient (transparent 0 → bg-base 36px)
+             is cleared while the feature is on, otherwise in plain non-video mode that fill
+             would hide the blur; with video/contour/backdrop the seat was already transparent.
+         Gated on the active conversation phase only (data-phase / data-content-phase =
+         "active"), so the hero page and first-level panels are untouched. The selector is
+         specific enough to beat the host's .root[data-phase='active'] ... .composerSeat
+         gradient and the theme's own video/contour/backdrop clear rules; no has-selectors.
+         The layer itself holds no colour — only blur (theme background / video still show
+         through, softened) — so it works on every palette, light/dark and video/contour. */
+      html[data-endfield-bottom-blur] :is([data-phase='active'], [data-content-phase='active']) [class$='_composerSeat'] {
+        background: transparent !important;
+      }
+      html[data-endfield-bottom-blur] :is([data-phase='active'], [data-content-phase='active']) [data-composer-seat]::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(100% + 64px);
+        z-index: -1;
+        pointer-events: none;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 40%, #000 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 40%, #000 100%);
+      }
+      /* ---------- 展开的「思考过程」sticky toggle row: don't paint bg-base over a background layer ----------
+         DSH 0.3.0-rc.5 ReasoningRow.module.css makes the open row's header sticky and paints
+         background: var(--dsw-alias-bg-base) on [data-disclosure-header]. In plain mode that matches
+         the conversation paper, so it is invisible; with video / contour / tuned 背景底色 the
+         conversation column is transparent over that layer, so this strip shows as a solid black
+         (dark) or white (light) bar behind 思考过程. Clear it only while one of those backgrounds is
+         active; plain mode keeps the host fill for its scroll-cover behavior. Scoped to the reasoning
+         root (data-variant='think' + data-expanded) so other DisclosureRows are untouched. */
+      html[data-endfield-video-on] [data-variant='think'][data-expanded] [data-open] [data-disclosure-header],
+      html[data-endfield-contour-on] [data-variant='think'][data-expanded] [data-open] [data-disclosure-header],
+      body[data-endfield-backdrop] [data-variant='think'][data-expanded] [data-open] [data-disclosure-header] {
+        background: transparent !important;
       }
       /* Optional bounded frost. No full-window blur, nested filters or animation. */
       body[data-endfield-glass] {
@@ -854,9 +959,19 @@
       [data-composer-card] {
         --dsw-elevation-stroke-color: transparent !important;
       }
+      /* ---------- Text selection follows the 微调「表格悬浮」role at 2× weight (v1.2.43) ----------
+         Colour is still the tableHover colour, but selection opacity = min(100, tableHover.alpha
+         × 2), computed by syncTune (17-tune.js) into --edge-selection-bg; the fixed 2× is a
+         design weight, not a user setting. WHY: the table-hover rule paints the translucent
+         wash on the row AND every descendant (tr:hover, tr:hover *), so those layers compound
+         (10% row + 10% cell ≈ 19% effective), whereas ::selection paints its colour once; the
+         same alpha therefore looked much paler. Untouched installs (tableHover hex '' / alpha
+         15) fall back to the old table default scaled: accent 30% over bg-base. Custom colour
+         or alpha on 表格悬浮 moves both table hover and selection; the 2× share caps at 100%.
+         Text is label-primary (not fixed black) so the wash stays readable. */
       ::selection {
-        color: #000;
-        background: var(--edge-signal, var(--edge-accent));
+        color: var(--dsw-alias-label-primary);
+        background: var(--edge-selection-bg, color-mix(in srgb, var(--edge-accent) 30%, var(--dsw-alias-bg-base)));
       }
       /* Square corners (default): zero EVERY classed element, then restore circles/pills below.
          body.theme-endfield-round disables all of this and restores app-native rounding. */
@@ -1401,7 +1516,7 @@
          the only declaration that could plausibly change a visible pixel
          elsewhere, and everything it could un-transform is behind the band's
          own full-viewport mask for exactly as long as the panel exists. */
-      body:has([data-approval-key]) :is(
+      body[data-endfield-approval-open] :is(
         [data-composer-seat],
         [class$='_composerSeat'],
         [data-conversation-scroll],
@@ -1590,13 +1705,16 @@
          and the band stays the bright paper in the dark palette too. Scoping is exact: every rule
          hangs under [role='dialog'][class*='_confirmation'], and the one
          rule that must reach the shared root (its 24px side padding would
-         strand the band short of the screen edges) addresses it through
-         :has() so plain modals elsewhere keep the app's compact card.
+         strand the band short of the screen edges) addresses it through an
+         explicit data-endfield-confirmation-layer marker that JS sets on the
+         [role='presentation'] parent while a risk-confirmation dialog is open,
+         so plain modals elsewhere keep the app's compact card. (It used to be a
+         :has selector; that family was removed for performance.)
          This module's class names put the semantic word in the MIDDLE
          (_header_o6lrb_71), unlike the suffix form used above, so the child
          hooks are [class*='_word'] substrings — still hash-free and still
          pinned by test/selector-guard.test.js. */
-      body:not([data-endfield-approval='native']) [role='presentation']:has(> [role='dialog'][class*='_confirmation']) {
+      body:not([data-endfield-approval='native']) [data-endfield-confirmation-layer] {
         padding: 0 !important;
       }
       body:not([data-endfield-approval='native']) [role='dialog'][class*='_confirmation'] {
@@ -1717,7 +1835,7 @@
          root only (the mask element itself is hash-named; the only hash-free
          mark it carries is aria-hidden) — every other modal keeps the app's
          own dim, and the light palette is untouched. */
-      body:not([data-endfield-approval='native'])[data-ds-dark-theme] [role='presentation']:has(> [role='dialog'][class*='_confirmation']) > [aria-hidden='true']::after {
+      body:not([data-endfield-approval='native'])[data-ds-dark-theme] [data-endfield-confirmation-layer] > [aria-hidden='true']::after {
         background: rgba(0, 0, 0, 0.8) !important;
       }
       body:not([data-endfield-approval='native']) [role='dialog'][class*='_confirmation'] [class*='_header'] {
@@ -1915,6 +2033,13 @@
       [class*='table' i] td {
         border-bottom-color: var(--edge-line) !important;
       }
+      /* v1.2.37: the wash now comes from the dedicated 微调「表格悬浮」role
+         (--edge-table-hover, written by syncTune 17-tune.js). The var() fallback
+         is the exact old behavior (accent at 15% over bg-base) so an untouched
+         install looks identical; the role can change the strength (alpha) or
+         pick a custom colour without touching 强调色. (v1.2.43: ::selection gets
+         the same colour at 2× alpha — --edge-selection-bg — because these row and
+         descendant layers compound while a selection is painted once.) */
       tbody tr:hover,
       tbody tr:hover *,
       [class*='table' i] tbody tr:hover,
@@ -1922,9 +2047,8 @@
       [class*='tableScroll' i] tbody tr:hover,
       [class*='tableScroll' i] tbody tr:hover * {
         color: var(--dsw-alias-label-primary) !important;
-        background: color-mix(in srgb, var(--edge-accent) 15%, var(--dsw-alias-bg-base)) !important;
+        background: var(--edge-table-hover, color-mix(in srgb, var(--edge-accent) 15%, var(--dsw-alias-bg-base))) !important;
       }
-      /* Text selection keeps the full accent, visibly distinct from row hover. */
       /* ---------- New session button (sidebar) ---------- */
       [class$='_newSession'] {
         color: #000 !important;
@@ -1984,6 +2108,39 @@
         color: #000 !important;
         background: var(--edge-accent) !important;
       }
+      /* ---------- Composer model trigger: no focus ring while the menu opens/closes ----------
+         The DSH 0.3.0-rc.5 ModelSelect owns its focus feedback:
+           .trigger:focus-visible:not([data-selection-focus]) { box-shadow: 0 0 0 2px
+             var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)) }
+         and it sets data-selection-focus after choosing a model to suppress that ring.
+         On open/close from the keyboard (Enter to open, Esc / dismiss returns focus to
+         the trigger in a microtask; also after selecting a model) :focus-visible is
+         true, and the trigger showed TWO strokes:
+           1) the theme's global 2px blue :focus-visible outline (plugin layer) — it
+              also ignored data-selection-focus, so the ring survived the selection;
+           2) the host trigger's 2px box-shadow (host layer), whose colour falls back
+              to --dsw-alias-state-business-primary, which the theme maps to the
+              accent/ink → a yellow ring in dark mode, ink in light.
+         The ask was to delete this stroke. Both are neutralised here in plugin CSS
+         (no host file changed): outline + box-shadow off on the composer model
+         trigger only, and its --dsw-focus-ring-color resolved to transparent for the
+         host rule. Other composer buttons keep the theme keyboard ring (control
+         assertion in test/model-menu.test.js). Semantic anchors: the trigger class
+         suffix + aria-haspopup=menu (the permission chip has no aria-haspopup; the
+         context meter uses aria-haspopup=dialog). Trade-off, stated explicitly: this
+         trigger no longer shows a keyboard focus indicator. */
+      /* Specificity note: the global :focus-visible rule above is (0,4,3) because
+         each :not() adds its argument's specificity (three type + three attr).
+         The html/body/button/[aria-expanded] additions here take this rule to
+         (0,5,3) for the focused state, so it wins on both layers without !important
+         escalation beyond the properties below. */
+      html body [data-composer-card] button[class$='_trigger'][aria-haspopup='menu'][aria-expanded],
+      html body [data-composer-card] button[class$='_trigger'][aria-haspopup='menu'][aria-expanded]:focus,
+      html body [data-composer-card] button[class$='_trigger'][aria-haspopup='menu'][aria-expanded]:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+        --dsw-focus-ring-color: transparent !important;
+      }
       /* ---------- Agent-preset header chip: accent fill, stock geometry ---------- */
       /* Hash-free scope for the old .SVAs4q_label: the chip is the preset label the
          agent-preset plugin registers into the "conversation.session.header.actions"
@@ -2014,16 +2171,16 @@
          carrying an icon. The jobs rows render text-only _label spans and the
          schedule module declares no _label local at all, so the scope still does
          exactly what it exists for. */
-      [class$='_centerCol'] [class$='_header'] [class$='_headerActions'] [class*='_label']:has(> svg) {
+      [data-endfield-preset-chip] {
         color: #000 !important;
         background: var(--edge-accent) !important;
         padding: 0 12px !important;
       }
-      body:not(.theme-endfield-round) [class$='_centerCol'] [class$='_header'] [class$='_headerActions'] [class*='_label']:has(> svg) {
+      body:not(.theme-endfield-round) [data-endfield-preset-chip] {
         border-radius: 0 !important;
       }
-      [class$='_centerCol'] [class$='_header'] [class$='_headerActions'] [class*='_label']:has(> svg) svg,
-      [class$='_centerCol'] [class$='_header'] [class$='_headerActions'] [class*='_label']:has(> svg) [class*='_icon'] {
+      [data-endfield-preset-chip] svg,
+      [data-endfield-preset-chip] [class*='_icon'] {
         opacity: 1 !important;
         color: #000 !important;
       }
@@ -2363,13 +2520,25 @@
       }
       /* ================= dark mode: selected rows = solid signal-yellow + black text ================= */
       /* The translucent yellow wash makes white text look muddy olive; the reference
-         inverts to black-on-signal-yellow, so selected rows get the full inversion. */
-      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]) {
+         inverts to black-on-signal-yellow, so selected rows get the full inversion.
+
+         EXCEPT model-select rows (DSH 0.3.0-rc.5): the current model option carries
+         '_selected' ('htuFrW_selected') purely to mean "this is the value in use" —
+         the app's own rule is '.selected { background: transparent }', with the
+         hover/keyboard wash coming from '_optionActive'. This broad rule painted
+         that row solid accent + black text, and its badge rule also matched the
+         '_badgedName' wrapper (the substring '_badge') → the model name and the
+         1214 badge went accent-on-ink inside a solid-yellow row. That is the
+         "selected DeepSeek-V4.1-Flash 1214 is wrongly highlighted" report.
+         Exclude '_modelOption' (and '_badgedName' from the badge rule, like the
+         hover rules above); real selected rows (ask_user options, sidebar rows,
+         the control '.Sx_selected' in test/model-menu.test.js) keep the inversion. */
+      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]):not([class*='_modelOption']) {
         color: #000 !important;
         background: var(--edge-accent) !important;
         border-color: var(--edge-accent) !important;
       }
-      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]) *:not(svg):not(path) {
+      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]):not([class*='_modelOption']) *:not(svg):not(path) {
         color: #000 !important;
       }
       /* ================= ask_user_question option chips ================= */
@@ -2391,7 +2560,7 @@
       }
       /* On a selected row the row itself is already solid signal yellow, so the chip
          inverts to keep its edge instead of dissolving into the row. */
-      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]) [class*='badge' i] {
+      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]):not([class*='_modelOption']) [class*='badge' i]:not([class*='_badgedName' i]):not([data-model-id] *) {
         color: var(--edge-accent) !important;
         background: #101110 !important;
       }
@@ -2402,7 +2571,7 @@
             near-black: measured 1.25:1, i.e. the numbering vanished on the selected
             row. Wash the chip rather than filling it, so the digit reads on yellow
             and the chip still looks like a chip. */
-      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]) [class*='number' i] {
+      body[data-ds-dark-theme] [class*='selected' i]:not([class*='unselected' i]):not([class*='_modelOption']) [class*='number' i] {
         color: #101110 !important;
         background: rgba(16, 17, 16, 0.16) !important;
       }

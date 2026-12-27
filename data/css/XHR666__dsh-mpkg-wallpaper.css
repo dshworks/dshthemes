@@ -1,5 +1,5 @@
 /* XHR666/dsh-mpkg-wallpaper — lib/client.js
-   fetched 2026-12-19 from https://raw.githubusercontent.com/XHR666/dsh-mpkg-wallpaper/main/lib/client.js
+   fetched 2026-12-27 from https://raw.githubusercontent.com/XHR666/dsh-mpkg-wallpaper/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 body[data-mpw-theme] .pI_x6G_sidebarCol {
 	background-color: color-mix(in srgb, var(--mpw-theme-color) 30%, transparent) !important;
@@ -426,7 +426,11 @@ html body[data-mpw-float]:not([data-mpw-rightbar-parked]:not(:has([data-sidebar-
 	top: 0 !important; bottom: 0 !important; right: 0 !important;
 	margin: 0 !important; border-radius: 0 !important; border: none !important; box-shadow: none !important;
 }
+html body[data-mpw-float]:not([data-mpw-rightbar-parked]:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"]))) [data-sidebar-right-panel] [data-dockkit-strip] {
+	margin: 0 !important; border-radius: 0 !important; border: none !important; box-shadow: none !important;
+}
 html body[data-mpw-float]:not([data-mpw-rightbar-parked]:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"]))) [data-sidebar-right-panel="push"] {
+	box-sizing: border-box !important;
 	top: 10px !important;
 	bottom: 10px !important;
 	right: 10px !important;
@@ -440,7 +444,7 @@ html body[data-mpw-float]:not([data-mpw-rightbar-parked]:not(:has([data-sidebar-
 	   不参与滚动内容布局、不撑 scrollHeight ⇒ 磨砂恒覆盖可视区（v8"磨砂只盖首屏"的根除）。
 	   A/B 实测：sticky 伪元素参与滚动布局（垫高/撑 scrollHeight/固定边界）破坏滚动，
 	   禁止再走 sticky 路线。 */
-	overflow: hidden !important;
+	overflow: clip !important;
 	box-shadow: var(--mpw-float-shadow, 0 6px 24px rgba(0,0,0,0.12));
 }
 /* ⭐(2026-11-03 第三轮 §2③ A/B 二次定案) pane/strip 拆分：pane = **内层滚动容器**
@@ -1006,7 +1010,7 @@ html body[data-mpw-rightbar-parked]:not(:has([data-sidebar-right-session]:not([h
 /* 2026-11-05 用户：右栏收起后仍残留一层悬浮边框。宿主收起后 frame 带 data-rightbar-collapsed，
    但浮窗外层是 absolute（不占列宽）且 opacity 仍为 1 ⇒ 边框/阴影留在原地。
    收起态直接隐藏整块右栏面板；展开时宿主会摘掉该属性。 */
-html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])) [data-rightbar-collapsed="true"] [data-sidebar-right-panel] {
+html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])) [data-rightbar-collapsed="true"]:not([data-animating]) [data-sidebar-right-panel] {
 	opacity: 0 !important;
 	visibility: hidden !important;
 	pointer-events: none !important;
@@ -1016,8 +1020,8 @@ html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-righ
 /* 2026-11-06 用户：右栏收起首帧宿主还没打 data-rightbar-collapsed 时，浮窗外层仍会
    带边框/阴影留在原地。这里不再等宿主状态：只要页面没有 open，就先隐藏边框/阴影
    （opening 首帧短暂无边框，可接受；closed 首帧不再有描边）。 */
-html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])) [data-sidebar-right-panel],
-html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])) [data-sidebar-right-float-host] {
+html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])):not(:has([data-animating] [data-sidebar-right-panel="push"])) [data-sidebar-right-panel],
+html body:not(:has([data-sidebar-right-session]:not([hidden]) [data-sidebar-right-open="true"])):not(:has([data-animating] [data-sidebar-right-panel="push"])) [data-sidebar-right-float-host] {
 	border-color: transparent !important;
 	box-shadow: none !important;
 }
@@ -1043,7 +1047,8 @@ html body[data-mpw-sblur-off] [data-dockkit-strip] {
 html body[data-mpw-sblur-off] [class*="sidebarCol"]::before,
 html body[data-mpw-sblur-off] [data-dockkit-pane]::before,
 html body[data-mpw-sblur-off] [data-dockkit-strip]::before,
-html body[data-mpw-sblur-off] [data-mpw-rs-surface]::before {
+html body[data-mpw-sblur-off] [data-mpw-rs-surface]::before,
+html body[data-mpw-sblur-off] [data-sidebar-right-panel="push"]::before {
 	-webkit-backdrop-filter: none !important;
 	backdrop-filter: none !important;
 }
@@ -1083,7 +1088,9 @@ html body[data-ds-dark-theme]:not([data-mpw-sblur-off]) [class*="sidebarCol"]:no
 html body[data-ds-dark-theme][data-mpw-rsblur="on"] [data-mpw-rs-surface],
 html body[data-ds-dark-theme][data-mpw-rsblur="on"] [data-mpw-rs-surface][data-dockkit-pane],
 html body[data-ds-dark-theme][data-mpw-rsblur="on"] [data-mpw-rs-surface][data-dockkit-strip],
-html body[data-ds-dark-theme][data-mpw-rsblur="on"] [data-mpw-rs-surface][data-dockkit-surface] {
+html body[data-ds-dark-theme][data-mpw-rsblur="on"] [data-mpw-rs-surface][data-dockkit-surface],
+html body[data-ds-dark-theme]:not([data-mpw-rsblur="off"]) [data-animating] [data-sidebar-right-panel="push"],
+html body[data-ds-dark-theme]:not([data-mpw-rsblur="off"]) [data-sidebar-right-panel="push"][data-sidebar-right-open="true"] {
 	background-color: var(--mpw-surface-rs-dock-dark) !important;
 	color: var(--dsw-alias-label-primary, var(--dsw-alias-text-primary, inherit));
 }
@@ -1192,6 +1199,51 @@ header [class*="_dropdown"]:not([class*="Anchor"]):not([class*="anchor"]) {
 }
 /* ②(#2) 标题栏不再抬高到设置之上（原 30 > 设置的 20 → 标题栏盖住设置） */
 header[class*="_header_"], header.wSkVaW_header { z-index: 5; }
+	overflow: clip !important;
+}
+/* Synchronize rightbar outer push card with host .pI_x6G_frame grid-template-columns transition
+   (0.3s cubic-bezier(.4,0,.2,1)). Exclude floating dockkit windows and settle at transform: none
+   when open so position: fixed descendants are never trapped. */
+html body [data-sidebar-right-panel="push"]:not(:has([data-dockkit-float])) {
+	transform: translateX(var(--dsh-sidebar-right-panel-width, 100%));
+	visibility: hidden;
+	transition: transform var(--ds-transition-duration-slow, 0.3s) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)), visibility 0s linear var(--ds-transition-duration-slow, 0.3s);
+}
+html body[data-mpw-float] [data-sidebar-right-panel="push"]:not(:has([data-dockkit-float])) {
+	transform: translateX(calc(var(--dsh-sidebar-right-panel-width, 100%) + 10px));
+}
+html body [data-sidebar-right-panel="push"][data-sidebar-right-open="true"]:not([data-sidebar-right-opening]):not(:has([data-dockkit-float])) {
+	transform: none;
+	visibility: visible;
+	transition: transform var(--ds-transition-duration-slow, 0.3s) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
+}
+html body [data-sidebar-right-panel="push"][data-sidebar-right-opening]:not(:has([data-dockkit-float])) {
+	transform: translateX(var(--dsh-sidebar-right-panel-width, 100%));
+	visibility: visible;
+	transition: none !important;
+}
+html body[data-mpw-float] [data-sidebar-right-panel="push"][data-sidebar-right-opening]:not(:has([data-dockkit-float])) {
+	transform: translateX(calc(var(--dsh-sidebar-right-panel-width, 100%) + 10px));
+}
+html body [data-sidebar-right-panel="push"]:not(:has([data-dockkit-float])) [data-dockkit-host="dock"],
+html body [data-sidebar-right-panel="push"]:not(:has([data-dockkit-float])) [data-dockkit-empty],
+html body [data-sidebar-right-panel="push"]:not(:has([data-dockkit-float])) [data-dockkit-divider] {
+	transform: none !important;
+	transition: none !important;
+	visibility: inherit !important;
+}
+html body [data-rightbar-instant] [data-sidebar-right-panel="push"],
+html body [data-dragging] [data-sidebar-right-panel="push"],
+html body[data-dsh-sidebar-dragging] [data-sidebar-right-panel="push"] {
+	transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	html body [data-sidebar-right-panel="push"] {
+		transition: none !important;
+	}
+}
+
+html body[data-ds-dark-theme][data-mpw-float] [data-sidebar-right-panel] {
 	border-color: rgba(148,180,220,0.34) !important;
 }
 
@@ -1457,9 +1509,9 @@ body[data-ds-dark-theme] [data-mpw-lg-css]:not([class*="sidebarCol"]):not(header
 
 /* ── 圆角 token 家族 + 连续曲率档位（2026-11-02 任务②③）──
    --mpw-r-lg/md/sm = 我们自己圆角的三档半径（16/10/6px，取自现役最高频值；引用 token 的
-   规则逐值等于旧字面量 ⇒ 观感零变化）。--mpw-corner-shape = 连续曲率档位（superellipse 超椭圆；注意 corner-shape 的合法取值只有 round|scoop|bevel|notch|square|superellipse()，"squircle" 不是合法关键字），
+   规则逐值等于旧字面量 ⇒ 观感零变化）。--mpw-corner-shape = 连续曲率档位（对齐宿主 --dsw-corner-shape: superellipse(1.5)；旧 superellipse(4) 在 Chromium 148 下曲率接近方角，且未显式 opt-out 的胶囊/正圆会被全局 superellipse(1.5) 削方），
    曲率连续，与 border-radius 圆弧在直边相切处曲率突跳相对），只在 @supports
-   (corner-shape: squircle) 内被消费 ⇒ 不支持的环境一条都不生成，观感维持现状。
+   (corner-shape: superellipse(1.5)) 内被消费 ⇒ 不支持的环境一条都不生成，观感维持现状。
    为什么单独成块不并进 emitSurfaceTokens：那块的 tok() 表被 token-namespace 判据按
    "四表面色/磨砂"枚举，半径族不是表面档；本块只含 --mpw-* 自有 token（scope-guard 放行）。
    内外同心契约（任务③）：容器定义 --mpw-r-outer/--mpw-gap（padding 也读 gap），
@@ -1469,29 +1521,40 @@ body {
 	--mpw-r-lg: 16px;
 	--mpw-r-md: 10px;
 	--mpw-r-sm: 6px;
-	--mpw-corner-shape: superellipse(4);
+	--mpw-corner-shape: superellipse(1.5);
 }
 /* ── 连续圆角（squircle）应用面（2026-11-02 任务②）──
    corner-shape 让 border-radius 的圆弧变成超椭圆（曲率连续，Apple 风格），半径大小不变。
-   只列我们自己的圆角矩形面；胶囊/正圆（999px / 50% / 开关轨道）不在此列——squircle 会把
-   正圆改形，它们保持 round。不支持 corner-shape 的环境整块不生成 ⇒ 观感维持现状（宿主
+   只列我们自己的圆角矩形面；胶囊/正圆（999px / 50% / 开关轨道 / presetChip）显式声明 corner-shape: round，
+   抵消宿主 DSH 0.3.0 全局 * { corner-shape: superellipse(1.5) } 对正圆与胶囊端点的改形。不支持 corner-shape 的环境整块不生成 ⇒ 观感维持现状（宿主
    自身已用 corner-shape:round，目标运行时为新 Chromium ⇒ 实际会命中本块）。
    红线自查：corner-shape 不产生 containing block / 不属于 transform|filter 家族，
    四类面（标题栏/输入卡/侧栏/右栏）加它不违反"fixed 后代容器"红线（无 clip-path/mask 回退层，
    见 tools/corner-continuity-test.mjs A6）。已知小限制：border-radius:inherit 的磨砂
    ::before/::after 伪元素继承半径但不继承 corner-shape（该属性不被继承），两种曲线都在
    同一角方块内，肉眼不可辨。 */
-@supports (corner-shape: superellipse(4)) {
+@supports (corner-shape: superellipse(1.5)) {
 	.mpw_tabBar, .mpw_tab, .mpw_scanSel, .mpw_scanSelThumb, .mpw_scanCell, .mpw_scanThumb,
 	.mpw_input, .mpw_numInput, .mpw_selectMenu, .mpw_selectOpt, .mpw_button, .mpw_fileBtn, .mpw_reset,
 	.mpw_updBadge, .mpw_thumb, .mpw_wallThumb, .mpw_props, .mpw_prop.mpw_rowActive, .mpw_propInput,
-	.mpw_tag, .mpw_glassHost, .mpw_busy, .mpw_section, .mpw_colorSwatch, .mpw_presetChip, .mpw_presetBtn,
+	.mpw_tag, .mpw_glassHost, .mpw_busy, .mpw_section, .mpw_colorSwatch, .mpw_presetBtn,
 	.mpw_liquidGroup, .mpw_liquidSlider, .mpw_dialog,
 	.mpw-bgWrap .mpw-webInteractExit, .mpw-bgWrap .mpw-webInteractBtn {
 		corner-shape: var(--mpw-corner-shape);
 	}
+	/* Capsule switches and circular controls opt out of universal superellipse(1.5) so tracks/knobs/chips stay round. */
+	.mpw_switch, .mpw_switch::after, .mpw_switch.mpw_new, .mpw_switch.mpw_new::after,
+	.mpw_presetChip, .mpw_presetSwatch, .mpw_presetX,
+	.mpw_scanCellApplied::after, .mpw_busyBar, .mpw_busyFill {
+		corner-shape: round;
+	}
 	/* 悬浮外壳三面（半径 = --mpw-side-radius 令牌）：悬浮卡片的连续圆角 */
 	body[data-mpw-float] header.wSkVaW_header,
+	body[data-mpw-float] [data-plugin-panel] [data-plugin-bar][data-natural]::before,
+	body[data-mpw-float] [data-dsh-market-root]:not([data-dsh-market-plugins-tab="true"]) > [class$="_head"],
+	body[data-mpw-float] [data-dsh-market-root]:not([data-dsh-market-plugins-tab="true"]) [class*="stickyHead"],
+	body[data-mpw-float] [data-testid="task-manager-page"] [class*="pageHeading"],
+	body[data-mpw-float] [data-plugin$="dsh-im"] [class*="dim-pluginPage"] [class*="dim-title"],
 	body[data-mpw-float] .pI_x6G_sidebarCol,
 	body[data-mpw-float] [class*="sidebarCol"],
 	body[data-mpw-float] [data-mpw-sidebar-root],
@@ -1678,7 +1741,7 @@ html body [data-mpw-scan-grid].mpw_scanGrid {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overflow-anchor: none !important;
-  overscroll-behavior: contain !important;
+  overscroll-behavior: auto !important;
   padding: 2px 2px 8px 2px !important;
 }
 html body [data-mpw-scan-grid] > .mpw_scanCell {
@@ -1703,10 +1766,17 @@ html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb {
 html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb img,
 html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb video,
 html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb > * {
-  position: static !important;
+  position: absolute !important; inset: 0 !important;
   width: 100% !important; height: 100% !important;
   max-width: none !important; max-height: none !important;
   object-fit: cover !important; display: block !important;
+}
+/* Ensure failed or non-active thumb media stay hidden in scan grid and detail preview. */
+html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb :is(img, video):not([data-mpw-thumb-state="media"]),
+html body [data-mpw-scan-grid] > .mpw_scanCell > .mpw_scanThumb [data-mpw-thumb-failed="1"],
+html body [data-mpw-bs-scan] .mpw_scanSelThumb :is(img, video):not([data-mpw-thumb-state="media"]),
+html body [data-mpw-bs-scan] .mpw_scanSelThumb [data-mpw-thumb-failed="1"] {
+  display: none !important;
 }
 /* ①(2026-11-01 现象：预览图被叠了一层模糊，看不清) 扫描页缩略图**强制去模糊**：
    我们的全局「统一虚化」会命中面板里的 img/video/图层，这里对本页缩略图一律 filter:none。
@@ -1911,7 +1981,7 @@ html body [data-mpw-bs-scan] .mpw_reset {
    不给父容器高度，高度要靠 JS/min-height 另补；grid 同格天然取最大高度、无定位基准问题。
    面板始终挂载 ⇒ 切换后内部滚动位置语义保持（hooks 稳定的前提也不变）。 */
 .mpw_tabBody {
-	overflow: hidden; min-height: 60px;
+	overflow-x: hidden; overflow-y: visible; min-height: 60px;
 }
 .mpw_tabRow {
 	display: grid;
@@ -1921,6 +1991,11 @@ html body [data-mpw-bs-scan] .mpw_reset {
 	grid-area: 1 / 1; visibility: hidden; min-width: 0;
 }
 .mpw_tabBody > .mpw_tabRow > [data-mpw-tabactive] { visibility: visible; }
+.mpw_tabBody > .mpw_tabRow > :not([data-mpw-tabactive]) {
+	height: 0 !important;
+	overflow: hidden !important;
+	pointer-events: none !important;
+}
 .mpw_field { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px; border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 45%, transparent); }
 .mpw_label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); }
 .mpw_inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -2080,7 +2155,7 @@ html body[data-ds-dark-theme] .mpw_updBadge:hover { background: #262b36; }
 .mpw_thumbWrap { -webkit-user-select: none; user-select: none; }
 .mpw_thumbWrap b, .mpw_thumbWrap .mpw_propLabel { -webkit-user-select: text; user-select: text; }
 /* ①(新) 壁纸列表两列网格（一排两个） */
-.mpw_props.mpw_wallGrid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.mpw_props.mpw_wallGrid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; overscroll-behavior: auto; }
 .mpw_wallGrid .mpw_wallProp { min-width: 0; }
 /* ①(2026-10-24 任务一/二) 侧栏页签里的设置/扫描页：pane 比设置页窄 ⇒ 收紧留白、
    缩略图行保持单列卡片不挤压。选择器都带我们自己的 [data-mpw-bs-*] 标记（作用域护栏）。 */
@@ -2316,10 +2391,27 @@ html body [data-mpw-bs-tab] .mpw_preset, html body [data-mpw-bs-tab] .mpw_sectio
      两代通配（ri079 已 0 命中，保留是旧版本兼容；新 1w4el 是当前 live）。 */
   html body [class*="_surface_ri079_1"] [class*="_material_"],
   html body [class*="_surface_1w4el_"] [class*="_material_"],
+  html body [class*="_62tZbq_surface"] [class*="_62tZbq_material"],
+  html body [data-menu-material] [class*="_62tZbq_material"],
+  html body [data-trigger-menu] [class*="_62tZbq_material"],
   html body [class*="_menu"] [class*="_material_"] {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+    min-height: 0 !important;
+    height: 28px !important;
+    box-sizing: border-box !important;
+  }
+  /* 2(2026-11-01 N2) 子智能体下拉弹层（宿主 _surface_ri079_1 + ZKlsPq_menu）边缘与内部颜色不一致：
+     真机像素采样：顶/内角 rgb(239,239,239)、底部 rgb(254,234,234)、中心 rgb(251,232,239)、
+     左缘 rgb(230,223,243)、右缘 rgb(216,188,191) => 58% 半透 + 只有 11px 模糊时，壁纸的局部色差
+     会透出来，看起来像"边缘一圈和内部不同"。这里只针对该弹层把宿主玻璃层(::before)提高到 66% 白（86% 时现象："直接纯白"，回调到与其他弹层 58% 接近但更均匀）
+     并加强模糊(18px)，让表面颜色均匀（只影响这个弹层）。 */
+  /* 2(2026-11-01 现象 5) 子智能体弹层比选择权限弹层更白：
+     原因是 [class*="ZKlsPq_menu"] 同时命中 ZKlsPq_menu 与 ZKlsPq_menuBody（子串匹配），
+     两层 ::before 各刷 66% 白 ⇒ 叠加后约 88% 白。改为只给外壳刷、内层保持宿主透明；
+     底色从 66% 回调到 58%（与其它弹层同一档），保留 18px 强化模糊。 */
+  html body [class*="ZKlsPq_menu"]:not([class*="ZKlsPq_menuBody"])::before {
     background-color: rgba(248, 249, 250, 0.58) !important;
     -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
     backdrop-filter: blur(18px) saturate(1.15) !important;
@@ -2360,6 +2452,14 @@ html body [data-mpw-bs-tab] .mpw_preset, html body [data-mpw-bs-tab] .mpw_sectio
   html body :is([data-menu-material], [data-trigger-menu]) [class*="_material_"][aria-hidden="true"] {
     background-color: transparent !important;
   }
+  /* DSH 0.3.0-rc.2 MenuSurface material rename: _material_1w4el_21 -> _62tZbq_material.
+     Outer shell renders background and backdrop-filter; inner material stays transparent with no blur. */
+  html body :is([data-menu-material], [data-trigger-menu], [class*="_62tZbq_surface"]) [class*="_62tZbq_material"],
+  html body :is([data-menu-material], [data-trigger-menu], [class*="_62tZbq_surface"]) [class*="_62tZbq_material"][aria-hidden="true"] {
+    background-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   /* ②(2026-11-04 UI 层叠审计 + 现象“没有白色底”) 子智能体外壳：
      不再元素底 + 伪元素底双层；元素透明、::before 同时承担 58% 底色与模糊。
      这样底和模糊在同一层，伪元素采样的是页面而不是元素自己的白底，玻璃感/白底都恢复；
@@ -2392,10 +2492,16 @@ html body [data-mpw-bs-tab] .mpw_preset, html body [data-mpw-bs-tab] .mpw_sectio
      这里统一把**内层滚动容器 / listbox 表面的伪元素**模糊关掉（白底与外壳模糊保留）。 */
   html body [class*="_surface_ri079_1"]::before,
   html body [class*="_surface_1w4el_"]::before,
+  html body [class*="_62tZbq_surface"]::before,
+  html body [data-menu-material]::before,
+  html body [data-trigger-menu]::before,
   html body [class*="_list_4ub78_7"]::before,
+  html body [class*="hRNjzW_list"]::before,
+  html body [class*="hRNjzW_submenu"]::before,
   html body [class*="_denseList"]::before,
   html body [class*="QsffPG_menuBody"]::before,
-  html body [class*="ZKlsPq_menuBody"]::before {
+  html body [class*="ZKlsPq_menuBody"]::before,
+  html body [class*="l8Yn8G_menuBody"]::before {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -2426,7 +2532,7 @@ html body { overflow-x: hidden !important; }
 /* ⑩(2026-11-02 真机定案：切设置页后界面整体左移) 探针：frame.scrollLeft=156 + .mpw_tabRow translateX(-720px)
    ⇒ tab 行（N×100% 宽）在某层没被裁住，把布局根挤出横向滚动。补裁剪与 min-width:0 兜底。 */
 html body [data-mpw-bs-tab], html body [data-mpw-bs-scan] { overflow-x: hidden !important; min-width: 0 !important; max-width: 100% !important; }
-html body [data-mpw-bs-tab] .mpw_tabBody { overflow: hidden !important; min-width: 0 !important; max-width: 100% !important; }
+html body [data-mpw-bs-tab] .mpw_tabBody { overflow-x: hidden !important; overflow-y: visible !important; min-width: 0 !important; max-width: 100% !important; }
 html body [data-mpw-bs-tab] .mpw_tabRow { min-width: 0 !important; }
 html body [data-mpw-bs-tab] .mpw_tabBody > .mpw_tabRow > * { min-width: 0 !important; }
 /* 面板自身也不许横向溢出（替代原来对宿主 [class*="frame"] 的兜底：护栏禁止宿主类名原子） */

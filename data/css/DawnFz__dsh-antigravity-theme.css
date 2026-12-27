@@ -1,5 +1,5 @@
 /* DawnFz/dsh-antigravity-theme — client.js
-   fetched 2026-12-19 from https://raw.githubusercontent.com/DawnFz/dsh-antigravity-theme/main/client.js
+   fetched 2026-12-27 from https://raw.githubusercontent.com/DawnFz/dsh-antigravity-theme/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* ── Antigravity Surface Tokens & Corner Geometry ───────────────────────── */
 :root[data-ag-theme='1'] {
@@ -23,6 +23,9 @@
   --ag-composer-tray-border: rgba(0, 0, 0, 0.068);
   --ag-composer-inner-border: rgba(0, 0, 0, 0.08);
   --ag-composer-halo: #f6f6f7;
+  --ag-ice: rgb(83 143 199 / 55%);
+  --ag-flakes: #7eabd3;
+  --ag-snowcap: linear-gradient(#e6f4ff, #cde5fb 4px, #b1d1ef 11px, transparent 16px);
   --ag-composer-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.08),
     0 0 0 4px var(--ag-composer-halo),
@@ -105,6 +108,9 @@
   --ag-composer-tray-border: rgba(255, 255, 255, 0.085);
   --ag-composer-inner-border: rgba(255, 255, 255, 0.10);
   --ag-composer-halo: #161619;
+  --ag-ice: rgb(159 210 251 / 42%);
+  --ag-flakes: #ceeaff;
+  --ag-snowcap: linear-gradient(#bcdcf6, #88b7dc 4px, #527ca0 11px, transparent 16px);
   --ag-composer-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.10),
     0 0 0 4px var(--ag-composer-halo),
@@ -1736,6 +1742,79 @@
   background-repeat: no-repeat;
   background-size: 15px 15px;
 }
+
+
+      [data-ag-snow] { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          pointer-events: none;
+          border-top-right-radius: inherit;
+          background: var(--ag-ice);
+        }
+          top: 0;
+          right: 0;
+          width: min(128px, 35%);
+          height: min(68px, 78%);
+        }
+          bottom: 0;
+          left: 0;
+          width: min(62px, 21%);
+          height: min(34px, 44%);
+          transform: rotate(180deg);
+        } --ag-snow-display: none; }
+        @supports (anchor-scope: --ag-snow-tray) and (bottom: anchor(top)) {
+            anchor-scope: --ag-snow-tray;
+            --ag-snow-display: block;
+            --ag-snow-bottom: calc(anchor(--ag-snow-tray top) + 1px);
+          } anchor-name: --ag-snow-tray; }
+        }
+          --ag-snow-display: none;
+        }
+          display: var(--ag-snow-display, block);
+          position: absolute;
+          inset-inline: 0;
+          bottom: var(--ag-snow-bottom, 5px);
+          height: 0;
+          z-index: -1;
+          pointer-events: none;
+          user-select: none;
+        }
+        /* Clip only the falling flakes. The rim needs to wrap down the sides of the card. */
+        [data-ag-snowfall] {
+          position: absolute;
+          inset: auto 0 6px;
+          height: 87px;
+          overflow: clip;
+          contain: paint;
+          mask-image: linear-gradient(transparent, black 42%);
+        }
+        [data-ag-snowfall] > span {
+          position: absolute;
+          background: var(--ag-flakes);
+          mask-repeat: repeat;
+          animation: ag-snow-fall linear infinite;
+        }
+        @keyframes ag-snow-fall {
+          0%    { transform: translate(-6px, 0); }
+          12.5% { }
+          25%   { }
+          37.5% { }
+          50%   { }
+          62.5% { }
+          75%   { }
+          87.5% { }
+          100%  { }
+        }
+        [data-ag-snow]::after {
+          content: '';
+          position: absolute;
+          inset: auto 0 -8px;
+          height: 19px;
+          background: var(--ag-snowcap);
+        }
+      }
 
 
     :root[data-ag-theme='1'][data-ag-motion-enabled='1'] [data-composer-card] [data-ag-caret-layer] {

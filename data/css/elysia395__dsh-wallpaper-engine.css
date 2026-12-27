@@ -1,5 +1,5 @@
 /* elysia395/dsh-wallpaper-engine — src/styles/prismux.js
-   fetched 2026-12-19 from https://raw.githubusercontent.com/elysia395/dsh-wallpaper-engine/main/src/styles/prismux.js
+   fetched 2026-12-27 from https://raw.githubusercontent.com/elysia395/dsh-wallpaper-engine/main/src/styles/prismux.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* -- 1. Celestial 3-State Theme Capsule (.we-theme-pill) -- */
   .we-theme-pill {
@@ -995,11 +995,19 @@
       backdrop-filter: none;
     }
   }
-  /* Stage frame wrapper: 4 concave inner corners + continuous 1px inner frame ring (Glass Beta ONLY — strictly inactive in Light/Dark) */
+  /* Stage frame wrapper: 4 concave inner corners + continuous 1px inner frame ring (Glass Beta ONLY — strictly inactive in Light/Dark)
+     ⚠️ 这里**不能**给主画窗挂 overflow: hidden + border-radius（旧写法）：
+     它会给整棵大子树（对话区 + 输入区 + 内部 backdrop-filter 气泡）上「圆角裁剪」，
+     Chromium 为此要多做一整块 rounded clip —— 实测 GPU Device Utilization 约 +25~30 点
+     （外圆 ~52–55% → 内圆 ~80–85%）。圆角的「形」由全视口底板 SVG mask 的洞（rx=14,
+     inset 0.5）和 ::after 的 1px 内框环（自带 border-radius）提供，**不需要裁剪**：
+     实测去掉 overflow/border-radius 后四角像素与裁剪态逐像素一致。
+     禁止把 overflow: hidden / border-radius 加回来（verify 判据有牙）。 */
   body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-we-stage-frame="1"] {
     position: relative !important;
-    border-radius: var(--we-inner-stage-radius, 14px) !important;
-    overflow: hidden !important;
+    /* 宿主自己的 centerCol 带 overflow 隐藏（hash 类名，不可写死）——与旧 border-radius
+       合成「圆角裁剪」是内圆的 GPU 大头。这里显式还它 visible，去掉裁剪（实测再降 ~10 点）。 */
+    overflow: visible !important;
     margin: 0 8px 8px 0 !important;
     box-sizing: border-box !important;
     border: 0 !important;
@@ -1018,6 +1026,32 @@
     z-index: 25;
     pointer-events: none;
     border-radius: var(--we-inner-stage-radius, 14px);
+    /* 宿主给伪元素也套超椭圆；描边须与 SVG 开孔同为正圆，避免四个弧段被裁断。 */
+    corner-shape: round;
+    box-shadow: inset 0 0 0 1px var(--we-stage-frame-ring);
+  }
+  /* 内圆 + 右侧栏全屏：全视口外框底板已停止为主画窗挖洞（全页同一块玻璃），
+     被全屏右栏盖住的主画窗内框环也必须退场，避免透明右栏里透出一圈旧圆角线。 */
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-rightbar-fullscreen] [data-we-stage-frame="1"]::after {
+    content: none !important;
+  }
+  /* 内圆主题覆盖已认领的设置对话框（用户实测：打开设置页后内圆效果没了）：给 dialog 本体也套上
+     画窗的圆角（--we-inner-stage-radius）+ 1px 内框环（与 stage-frame::after 同款）。
+     dialog 的圆角原本 28px ⇒ 收到 14px；::after 空闲（实测 content=none）用作 ring。
+     ⚠️ 必须带 data-we-surface-runtime="settings-window"：逐面策略「保留原生」会摘掉该标记，
+     此时不得再强改圆角/加环，否则原生档被这两条覆盖。 */
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"][data-we-glass-window] [role="dialog"]:has([data-slot="settings.section"]):where([data-we-surface-runtime="settings-window"]) {
+    border-radius: var(--we-inner-stage-radius, 14px) !important;
+    corner-shape: round !important;
+  }
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"][data-we-glass-window] [role="dialog"]:has([data-slot="settings.section"]):where([data-we-surface-runtime="settings-window"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    border-radius: var(--we-inner-stage-radius, 14px);
+    corner-shape: round;
     box-shadow: inset 0 0 0 1px var(--we-stage-frame-ring);
   }
   /* Balanced micro bottom status dock tucked into Beta bottom glass bezel (~17px), lifting composer card for clean airy gap */
@@ -1046,6 +1080,30 @@
   body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"][data-we-beta-status-dock="on"] [data-we-stage-frame="1"][data-we-has-bottom-dock="1"] [data-we-beta-status-dock-bar="1"] svg {
     width: 12px !important;
     height: 12px !important;
+  }
+  /* 内圆底部工作台（dsh-better-sidebar 的 [data-dsh-bottom-panel]，宿主把它绝对定位在视口
+     底部、横跨中栏，见其 shell.module.css 的 .bottomPanel）并入单层外壳的底部连续玻璃：
+     它自带一层面板底色（读 --dsw-alias-bg-layer-1，被本插件映射成玻璃色）加顶边线，
+     在内圆单层外壳里就是「另一块独立的玻璃」。shell-cutout 已按面板顶沿收窄挖孔并把
+     --we-stage-bottom-dock 写到主画窗上（面板矩形不在 / 收起时 trim=0、零变化），
+     这里只把面板自身与其 pane / 标签条的底色、分隔线摘掉，透出底下的唯一一层外壳玻璃。
+     · 只挂内圆 + 单层外壳门；旧版 DSH / 没装 better-sidebar / 面板收起时零命中 ⇒ 正常回退；
+     · 只摘面板级 chrome（外框、pane、tab 条）；内容卡片（文件 / 终端等按钮）仍按宿主样式绘制。 */
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-dsh-bottom-panel] {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-top: 0 !important;
+    box-shadow: none !important;
+  }
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-dsh-bottom-panel] [data-dsh-pane],
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-dsh-bottom-panel] [data-dsh-pane] > div:has(> [role="tablist"]) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+  body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-dsh-bottom-panel] [data-dsh-pane] > div:has(> [role="tablist"]) {
+    border-bottom: 0 !important;
   }
   /* Seamless outer chrome while single-layer shell cutout owns fill + blur (0 seams, 0 double-blur, 0 legacy corner clash) */
   body[data-we-glass-page]:not([data-we-theme-mode="light"]):not([data-we-theme-mode="dark"])[data-we-inner-corners-beta="on"][data-we-shell-cutout="1"] [data-we-cutout-chrome="left"],
@@ -1387,8 +1445,8 @@
     border-color: rgba(255, 255, 255, 0.22);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
   }
-  .we-qp .we-picker__switch input:checked + .we-picker__switch-track,
-  .we-picker .we-picker__switch input:checked + .we-picker__switch-track {
+  .we-qp .we-picker__switch[aria-checked='true'] .we-picker__switch-track,
+  .we-picker .we-picker__switch[aria-checked='true'] .we-picker__switch-track {
     background-color: color-mix(in srgb, var(--we-accent, #4f8cff) 78%, #0b0f17 22%);
     background-image: linear-gradient(180deg, rgba(11, 15, 23, 0.12) 0%, rgba(255, 255, 255, 0.08) 100%);
     border-color: color-mix(in srgb, var(--we-accent, #4f8cff) 55%, rgba(255, 255, 255, 0.34));
@@ -3292,6 +3350,12 @@
   .we-pmx-flat-row > .we-picker__surface-policy {
     width: 100%;
   }
+  /* 直接放在扁平高级行里的滑杆与普通 SliderRow 同宽；否则 flex 子项只按固有宽度收缩，
+     分段版「弹窗遮罩浓度」会比其他滑杆短一截且不贴齐右缘。 */
+  .we-pmx-flat-row > .we-picker__slider-row {
+    width: 100%;
+    min-width: 0;
+  }
   /* 1:1 Prismux Workbench Per-Zone Glass (Default Follow -> Click Custom, Zero Redundant Switches) */
   .we-pmx-zones-wrap {
     gap: 8px;
@@ -3340,6 +3404,14 @@
   .we-pmx-zones-more-head {
     padding-top: 8px;
     border-top: 1px solid var(--we-pmx-border);
+  }
+  /* 内圆模式整块隐藏工作台分区后，.we-pmx-zones-more-head 成为外层分组的首个子项：
+     它的 border-top 原本只负责分隔上方工作台卡片，此时会与父级 .we-pmx-subgroup 的顶边
+     叠成双线。沿用 .we-picker__section-head + .we-pmx-subgroup / typography :first-child 的口径：
+     只隐藏首项自己的上边线与上内距，保留父级的分组间分割线。 */
+  .we-pmx-subgroup > .we-pmx-zones-more-head:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
   .we-pmx-zones-more-lbl {
     font-size: 11px;
@@ -3760,8 +3832,8 @@
     width: 14px;
     height: 14px;
   }
-  .we-qp .we-picker__switch input:checked + .we-picker__switch-track .we-picker__switch-thumb,
-  .we-picker .we-picker__switch input:checked + .we-picker__switch-track .we-picker__switch-thumb {
+  .we-qp .we-picker__switch[aria-checked='true'] .we-picker__switch-track .we-picker__switch-thumb,
+  .we-picker .we-picker__switch[aria-checked='true'] .we-picker__switch-track .we-picker__switch-thumb {
     transform: translateX(16px);
   }
   .we-qp .we-picker__ctl,
@@ -3777,6 +3849,14 @@
     border-top: 1px solid var(--we-pmx-border) !important;
     background: transparent !important;
     box-shadow: none !important;
+  }
+  /* 暂停条件折叠：总开关与「暂停条件」之间不画分割线（默认 adv-fold 的顶部边框在这里摘掉）；
+     暂停组与其它条件（降模糊等）的分隔由折叠之后的 .we-picker__subdivider 承担。 */
+  .we-qp .we-picker__adv-fold.we-picker__adv-fold--no-topline,
+  .we-picker .we-picker__adv-fold.we-picker__adv-fold--no-topline {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0 !important;
   }
   .we-qp .we-picker__adv-fold > summary,
   .we-picker .we-picker__adv-fold > summary {
@@ -3851,7 +3931,7 @@
     position: relative;
   }
   [data-slot="settings.general.item"] div:has(> div > button[aria-pressed])::after {
-    content: var(--we-theme-takeover-hint, "Theme is managed by DSH Wallpaper Engine - don't change it here");
+    content: var(--we-theme-takeover-hint, "Managed by DSH Wallpaper Engine");
     position: absolute;
     top: 16px;
     right: 0;
@@ -3860,6 +3940,11 @@
     font-size: 12px;
     line-height: 22px;
     text-align: right;
+    /* 提示是一行短句：禁止换行，避免末尾单字「改」被挤到第二行压住下方分隔线；
+       极端窄面板下按 max-width 省略，而不是折行或压到左侧标题上。 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     pointer-events: none;
   }
   [data-slot="settings.general.item"] div:has(> div > button[aria-pressed]) > div:has(> button[aria-pressed]) {
