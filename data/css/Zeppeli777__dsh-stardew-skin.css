@@ -1,40 +1,56 @@
-/* Zeppeli777/dsh-stardew-skin — scripts/client.template.js
-   fetched 2026-12-20 from https://raw.githubusercontent.com/Zeppeli777/dsh-stardew-skin/main/scripts/client.template.js
+/* Zeppeli777/dsh-stardew-skin — src/styles.mjs
+   fetched 2026-12-28 from https://raw.githubusercontent.com/Zeppeli777/dsh-stardew-skin/main/src/styles.mjs
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 @font-face {
   font-family: 'FusionPixel';
   src: url(data:font/woff2;base64,__FONT_B64__) format('woff2');
   font-display: swap;
 }
-body {
-  background: #6db3f2 !important;
+:root {
+  --sdv-sky-bg: #6db3f2;
+  --sdv-wp-blur: 3px;
+  --sdv-wp-veil: rgba(253, 240, 200, 0.20);
+  --sdv-paper-rgb: 253, 240, 200;
+  --sdv-menu-rgb: 251, 228, 176;
+  --sdv-paper-alpha: 0.90;
+  --sdv-border-rgb: 74, 36, 8;
+  --sdv-code-bg: #2a1a0e;
+  --sdv-code-banner-bg: #4a3016;
+  --sdv-cua-accent: #2a6b2d;
+  --sdv-cua-ripple: #f5c55a;
+  --sdv-wp-image: url(data:image/jpeg;base64,__WALLPAPER_B64__);
 }
-/* 壁纸移到伪元素上：轻微模糊 + 降饱和 + 提亮，让山谷退成「远景」不与文字抢对比 */
+body {
+  background: var(--sdv-sky-bg) !important;
+}
+/* 壁纸移到伪元素上：模糊度/季节色调由设置项实时驱动 */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: url(data:image/jpeg;base64,__WALLPAPER_B64__) center / cover no-repeat;
-  filter: blur(3px) saturate(0.82) brightness(1.07);
+  background: var(--sdv-wp-image) center / cover no-repeat;
+  filter: blur(var(--sdv-wp-blur)) saturate(0.84) brightness(1.06);
   pointer-events: none;
+  transition: filter 220ms ease;
 }
-/* 再罩一层薄纱，进一步压掉壁纸的「杂」 */
+/* 季节薄纱：压低壁纸杂色，保证前景纸面与文字清晰 */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: rgba(253, 240, 200, 0.20);
+  background: var(--sdv-wp-veil);
   pointer-events: none;
+  transition: background 240ms ease;
 }
-/* 像素字体只用于展示性标题；正文、小字、快捷键与代码保留宿主排版。 */
-body :where(h1, h2, h3),
-body [class*="_titleGroup"],
-body [class*="_brand"] {
+/* 像素字体默认仅用于展示性标题，可在设置中一键关闭 */
+body:not([data-sdv-pixel-font="off"]) :where(h1, h2, h3),
+body:not([data-sdv-pixel-font="off"]) [class*="_titleGroup"],
+body:not([data-sdv-pixel-font="off"]) [class*="_brand"] {
   font-family: 'FusionPixel', 'Microsoft YaHei', sans-serif !important;
 }
-/* 标题直接浮在山谷上，用奶油色衬影保证识别，不再套一条横贯面板的纯色框。 */
+/* 标题直接浮在山谷上，用柔和衬影保证识别，不再套横贯面板的纯色框 */
 [class*="_composerHero"] [class*="_headline"] {
   background: transparent;
   border: 0;
@@ -42,69 +58,387 @@ body [class*="_brand"] {
   width: fit-content;
   margin-inline: auto;
   padding: 2px 12px 6px;
-  text-shadow: 0 2px 0 rgba(253, 240, 200, 0.95), 0 0 14px rgba(253, 240, 200, 0.95), 0 0 28px rgba(253, 240, 200, 0.75);
+  text-shadow: 0 2px 0 rgba(var(--sdv-paper-rgb), 0.95), 0 0 14px rgba(var(--sdv-paper-rgb), 0.95), 0 0 28px rgba(var(--sdv-paper-rgb), 0.75);
 }
-/* 工作区与模式选择收成居中的紧凑胶囊，保留轻纸面和背景层次。 */
+/* 工作区与模式选择收成居中的紧凑胶囊 */
 [class*="_heroWorkspaceRow"] {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
   padding: 4px 10px;
-  background: rgba(253, 240, 200, 0.78);
+  background: rgba(var(--sdv-paper-rgb), 0.80);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(74, 36, 8, 0.32);
+  border: 1.5px solid rgba(var(--sdv-border-rgb), 0.42);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(74, 36, 8, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55), 0 4px 16px rgba(var(--sdv-border-rgb), 0.16);
 }
-/* 代码高亮（shiki）默认前景继承 label-primary——那是给奶油底配的深褐，
-   落在同样深褐的代码块底上就成了「褐字褐底」。这里把代码文字换成奶油沙色，
-   注释/标点也提亮一档；!important 保证压过官方 :root 定义，light/dark 都生效。 */
-:root {
+/* 代码高亮（shiki）默认前景继承 label-primary——必须重绑为高对比暖亮色 */
+:root,
+body,
+body[data-ds-dark-theme] {
   --shiki-foreground: #f3dfb0 !important;
   --shiki-token-comment: #b08d5e !important;
   --shiki-token-punctuation: #d8c09a !important;
+  --shiki-token-constant: #8ec5ff !important;
+  --shiki-token-string: #8ee098 !important;
+  --shiki-token-string-expression: #a8e6a3 !important;
+  --shiki-token-keyword: #ff9eb5 !important;
+  --shiki-token-parameter: #ffb86c !important;
+  --shiki-token-function: #cfa8ff !important;
+  --shiki-token-link: #8ec5ff !important;
 }
-/* 无语言代码块不经过 Shiki，需单独覆盖其继承的深棕前景。 */
+/* 深木底代码/工具/终端/CUA IO 卡片局部重绑亮色前景与 diff/描边 token */
+:is(.md-code-block, [data-web], [data-search], [data-read], [data-diff], [data-terminal], [data-context-injection-body], [data-variant="others"] pre[class*="_body"], pre[class*="_body"], [class*="_ioCard"]) {
+  --dsw-alias-label-primary: #f3dfb0;
+  --dsw-alias-label-primary-dimmed: #e3c88e;
+  --dsw-alias-label-secondary: #d8c09a;
+  --dsw-alias-label-tertiary: #c4a476;
+  --dsw-alias-label-caption: #b8986a;
+  --dsw-alias-label-dimmed: #b8986a;
+  --dsw-alias-link: #8ec5ff;
+  --dsw-alias-state-success-primary: #7be08a;
+  --dsw-alias-state-error-primary: #ff9c8a;
+  --dsw-alias-border-l1: rgba(251, 228, 176, 0.16);
+  --dsw-alias-border-l2: rgba(251, 228, 176, 0.28);
+  --dsw-alias-interactive-bg-hover: rgba(251, 228, 176, 0.14);
+  --dsw-alias-code-diff-added: rgba(78, 209, 126, 0.18);
+  --dsw-alias-code-diff-deleted: rgba(242, 90, 90, 0.18);
+  --dsw-alias-file-diff-added-bg: rgba(78, 209, 126, 0.16);
+  --dsw-alias-file-diff-added-gutter: rgba(78, 209, 126, 0.10);
+  --dsw-alias-file-diff-added-marker: #69db7c;
+  --dsw-alias-file-diff-deleted-bg: rgba(242, 90, 90, 0.18);
+  --dsw-alias-file-diff-deleted-gutter: rgba(242, 90, 90, 0.12);
+  --dsw-alias-file-diff-deleted-marker: #ff8787;
+}
 pre[class*="_plain"] {
   color: #f3dfb0 !important;
 }
 ::selection { background: #a8331c; color: #fff3d8; }
-/* 代码横幅只匹配代码块自己的头部，语言标签和操作按钮使用浅色前景。 */
-[class*="_bannerWrap"] [class*="_header"] {
+/* 代码横幅只匹配代码块自己的头部（兼容旧 CodeToolbar 与 0.3.0 CodeBanner） */
+[class*="_bannerWrap"] [class*="_header"],
+[class*="_bannerWrap"] [data-code-block-banner] {
   background: var(--dsw-alias-markdown-code-block-banner) !important;
   color: #e3b878 !important;
 }
-[class*="_bannerWrap"] [class*="_header"] :where(button, [class*="_language"]) {
+[class*="_bannerWrap"] [class*="_header"] :where(button, [class*="_language"]),
+[class*="_bannerWrap"] [data-code-block-banner] :where(button, [class*="_language"], [class*="_infostring"], [class*="_title"], [class*="_status"]) {
   color: #e3b878 !important;
 }
-/* 会话消息流垫 90% 不透明的奶油纸面，让壁纸约透出 10%，同时保持正文清晰。
-   首页无 _viewArea 容器，不受此规则影响；类名后缀来自官方 CSS Modules，跨版本相对稳定。 */
+/* 会话消息流：双层木框 + 奶油纸面，透明度可在设置中调节 */
 [class*="_viewArea"] {
-  background: rgba(253, 240, 200, 0.90);
-  border: 2px solid rgba(74, 36, 8, 0.55);
+  background: rgba(var(--sdv-paper-rgb), var(--sdv-paper-alpha));
+  border: 2px solid rgba(var(--sdv-border-rgb), 0.62);
   border-radius: 4px;
-  box-shadow: 0 2px 0 rgba(74, 36, 8, 0.35);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 232, 0.55), inset -1.5px -1.5px 0 rgba(var(--sdv-border-rgb), 0.12), 0 3px 0 rgba(var(--sdv-border-rgb), 0.32);
 }
-/* 底部状态条（token 统计等）同样垫纸面；:has 限定为包含统计 pill 的输入框 dock。 */
+/* 底部状态条（token 统计等） */
 [class*="_footArea"], [class*="_footerActions"], [class*="_dock"]:has([class*="_pill"]) {
-  background: rgba(253, 240, 200, 0.92);
+  background: rgba(var(--sdv-paper-rgb), 0.92);
   border-radius: 4px;
 }
 [class*="_dock"]:has([class*="_pill"]) {
   padding: 6px 8px;
 }
-/* 会话语义化 HEADER 垫纸面；代码横幅是 DIV，不会被此规则误伤。 */
+/* 会话语义化 HEADER 垫纸面 */
 [class*="_centerCol"] header[class*="_header"] {
-  background: rgba(253, 240, 200, 0.92);
+  background: rgba(var(--sdv-paper-rgb), 0.92);
   border-radius: 4px;
 }
-/* 模型与权限菜单使用近乎实心的纸面，避免文字直接落在半透明壁纸上。 */
+/* 全局管理页（插件、自动化任务等 [data-global-panel]）垫纸面 */
+[data-global-panel="true"] {
+  background: rgba(var(--sdv-paper-rgb), 0.92);
+}
+[data-plugin-bar][data-natural]::before {
+  background: rgba(var(--sdv-paper-rgb), 0.97) !important;
+}
+[data-plugin-bar][data-natural][data-compact]::after {
+  border-bottom-color: rgba(var(--sdv-border-rgb), 0.35) !important;
+}
+/* 模型与权限菜单、0.3.0 子菜单卡片 */
 [class*="_surface"]:is([class*="_menu"], [class*="_list"]) {
-  background: rgba(251, 228, 176, 0.98) !important;
-  border: 1px solid rgba(74, 36, 8, 0.45);
+  background: rgba(var(--sdv-menu-rgb), 0.98) !important;
+  border: 1.5px solid rgba(var(--sdv-border-rgb), 0.52);
   border-radius: 4px;
+  box-shadow: inset 1px 1px 0 rgba(255, 250, 232, 0.45), 0 6px 18px rgba(var(--sdv-border-rgb), 0.20);
 }
-/* 官方弹层还有一层默认半透明灰色 material，需移除才能露出上面的奶油纸面。 */
 [class*="_surface"]:is([class*="_menu"], [class*="_list"]) > [class*="_material"] {
   background: transparent !important;
+}
+[class*="_surface"][class*="_submenu"] {
+  background: rgba(var(--sdv-menu-rgb), 0.98) !important;
+  border: 1.5px solid rgba(var(--sdv-border-rgb), 0.52);
+  border-radius: 4px;
+  box-shadow: inset 1px 1px 0 rgba(255, 250, 232, 0.45), 0 6px 18px rgba(var(--sdv-border-rgb), 0.20);
+}
+[class*="_surface"][class*="_submenu"] > [class*="_material"] {
+  background: transparent !important;
+}
+/* 木质像素引用块与分割线细节 */
+blockquote {
+  border-left: 3px solid var(--dsw-alias-border-l1) !important;
+  background: rgba(var(--sdv-border-rgb), 0.05);
+  border-radius: 0 3px 3px 0;
+}
+/* 首页祝尼魔彩蛋画布 */
+.sdv-hero-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+.sdv-junimo-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  image-rendering: pixelated;
+}
+.sdv-brand-mark {
+  display: inline-block;
+  flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 0 rgba(var(--sdv-border-rgb), 0.35));
+}
+
+/* ---------- Computer Use Web 层星露谷皮肤 ---------- */
+[data-cua-first-use] section {
+  background: rgba(var(--sdv-menu-rgb), 0.98) !important;
+  border: 2px solid var(--dsw-alias-border-l2) !important;
+  border-radius: 4px !important;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 232, 0.55), 0 4px 0 rgba(var(--sdv-border-rgb), 0.32) !important;
+}
+[data-cua-first-use] img {
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 0 rgba(var(--sdv-border-rgb), 0.35));
+}
+/* App-Cast 预览指针 CSS 兜底 + Slot Shadowing 通用星露谷指针动画 */
+body:not([data-sdv-cua-skin="off"]) [class*="_motion"] [class*="_tip"] {
+  background-image: var(--sdv-cua-cursor-url) !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(0 2px 0 rgba(var(--sdv-border-rgb), 0.45)) !important;
+}
+body:not([data-sdv-cua-skin="off"]) [class*="_motion"] [class*="_ripple"] {
+  border-color: var(--sdv-cua-ripple) !important;
+  border-style: dashed !important;
+}
+body:not([data-sdv-cua-skin="off"]) [class*="_motion"] [class*="_trace"] {
+  stroke: var(--sdv-cua-accent) !important;
+}
+.sdv-cua-motion, .sdv-cua-travel, .sdv-cua-slide, .sdv-cua-trace {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.sdv-cua-motion {
+  --down: 75ms;
+  --contact: calc(var(--press) + var(--down));
+  --lift: calc(var(--contact) + var(--hold));
+  --release: var(--lift);
+  --lift-duration: 60ms;
+  --press-again: calc(var(--lift) + var(--lift-duration));
+  --second-down: 58.5ms;
+  --second: calc(var(--press-again) + var(--second-down));
+  --slide-start: calc(var(--contact) + .2s);
+  --slide: max(60ms, var(--drag));
+}
+.sdv-cua-travel {
+  transform: var(--at);
+  animation: sdv-cua-approach var(--travel) cubic-bezier(.2, 0, .2, 1) var(--begin) backwards;
+}
+@keyframes sdv-cua-approach {
+  0% { transform: var(--from); }
+}
+.sdv-cua-slide {
+  --release: calc(var(--slide-start) + var(--slide));
+  transform: var(--delta);
+  animation: sdv-cua-slide var(--slide) cubic-bezier(.2, 0, .2, 1) var(--slide-start) backwards;
+}
+@keyframes sdv-cua-slide {
+  0% { transform: translate(0); }
+}
+.sdv-cua-tip {
+  transform-origin: 2px 2px;
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  background-position: 0 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(var(--sdv-border-rgb), 0.50));
+}
+.sdv-cua-tip[data-pressed] {
+  animation: sdv-cua-press var(--down) ease-out var(--press) forwards, sdv-cua-release .17s ease-out var(--release) forwards;
+}
+.sdv-cua-tip[data-double] {
+  animation: sdv-cua-press var(--down) ease-out var(--press) forwards, sdv-cua-release var(--lift-duration) ease-out var(--lift) forwards, sdv-cua-press var(--second-down) ease-out var(--press-again) forwards, sdv-cua-release .17s ease-out calc(var(--second) + var(--hold)) forwards;
+}
+@keyframes sdv-cua-press { to { transform: scale(.84) rotate(-6deg); } }
+@keyframes sdv-cua-release { 0% { transform: scale(.84) rotate(-6deg); } to { transform: scale(1) rotate(0deg); } }
+.sdv-cua-ripple {
+  box-sizing: border-box;
+  border: 2.5px dashed var(--sdv-cua-ripple);
+  box-shadow: 0 0 0 1.5px var(--sdv-cua-accent);
+  border-radius: 50%;
+  opacity: 0;
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  animation: sdv-cua-ripple .68s ease-out var(--contact);
+}
+.sdv-cua-ripple + .sdv-cua-ripple {
+  animation-delay: var(--second);
+}
+@keyframes sdv-cua-ripple {
+  0% { opacity: .95; transform: scale(.16); }
+  to { opacity: 0; transform: scale(1.05); }
+}
+.sdv-cua-trace {
+  stroke: var(--sdv-cua-accent);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  opacity: 0;
+  animation: sdv-cua-visible var(--slide) step-end var(--slide-start);
+}
+@keyframes sdv-cua-visible { 0% { opacity: 1; } }
+.sdv-cua-motion[data-static] { --slide-start: calc(var(--begin) + .2s); --slide: 0s; }
+.sdv-cua-motion[data-static] .sdv-cua-travel { animation: none; }
+.sdv-cua-motion[data-static] .sdv-cua-ripple,
+.sdv-cua-motion[data-static] .sdv-cua-tip[data-pressed] {
+  animation: sdv-cua-visible .2s step-end var(--begin);
+}
+.sdv-cua-motion[data-static] .sdv-cua-trace { animation-duration: .26s; }
+
+/* ---------- DSH 原生设置页：星露谷主题设置卡片 ---------- */
+.sdv-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+.sdv-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(var(--sdv-border-rgb), 0.24);
+}
+.sdv-settings-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.sdv-settings-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  flex: 1 1 200px;
+}
+.sdv-settings-title {
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+.sdv-settings-desc {
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+.sdv-seasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .sdv-seasons {
+    grid-template-columns: 1fr;
+  }
+}
+.sdv-season-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--dsw-alias-border-l1);
+  border-radius: 4px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 100ms ease, background 120ms ease;
+}
+.sdv-season-btn:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  transform: translateY(-1px);
+}
+.sdv-season-btn[aria-pressed="true"] {
+  border-color: var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 232, 0.7), 0 2px 0 rgba(var(--sdv-border-rgb), 0.35);
+}
+.sdv-season-swatches {
+  display: flex;
+  gap: 4px;
+}
+.sdv-season-swatches span {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(var(--sdv-border-rgb), 0.65);
+  border-radius: 2px;
+}
+.sdv-season-name {
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.sdv-seg {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sdv-chip {
+  padding: 4px 10px;
+  border: 1.5px solid var(--dsw-alias-border-l1);
+  border-radius: 3px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sdv-chip:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.sdv-chip[aria-pressed="true"] {
+  background: var(--dsw-alias-brand-primary);
+  border-color: var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-brand-primary-invert);
+}
+.sdv-reset-btn {
+  padding: 4px 12px;
+  border: 1.5px solid var(--dsw-alias-border-l2);
+  border-radius: 3px;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sdv-reset-btn:hover {
+  background: var(--dsw-alias-button-primary-hover);
 }

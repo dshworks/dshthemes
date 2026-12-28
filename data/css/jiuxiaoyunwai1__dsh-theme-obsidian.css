@@ -1,0 +1,360 @@
+/* jiuxiaoyunwai1/dsh-theme-obsidian — client.js
+   fetched 2026-12-28 from https://raw.githubusercontent.com/jiuxiaoyunwai1/dsh-theme-obsidian/main/client.js
+   CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+/* Obsidian clear-tabs, adapted to the conversation view tabs (对话 / 轨迹). */
+      [data-conversation-tabs] {
+        align-items: center;
+        gap: 8px;
+      }
+      [data-conversation-tabs] > button[role="tab"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 32px;
+        margin: 0;
+        padding: 5px 14px;
+        border: none;
+        border-radius: var(--dsw-radius-sm);
+        background-color: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 500;
+        transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+      }
+      [data-conversation-tabs] > button[role="tab"]::after {
+        display: none;
+      }
+      [data-conversation-tabs] > button[role="tab"] > * {
+        max-width: none;
+      }
+      [data-conversation-tabs] > button[role="tab"]:hover {
+        background-color: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 34%, transparent);
+        color: var(--dsw-alias-label-primary);
+      }
+      [data-conversation-tabs] > button[role="tab"][aria-selected="true"],
+      [data-conversation-tabs] > button[role="tab"][aria-selected="true"]:hover {
+        background-color: var(--dsw-alias-brand-primary);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary-foreground) 16%, transparent);
+        color: var(--dsw-alias-label-primary-foreground);
+        font-weight: 600;
+      }
+      [data-conversation-tabs] > button[role="tab"]:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 2px;
+      }
+      [data-conversation-tabs] > button[role="tab"][aria-selected="true"]:focus-visible {
+        outline-color: var(--dsw-alias-brand-primary);
+      }
+
+      /* Workspace sidebar: raise its section label and row titles to 16px. */
+      [data-sidebar-workspace-header] [class*="_sectionLabel"] {
+        font-size: 16px;
+        line-height: 22px;
+      }
+      [data-row-key^="workspace:"] [class*="_title"],
+      [data-row-key^="session:"] [class*="_title"] {
+        font-size: 16px;
+        line-height: 22px;
+      }
+
+      /* Obsidian clear-folders: rounded, tinted folder cards with an inset hairline.
+         Collapsed folders use AnuPpuccin's lavender at 8% fill / 23% stroke;
+         expanded ones switch to the accent at 13% / 46%, like the vault's CSS. */
+      div[data-row-key^="workspace:"] {
+        --dsh-obsidian-card-tint: var(--dsh-obsidian-lavender);
+        border-radius: 7px;
+        margin-bottom: 4px;
+        background-color: color-mix(in srgb, var(--dsh-obsidian-card-tint) 8%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsh-obsidian-card-tint) 23%, transparent);
+        transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+      }
+      div[data-row-key^="workspace:"]:hover {
+        background-color: color-mix(in srgb, var(--dsh-obsidian-card-tint) 19%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsh-obsidian-card-tint) 58%, transparent);
+      }
+      div[data-row-key^="workspace:"][aria-expanded="true"] {
+        --dsh-obsidian-card-tint: var(--dsw-alias-brand-primary);
+        color: var(--dsw-alias-brand-primary);
+        background-color: color-mix(in srgb, var(--dsh-obsidian-card-tint) 13%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsh-obsidian-card-tint) 46%, transparent);
+      }
+      div[data-row-key^="workspace:"][aria-expanded="true"] > [class*="_slot"] {
+        color: var(--dsw-alias-brand-primary);
+      }
+      div[data-row-key^="workspace:"][aria-expanded="true"]:hover {
+        background-color: color-mix(in srgb, var(--dsh-obsidian-card-tint) 19%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsh-obsidian-card-tint) 58%, transparent);
+      }
+
+      /* Session rows sit in the same workspace tree: quiet by default, tinted
+         lavender on hover, and accented with a hairline when they are selected. */
+      div[data-row-key^="session:"] {
+        border-radius: 7px;
+        transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+      }
+      div[data-row-key^="session:"]:hover {
+        background-color: color-mix(in srgb, var(--dsh-obsidian-lavender) 12%, transparent);
+      }
+      div[data-row-key^="session:"][aria-selected="true"] {
+        background-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 46%, transparent);
+      }
+
+      /* Workspace Layout variant = Cards (AnuPpuccin anp-card-layout).
+         The frame is the crust gutter; the sidebar, conversation and right
+         sidebar are separate 16px-rounded base cards with a surface0 hairline. */
+      div[class$="_frame"]:has(> div[class$="_sidebarCol"]) {
+        background-color: var(--dsh-obsidian-crust);
+      }
+      html[data-windows-titlebar] div[class$="_frame"]:has(> div[class$="_sidebarCol"]),
+      html[data-windows-titlebar] div[class$="_frame"]:has(> div[class$="_sidebarCol"])::before {
+        background-color: var(--dsh-obsidian-crust);
+      }
+      div[class$="_sidebarCol"],
+      div[class$="_centerCol"] {
+        background-color: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 16px;
+        box-shadow: 0 3px 4px rgba(0, 0, 0, 0.05);
+      }
+      /* AppFrame ships a higher-specificity Windows rule that rounds only the
+         centre card's top-left corner. Repeat the card shape at matching
+         specificity so all four corners stay rounded on Windows desktop. */
+      html[data-windows-titlebar] div[class$="_sidebarCol"],
+      html[data-windows-titlebar] div[class$="_centerCol"] {
+        background-color: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 16px;
+        box-shadow: 0 3px 4px rgba(0, 0, 0, 0.05);
+      }
+      /* macOS desktop: AppFrame normally paints a translucent vibrancy wash on
+         the sidebar, a centre left separator, and a base ground for the right
+         track. Those [data-platform='darwin'] rules outrank the generic card
+         selectors above, so restate the opaque card treatment here. The
+         sidebar is excluded only while it is a narrow-window drawer overlay. */
+      html[data-platform="darwin"] div[class$="_frame"]:has(> div[class$="_sidebarCol"]) {
+        background-color: var(--dsh-obsidian-crust);
+      }
+      html[data-platform="darwin"] div[class$="_frame"]:not([data-sidebar-drawer]) > div[class$="_sidebarCol"] {
+        background: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l2);
+      }
+      html[data-platform="darwin"] div[class$="_centerCol"] {
+        background-color: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 16px;
+        box-shadow: 0 3px 4px rgba(0, 0, 0, 0.05);
+      }
+      html[data-platform="darwin"] div[class$="_frame"][data-sidebar-collapsed] > div[class$="_centerCol"] {
+        border-left: 1px solid var(--dsw-alias-border-l2);
+      }
+      html[data-platform="darwin"] div[class$="_rightbarCol"] {
+        background-color: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+      }
+      div[class$="_sidebarCol"] {
+        margin: 8px 0 8px 8px;
+      }
+      div[class$="_centerCol"] {
+        margin: 8px;
+      }
+      /* The right sidebar is painted by SidebarRight's absolutely positioned
+         DockKit panel, not by the empty grid column. That panel keeps the
+         original track width (from --dsh-sidebar-right-panel-width), so leave
+         the column un-margined and inset/shrink the real panel instead. */
+      div[class$="_rightbarCol"] {
+        background-color: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+      }
+      /* DockKit keeps the collapsed panel mounted but slides and hides its
+         contents. Paint the card only while the panel is open, otherwise the
+         recoloured panel is an empty card covering the conversation after close. */
+      div[class$="_rightbarCol"] [data-sidebar-right-panel="push"][data-sidebar-right-open] {
+        top: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: calc(var(--dsh-sidebar-right-panel-width) - 8px);
+        box-sizing: border-box;
+        background-color: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 16px;
+        box-shadow: 0 3px 4px rgba(0, 0, 0, 0.05);
+      }
+      /* DockKit's pane normally paints an opaque base rectangle (and a left
+         seam). Inside the right card it must be transparent so the inset,
+         rounded panel shows through without a second square surface. */
+      div[class$="_rightbarCol"] [data-sidebar-right-panel="push"][data-sidebar-right-open] section[class*="_tabHost"][data-dockkit-pane] {
+        background: transparent;
+        border-left: none;
+      }
+      /* Keep the built-in drag handles centred in the new 8px card gutters.
+         (The right handle's stock JS left mixes the zoomed viewport with the
+         unscaled column width at UI zoom != 100%; the plugin measures both
+         column boxes and publishes the unscaled gutter centres as variables.)
+         A 16px hit strip makes the whole visible gutter easy to grab. */
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"] {
+        width: 16px;
+        margin-left: -8px;
+      }
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"][data-side="sidebar"] {
+        left: var(--dsh-obsidian-sidebar-handle-left) !important;
+      }
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"][data-side="rightbar"] {
+        left: var(--dsh-obsidian-rightbar-handle-left) !important;
+      }
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"]::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 4px;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--dsw-alias-brand-primary);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scaleY(0.7);
+        transition: opacity 120ms ease, transform 120ms ease;
+      }
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"]:hover::after,
+      div[class$="_frame"][data-dsh-obsidian-handles] > div[class$="_handle"][data-dragging]::after {
+        opacity: 0.65;
+        transform: translate(-50%, -50%) scaleY(1);
+      }
+      /* Do not draw a card around the zero-width collapsed tracks. */
+      div[class$="_frame"]:has(> div[class$="_sidebarCol"])[data-sidebar-collapsed] > div[class$="_sidebarCol"] {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      /* Settings → General → Preferences: light flavor selector (Atom / Solarized). */
+      .dsh-obsidian-palette-row {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 0;
+        border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+      }
+      .dsh-obsidian-palette-title {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsh-obsidian-palette-desc {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .dsh-obsidian-palette-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dsh-obsidian-palette-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px 8px 10px;
+        border: 1px solid var(--dsw-alias-border-l3);
+        border-radius: var(--dsw-radius-md);
+        background: var(--dsw-alias-bg-module-platform);
+        color: var(--dsw-alias-label-primary);
+        font: inherit;
+        font-size: 14px;
+        line-height: 22px;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+      .dsh-obsidian-palette-option:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+        border-color: var(--dsw-alias-border-l4);
+      }
+      .dsh-obsidian-palette-option[aria-pressed="true"] {
+        border-color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, transparent);
+        font-weight: 600;
+      }
+      .dsh-obsidian-palette-option:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 2px;
+      }
+      .dsh-obsidian-palette-swatch {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 30%, transparent);
+      }
+      .dsh-obsidian-palette-swatch[data-palette="atom"] {
+        background: linear-gradient(135deg, #fafafa 0 48%, #3d74f6 48% 100%);
+      }
+      .dsh-obsidian-palette-swatch[data-palette="solarized"] {
+        background: linear-gradient(135deg, #fdf6e3 0 48%, #e38359 48% 100%);
+      }
+
+      /* Interface zoom controls (settings row, order 13). */
+      .dsh-obsidian-zoom-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .dsh-obsidian-zoom-slider {
+        flex: 1 1 160px;
+        min-width: 120px;
+        height: 24px;
+        accent-color: var(--dsw-alias-brand-primary);
+        cursor: pointer;
+      }
+      .dsh-obsidian-zoom-value {
+        min-width: 4.5ch;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsh-obsidian-zoom-button {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--dsw-alias-border-l3);
+        border-radius: var(--dsw-radius-sm);
+        background: var(--dsw-alias-bg-module-platform);
+        color: var(--dsw-alias-label-primary);
+        font: inherit;
+        font-size: 14px;
+        line-height: 22px;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+      .dsh-obsidian-zoom-button:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+        border-color: var(--dsw-alias-border-l4);
+      }
+      .dsh-obsidian-zoom-button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .dsh-obsidian-zoom-button:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 2px;
+      }

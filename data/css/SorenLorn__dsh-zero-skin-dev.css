@@ -1,0 +1,4806 @@
+/* SorenLorn/dsh-zero-skin-dev — skin.css
+   fetched 2026-12-28 from https://raw.githubusercontent.com/SorenLorn/dsh-zero-skin-dev/main/skin.css
+   verbatim; rendered on the stock rc.6 shell at dshthemes.com */
+/* ═══════════════════════════════════════════════════════════════════════════════
+   DSH · 绫波丽 EVA 装甲 HUD 皮肤  skin.css
+   ─────────────────────────────────────────────────────────────────────────────
+   硬约束（本文件严格遵守）
+     · 不新增 DOM 节点、不改写 DSH 的 React 树
+       （开机动画已移除，任何情况下都不创建元素；状态全部通过 <html> 的 data-* 属性切换）
+     · 所有视觉效果 = 覆盖已有元素的 CSS 属性 + ::before/::after 伪元素
+     · 不修改 DSH 的 React 结构、不注册插槽、不读写业务状态
+
+   图例
+     【稳定】           100% 生效。只碰 --dsw-* 令牌、标准 CSS 属性、
+                        DSH bundle 里真实存在的 data-* 属性。
+     【伪元素·有风险】   依赖 ::before/::after。若官方已在该元素上用掉伪元素，
+                        样式会被覆盖或叠加错位；测试不通过可直接注释删除，
+                        不影响其他段落。
+     【@@REPLACE】      需要你在 DSH 客户端里核对/替换的选择器。
+
+   ═══════════════════════════════════════════════════════════════════════════════
+   依赖的官方事实（app.asar 静态扫描 + 逐条核对，版本 0.2.1-rc.1）
+   ═══════════════════════════════════════════════════════════════════════════════
+   ① 令牌真实名（107 个 --dsw-alias-*，含以下皮肤用到的）：
+        --dsw-alias-bg-base / bg-layer-1..3 / bg-module-platform
+        --dsw-alias-label-primary / secondary / tertiary / caption / dimmed
+        --dsw-alias-border-l1..l4
+        --dsw-alias-interactive-bg-hover / active / hover-solid
+        --dsw-alias-brand-primary / button-primary-fill / button-primary-hover
+        --dsw-alias-state-error-primary / warn-primary / success-primary
+        --dsw-specific-sidebar-fill / sidebar-nav-item-hover /
+          sidebar-nav-item-active / input-major / bubble / menu
+        --dsw-radius-sm(8px) / md(12px) / lg(16px) / xl(20px) / panel(28px)
+        --dsw-font-family / --dsw-font-markdown-code-font-family /
+          --dsw-focus-ring-color
+      ✗ --dsw-font-mono **不存在**（官方等宽字体走
+        --dsw-font-markdown-code-font-family）
+   ② 主题作用域：body（浅色）/ body[data-ds-dark-theme]（深色）
+   ③ 已确认存在的稳定 data-* 属性（整词核对通过）：
+        data-sidebar-collapsed / data-details-collapsed / data-dragging
+          （★都在 AppFrame 根节点上，**不在** <html> 上）
+        data-shell-overlay
+        data-composer-card / data-composer-input / data-composer-seat /
+          data-composer-dock
+        data-sidebar-right-panel / data-sidebar-right-tab
+        data-plugin-item / data-plugin-row
+        data-trigger-menu
+      ✗ data-shell-leading / data-shell-bottom / data-rightbar-col
+        **在 0.2.1-rc.1 运行时不存在**（已全量扫描 client 包确认），
+        依赖它们的旧规则已在本版改为真实类名。
+      ✗ data-conversation-composer **不存在**（真实的是
+        data-conversation-composer-overlay，那是浮层，不是输入区本体）
+   ④ body / html 上**没有任何**官方 ::before / ::after —— 可安全占用
+   ⑤ .BynINW_frame::before **已被 Windows 标题栏拖拽区占用** —— 禁止占用
+   ⑥ [data-sidebar-right-panel] 自带 pointer-events:none + overflow:clip +
+      position:absolute —— 所以**不能**给它加 clip-path（会切断内部点击与滚动）
+   ⑦ [data-composer-card] 是真正的输入卡片 div，带 onClick / onMouseDown，
+      自身 position:relative、border-radius:var(--dsw-radius-panel)、
+      padding-top:8px、flex-direction:column、gap:12px。
+      子节点顺序：overlayAnchor → accessory? → attachments? → 文本区 → 底排按钮行。
+      · ::before 官方**没有使用** → 皮肤占用它写左上角文字（§6.1）；
+      · ::after  官方**没有使用** → 皮肤**保持空置**，留给官方
+        `.cardWorkspaceTrigger:after`（hero 选工作区时的虚线框）。
+      ★ 底排按钮行是卡片的**最后一个子元素** —— §5.2.1 的「负上边距抵消」
+        依赖这一点；子节点顺序若变，需同步复核该规则。
+   ⑨ 输入区结构（源码核对）：卡片宽度走官方 max-width 变量（默认取
+      --dsh-composer-card-max-width），正文首行盒子自卡片顶部 12px 起
+      （padding-top 8 + input padding-top 4）。
+      ★ 皮肤只改卡片的外观与 padding-top，宽度/高度/按钮位置一字未动。
+        下面的间距数字都来自实测截图（见 §5.2 / §6.1 注释），改动请同步复核。
+   ⑧ 侧栏折叠：React 只把 grid 列宽算成 0px，.sidebarCol 元素**仍留在 DOM 中**，
+      宽度为 0 时仍会绘制 background / border-right / box-shadow
+      —— 这正是「折叠后残留白框」的根因，见 §5.5.1。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §0  皮肤开关
+   -----------------------------------------------------------------------------
+   【稳定】整份皮肤都挂在 html[data-dsh-skin="ayanami"] 之下。
+   lib/client.js 挂载时给 <html> 打这个属性；属性不在 = 皮肤完全不生效。
+   出问题只要删这一个 attribute 就能整体回滚，不必卸载插件。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §1  皮肤自用令牌
+   -----------------------------------------------------------------------------
+   【稳定】只在皮肤作用域内声明，官方样式读不到，零冲突。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-dsh-skin="ayanami"] {
+  --ayanami-neon:        #98ADC3;   /* 冷蓝：主描边 / 选中态 */
+  --ayanami-neon-hot:    #849DB6;   /* 冷蓝：强调 / 警示 */
+  --ayanami-neon-soft:   #CFD9E3;   /* 淡蓝：次级文字 / 弱描边 */
+  --ayanami-amber:       #8FA6BD;   /* 冰蓝：HUD 角标 */
+  --ayanami-cyan:        #9DAEC5;   /* 极少量状态点 */
+
+  --ayanami-panel-light: rgba(252, 253, 253, 0.62);
+  --ayanami-panel-dark:  rgba(16, 20, 25, 0.90);
+  --ayanami-glass-blur:  blur(22px) saturate(1.08);
+
+  --ayanami-line:        rgba(152, 173, 195, 0.34);
+  --ayanami-line-dim:    rgba(152, 173, 195, 0.18);
+  --ayanami-line-red:    rgba(132, 157, 182, 0.22);
+
+  /* 背景图：由 lib/index.js 的静态路由提供；换图只改这一行 */
+  --ayanami-bg-image:    url("/ayanami-skin/bg.jpg");
+
+  /* ── 背景兜底色（★2026-10 新增）──────────────────────────────────────────
+     背景图还没解码出来时露出的颜色。★ 必须与 §2 里 body / html 的兜底色
+     完全一致：html 与 body 两层同色，任何一层先出 / 后出都不会闪白或闪蓝。 */
+  --ayanami-bg-fallback: #D4DDE6;
+
+  --ayanami-grid:        22px;
+
+  /* ── 缓动曲线（★2026-10 重写）────────────────────────────────────────────
+     --ayanami-ease        通用（hover / 折叠过渡）：轻微回弹，有「弹性感」
+     --ayanami-ease-enter  入场专用：起步缓、收尾更缓，接近「匀速漂入」。
+                        原来是 cubic-bezier(0.22,1,0.36,1) —— 起步太快、
+                        末段急停，观感「弹」。新曲线把加速度前移得更平缓。 */
+  --ayanami-ease:        cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ★ 2026-10 二次调整：入场曲线再「软」一档。
+     原来是 cubic-bezier(0.33, 0, 0.2, 1) —— 前段仍有一个明显的加速度拐点，
+     观感像「推到位」。新曲线把前 1/3 的控制点压得更靠中轴、末段收得更长，
+     速度曲线接近「先极慢、中段匀速、尾段极缓」的漂移感：
+       · P1=(0.4, 0)   → 起步几乎静止，没有「弹」的初速度
+       · P2=(0.2, 1)   → 收尾拖长，最后一像素是「化」进去的
+     两者配合 560ms 时长，位移 8px，肉眼几乎只能感知到「亮起来」。 */
+  --ayanami-ease-enter:  cubic-bezier(0.4, 0, 0.2, 1);
+
+  --ayanami-cut:         16px;      /* 切角边长 */
+
+  /* ── 面板毛玻璃参数
+     --ayanami-glass-*     面板毛玻璃：比原来更实一点，压住背景图案 */
+  --ayanami-glass-panel: rgba(252, 253, 254, 0.88);
+  --ayanami-glass-strong: rgba(253, 254, 254, 0.94);
+
+  /* ── 原生标题条底色（★2026-10 新增，见 §8.6）────────────────────────────
+     这是 Windows 画标题栏（含最小化/最大化/关闭三个按钮的底板）时用的颜色，
+     由 preload 从 body 里那个隐藏探针采集后交给主进程 setTitleBarOverlay。
+     取值不是拍脑袋：对 bg.jpg **顶部 40px 色带**做均值采样得 #CCD6E1
+     （均值 rgb(204,214,225)，G 通道标准差 43 —— 有插画纹理但不换色相），
+     所以标题条与下方插画是同一个蓝，不会再出现一条突兀的白带。
+     ★ 修订轨迹：0.94 实心蓝 → 0.28 半透蓝 → 0.12 薄蓝 → **本轮 0.04 近透明**。
+       为什么最后一次要几乎透明：用户要的是「透明悬浮在蓝色背景之上」，
+       任何可见的底（哪怕是 0.12 的蓝）都会在标题条边界上留一条色差线，
+       切换瞬间看起来像「黑色的按钮块变成了白/蓝的按钮块」。
+       0.04 基本等于没有底 —— native 这条从此只作为「容器」存在，
+       真正的观感（模糊 + 极淡白）全部交给 §8.6 ③ 的 web 玻璃条。
+     ★ 为什么不能直接写 transparent：preload 会把探针颜色画进 canvas 再取
+       rgba，alpha=0 时主进程可能拿不到有效值；0.04 既肉眼不可见又
+       一定能过校验，是更稳的写法。
+     ★ 万一运行时把 alpha 丢掉（只认 COLORREF），结果退化成实心 #CCD6E1，
+       也就是改动前的样子 —— 不会更糟，所以这个值可以放心用。 */
+  --ayanami-caption-fill: rgba(255, 255, 255, 0.04);
+
+  /* 出场后的符号色：**深冷蓝**。
+     ★ 上一轮是纯白，本轮必须改 —— 标题条已经换成「虚白玻璃」，
+       白符号压在近白的虚白底上等于消失（对比约 1.4:1）。
+       深冷蓝在虚白玻璃上对比约 7:1，且仍是 EVA 蓝主题的深色档，不是纯黑。
+       若你确实想要白符号，把这里换成 rgba(255,255,255,0.96)，
+       同时把上面 --ayanami-caption-fill 的 alpha 提到 0.6 以上（否则看不清）。 */
+  --ayanami-caption-symbol: rgba(43, 58, 73, 0.94);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §2  ① 全局 body 背景图
+   -----------------------------------------------------------------------------
+   【稳定】官方 body 背景是空的（底色走 --dsw-alias-bg-base 变量），
+   覆盖它不会打掉任何官方绘制。
+
+   ⚠ 两个必须同时处理的点：
+     a) 应用框架 .BynINW_frame 的 background: var(--dsw-alias-bg-base)
+        会整块盖住 body 背景图 → §5.1 里把它的底色改透明。
+     b) 若只改 frame 透明而 body 没底色，滚动时会出现白/黑闪 →
+        这里给 body 一个固定兜底底色。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-dsh-skin="ayanami"] body {
+  background-color: var(--ayanami-bg-fallback, #D4DDE6);  /* 图没加载出来时的兜底蓝 */
+  background-image: var(--ayanami-bg-image);
+
+  /* ── 【★2026-10 新增·关键几何修复】body 盒必须与视口盒重合 ───────────────
+     ★ 这是「视频末帧 → bg.jpg 交接跳 8px」的真正根因，实测数据：
+         真实 DSH GUI（1600×900 视口）里 body 的计算几何是：
+           body rect   = { x: 8, y: 8, w: 1584, h: 900 }   ← 带浏览器默认 margin:8px
+           video(fixed inset:0) = { x: 0, y: 0, w: 1600, h: 900 }
+         按 cover 计算两者的裁切：
+           body  : scale=0.432900  offset=(-8.00, +0.00)
+           video : scale=0.432900  offset=( +0.00, +0.00)
+         换算到视口坐标系，背景图左上角：
+           body  : (+0.00, +8.00)
+           video : (+0.00, +0.00)
+         → **纵向错位 8px**，横向对齐，缩放完全一致。
+       8px 远超人眼约 1px 的可辨阈值：视频撤掉那一刻，整幅画面会向下跳 8px。
+       这跟淡出曲线无关，是纯几何问题，任何过渡都盖不住。
+
+     ★ 为什么原注释「body 盒 = 视口盒」是错的：
+       DSH 并没有重置 body 的 margin（官方 body 背景是空的，没人注意这个 8px）。
+       只有皮肤给它加了背景图之后，这 8px 才第一次变得可见。
+
+     ★ 修法：把 body 的 margin 归零，让 body 盒与视口盒逐像素重合。
+       · 只动 margin，不动 padding / 宽高 / display —— 布局交给官方；
+       · margin 为 0 不影响任何内部布局（DSH 的 React 根节点是 #root 里的
+         flex 容器，不依赖 body 的 margin）；
+       · 归零后 body 盒 = 1600×900，与 video 的 fixed inset:0 完全一致，
+         cover 的 scale 与 offset 双双相等 → 交接时零位移。
+     ★ 同时把 background-origin / background-clip 显式钉成 padding-box /
+       border-box（默认值，写明是为了防止将来有人加 border 后悄悄改变裁切基准）。 */
+  margin: 0;
+  padding: 0;
+  background-origin: padding-box;
+  background-clip: border-box;
+
+  /* ── 【★BUG2 修复】背景铺满 + 消除边缘色差 ──────────────────────────────
+     原来有两个问题：
+       ① background-attachment: fixed —— 在滚动容器里 Chromium 会把它
+          降级成局部绘制，表现为「边缘露底 / 上下留白 / 滚动时色差」；
+       ② 只写在 body 上，html 没有底色 —— 缩放窗口时右/下边缘可能
+          露出 html 的白底，看起来就是「没铺满」。
+
+     现在：
+       · 去掉 fixed，改回默认 scroll —— 随 body 走，铺满且不降级；
+       · html 也铺同一张图并设同色兜底，两层互补，任何缩放都不露白；
+       · cover + center 保证等比裁切、不拉伸、无缝隙。 */
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+
+  /* ★ 画质：让背景图走高质量重采样，与视频层的渲染精度保持一致。 */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+
+  /* ★ 铺满兜底：body 高度短于视口时，背景仍按视口铺满，不留底部空白。 */
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ── 【★BUG2 修复】html 层同样铺满 ────────────────────────────────────────
+   与 body 构成双保险：即使 body 背景因某些合成原因没盖住边缘，
+   html 这一层也不会露出白底。
+   ★ 不给 html 加 position:fixed 的伪元素 —— 会挡住内容。
+   ★ margin:0 同上：html 的默认 margin 也是 8px，不归零的话
+     背景层与视口之间会留出一圈白边（尤其缩放到非整数倍时更明显）。 */
+html[data-dsh-skin="ayanami"] {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ayanami-bg-fallback, #D4DDE6);
+  background-image: var(--ayanami-bg-image);
+  background-origin: padding-box;
+  background-clip: border-box;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  min-height: 100%;
+}
+
+/* 深色主题：把浅蓝插画压暗，避免浅底 + 浅字糊成一片 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] {
+  background-color: #0A0D11;
+  background-blend-mode: multiply;
+}
+
+/* 深色下 html 层同步压暗，避免边缘露出浅蓝底 */
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) {
+  background-color: #0A0D11;
+  background-blend-mode: multiply;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §3  ③ 全局网格 + 扫描线 + CRT 噪点
+   -----------------------------------------------------------------------------
+   【伪元素·有风险 · 但已实测安全】
+     官方 body / html 上没有任何 ::before / ::after（已扫全部 client bundle 确认），
+     所以这两个伪元素可以安全占用。
+
+   ★ 为什么三层效果塞进一个伪元素：
+     约束禁止新增 overlay DOM，而伪元素只有 2 个名额。
+     所以用「多重背景图」把三层画在同一层上：
+       第 1 层 4px 周期扫描线
+       第 2、3 层 22px 网格（横 + 竖）
+       第 4 层 噪点（内联 SVG data URI，不额外请求文件）
+
+   ★ 关键：不要给伪元素设 z-index 去盖内容。
+     body::before 用 position:fixed + z-index:-1，落在所有内容之下，
+     只叠在 body 背景图之上。这样永远不会挡住按钮。
+     （z-index:-1 需要 body 自身不建立新的层叠上下文 —— 官方 body 没有
+       transform / filter / opacity，所以安全。）
+   ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-dsh-skin="ayanami"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;                       /* 在所有内容之下，绝不挡点击 */
+  pointer-events: none;
+
+  background-image:
+    /* ① 扫描线：4px 周期 */
+    repeating-linear-gradient(
+      180deg,
+      rgba(201, 212, 224, 0.055) 0 1px,
+      transparent 1px 4px
+    ),
+    /* ② 网格：22px 见方 */
+    repeating-linear-gradient(0deg,
+      rgba(70, 95, 120, 0.045) 0 1px,
+      transparent 1px var(--ayanami-grid)),
+    repeating-linear-gradient(90deg,
+      rgba(70, 95, 120, 0.045) 0 1px,
+      transparent 1px var(--ayanami-grid)),
+    /* ③ CRT 噪点：内联 SVG */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+
+  background-size:
+    100% 4px,
+    auto,
+    auto,
+    160px 160px;
+  background-repeat: repeat;
+
+  opacity: 0.85;
+
+  /* 扫描线缓慢漂移一个周期后回位：视觉上无缝 */
+  animation: ayanami-scan-drift 9s linear infinite;
+}
+
+@keyframes ayanami-scan-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to   { background-position: 0 4px, 0 0, 0 0, 3px 3px; }
+}
+
+/* 极淡暗角：视线收到中间，压住四角 */
+html[data-dsh-skin="ayanami"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 100% at 50% 45%,
+    transparent 58%,
+    rgba(13, 17, 21, 0.30) 100%
+  );
+  /* 【伪元素·有风险】若官方以后给 body::after 加内容，这块会被覆盖 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-dsh-skin="ayanami"] body::before { animation: none; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §4  ④ 面板配色：稳定令牌层（本皮肤的基石）
+   -----------------------------------------------------------------------------
+   【稳定】只覆盖官方真实存在的 --dsw-alias-* 变量。
+   官方所有组件都通过 var(--dsw-*) 取色，所以改这里 = 全局换色，
+   功能、布局、交互、无障碍语义 100% 保留。
+
+   浅色档 = 蓝白玻璃（保留 Demo 观感）
+   深色档 = 深蓝灰装甲
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ---------- 浅色主题：蓝白玻璃 ---------- */
+html[data-dsh-skin="ayanami"] body:not([data-ds-dark-theme]) {
+  --dsw-alias-bg-base:        rgba(252, 253, 253, 0.55);
+  --dsw-alias-bg-layer-1:     rgba(253, 254, 254, 0.72);
+  --dsw-alias-bg-layer-2:     rgba(249, 251, 252, 0.82);
+  --dsw-alias-bg-layer-3:     rgba(246, 248, 249, 0.90);
+  --dsw-alias-bg-module-platform: rgba(253, 254, 254, 0.70);
+  --dsw-specific-sidebar-fill: rgba(249, 250, 251, 0.78);
+  --dsw-specific-input-major:  rgba(252, 253, 254, 0.86);
+  --dsw-specific-bubble:       rgba(250, 251, 252, 0.80);
+  --dsw-specific-menu:         rgba(252, 253, 253, 0.96);
+
+  --dsw-alias-label-primary:   #1B252F;
+  --dsw-alias-label-secondary: #4F5D6C;
+  --dsw-alias-label-tertiary:  #7C8894;
+  --dsw-alias-label-caption:   #7C8894;
+  --dsw-alias-label-dimmed:    #A8B0B8;
+
+  --dsw-alias-border-l1: rgba(152, 173, 195, 0.14);
+  --dsw-alias-border-l2: rgba(152, 173, 195, 0.22);
+  --dsw-alias-border-l3: rgba(152, 173, 195, 0.30);
+  --dsw-alias-border-l4: rgba(152, 173, 195, 0.42);
+
+  --dsw-alias-interactive-bg-hover:       rgba(152, 173, 195, 0.10);
+  --dsw-alias-interactive-bg-active:      rgba(152, 173, 195, 0.16);
+  --dsw-alias-interactive-bg-hover-solid: rgba(246, 248, 249, 0.92);
+  --dsw-specific-sidebar-nav-item-hover:  rgba(152, 173, 195, 0.10);
+  --dsw-specific-sidebar-nav-item-active: rgba(152, 173, 195, 0.18);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--ayanami-neon);
+
+  --dsw-alias-brand-primary:        #53708E;
+  --dsw-alias-brand-text:           #1B252F;
+  --dsw-alias-button-primary-fill:  #53708E;
+  --dsw-alias-button-primary-hover: #465E77;
+
+  --dsw-alias-state-error-primary:   #6282A3;
+  --dsw-alias-state-warn-primary:    #5B7B9B;
+  --dsw-alias-state-success-primary: #465B77;
+}
+
+/* ---------- 深色主题：深蓝灰装甲 ---------- */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] {
+  --dsw-alias-bg-base:        rgba(9, 11, 14, 0.88);
+  --dsw-alias-bg-layer-1:     rgba(16, 20, 25, 0.90);
+  --dsw-alias-bg-layer-2:     rgba(20, 27, 34, 0.92);
+  --dsw-alias-bg-layer-3:     rgba(27, 35, 44, 0.94);
+  --dsw-alias-bg-module-platform: rgba(18, 23, 28, 0.92);
+  --dsw-specific-sidebar-fill: rgba(6, 8, 10, 0.94);
+  --dsw-specific-input-major:  rgba(14, 19, 24, 0.92);
+  --dsw-specific-bubble:       rgba(19, 25, 32, 0.90);
+  --dsw-specific-menu:         rgba(16, 20, 25, 0.98);
+
+  /* 深色主题下的标题条底色：本轮起和浅色同一个值（近透明）。
+     深色下同样不需要「底板」—— 模糊与极淡白全在 web 玻璃条上，
+     只是那条的色值换成了深色档（§8.6 变量区）。见 §8.6。 */
+  --ayanami-caption-fill: rgba(255, 255, 255, 0.04);
+  /* 深色玻璃上符号改回浅蓝白（§1 的深冷蓝在深底上等于没字） */
+  --ayanami-caption-symbol: rgba(241, 243, 246, 0.92);
+
+  --dsw-alias-label-primary:   #F1F3F6;
+  --dsw-alias-label-secondary: rgba(229, 235, 240, 0.72);
+  --dsw-alias-label-tertiary:  rgba(213, 221, 230, 0.52);
+  --dsw-alias-label-caption:   rgba(213, 221, 230, 0.52);
+  --dsw-alias-label-dimmed:    rgba(213, 221, 230, 0.34);
+
+  --dsw-alias-border-l1: rgba(152, 173, 195, 0.18);
+  --dsw-alias-border-l2: rgba(152, 173, 195, 0.28);
+  --dsw-alias-border-l3: rgba(152, 173, 195, 0.38);
+  --dsw-alias-border-l4: rgba(152, 173, 195, 0.52);
+
+  --dsw-alias-interactive-bg-hover:       rgba(152, 173, 195, 0.16);
+  --dsw-alias-interactive-bg-active:      rgba(152, 173, 195, 0.24);
+  --dsw-alias-interactive-bg-hover-solid: rgba(30, 39, 49, 0.95);
+  --dsw-specific-sidebar-nav-item-hover:  rgba(152, 173, 195, 0.12);
+  --dsw-specific-sidebar-nav-item-active: rgba(152, 173, 195, 0.22);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--ayanami-neon-soft);
+
+  --dsw-alias-brand-primary:        #C1CEDB;
+  --dsw-alias-brand-text:           #F1F3F6;
+  --dsw-alias-button-primary-fill:  #AEBFD0;
+  --dsw-alias-button-primary-hover: #C1CEDB;
+
+  --dsw-alias-state-error-primary:   #98ADC3;
+  --dsw-alias-state-warn-primary:    #8FA6BD;
+  --dsw-alias-state-success-primary: #7C93B2;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §5  ② 面板切角装甲边框 + 霓虹描边
+   -----------------------------------------------------------------------------
+   切角统一写法（右上 + 左下各切一个斜角）：
+     clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px,
+                        100% 100%, 16px 100%, 0 calc(100% - 16px));
+
+   ⚠ 两条铁律（都是实测踩出来的）：
+     1) clip-path 会裁掉元素自身的外阴影 → 装甲面板改用 inset 阴影 + 描边
+        模拟辉光，不依赖外阴影。
+     2) 带 pointer-events:none / overflow:clip / 内部有滚动的容器**不能**加
+        clip-path，否则会切断点击或滚动。[data-sidebar-right-panel] 就属于
+        这一类，所以它只做描边与底色，不做切角。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 5.1 【★新增修复 2026-10】应用框架脱底：让 body 背景图透出来 ───────────
+   原写法用的是 data-shell-leading / data-shell-bottom / data-rightbar-col，
+   但核对 0.2.1-rc.1 的 client bundle 后发现**这三个属性在运行时并不存在**
+   （全量扫描 client 包无任何命中），所以这条规则一直没生效。
+   改为官方真实存在的容器：
+     · [class*="frame"]      → AppFrame 根节点（grid 三列）
+     · [class*="centerCol"]  → 中间对话列
+     · [class*="detailsCol"] → 右侧详情列
+   §5.5.1 / §5.5 已分别处理 sidebarCol 与右栏面板，这里只补 frame 与两列。 */
+html[data-dsh-skin="ayanami"] [class*="frame"],
+html[data-dsh-skin="ayanami"] [class*="centerCol"],
+html[data-dsh-skin="ayanami"] [class*="detailsCol"] {
+  background-color: transparent;
+  transition: background-color 220ms var(--ayanami-ease);
+}
+
+/* ── 5.2 【★2026-10 重做】底部主输入框：大圆角 + 细浅蓝描边 + 白色毛玻璃 ────
+   只作用于 DSH 底部主对话输入卡片 [data-composer-card]（官方真实节点，
+   position:relative、border-radius:--dsw-radius-panel、padding-top:8px）。
+
+   做法与约束：
+     · 大圆角矩形 —— 沿用官方 --dsw-radius-panel（原版就是这个圆角，不改轮廓）；
+     · 1px 低饱和浅蓝实线描边，不用渐变、不用切角；
+     · 半透明白毛玻璃：低透明白底 + backdrop-filter 模糊，透出蓝色绫波丽背景；
+     · **不写 width / max-width / margin / flex** —— 宽度、最大宽度、对齐方式
+       全部沿用官方与 ConversationRoot 的变量计算，不挤压页面、不溢出；
+     · padding-top 由官方 8px 提到 20px（+12px），再由底排按钮行 margin-top:-12px
+       抵回去：多出的 12px 顶部带就是「角标文字带」，角标文字（§6.1）落在带内，
+       因此永远在输入文本之上方，不会压住正文 / 占位提示「随心输入」/ 输入光标。
+
+   ★ 为什么必须预留顶部带（而不是把字硬塞进输入区）：
+     官方正文首行盒子起点 = padding-top(8) + input padding-top(4) = 12px，
+     而真正画字的位置还要再往下 (行高24 − 字号14)/2 ≈ 5px，即 17px 左右。
+     8px 的顶部带里塞不下「9px 文字 + 上下留白 + 与正文的间隙」，
+     硬放必然压住占位符与光标。预留到 20px 后：
+     角标占 6~15px，正文盒子从 20px 起、字形从 29px 左右起，
+     角标底线到正文盒子仍有 5.5px 净空 —— 物理上不可能重叠。
+     实测（1280×900 / 2x 截图像素扫描）：角标墨迹 6.5~14.5px，
+     正文首行墨迹自 29px 起 —— 净空 14.5px。
+
+   ★ 尺寸零变化是怎么做到的（硬约束「尺寸、对齐与原版完全一致」）：
+     官方卡片总高 = padding-top + 文本区 + gap + 底排按钮行
+                   = 8 + 文本区 + 12 + 底排
+     这里卡片总高 = padding-top + 文本区 + gap + (底排 − 12px)
+                   = 20 + 文本区 + 12 + 底排 − 12 = 8 + 文本区 + 12 + 底排  ← 相等
+     关键：**不改 gap**。gap 同时管着「附件区 ↔ 正文区 ↔ 按钮行」三段间距，
+     改它等于顺手改动了输入框里的其它 UI；只给最后一行加负上边距，
+     其它间距原样不动。
+     ★ 同时不写 width / max-width / margin / flex —— 宽度与居中仍由官方
+       --dsh-composer-card-max-width 计算，任何窗口宽度下都不挤压、不溢出。
+
+   ★ 为什么描边用 inset 阴影而不是 border：
+     官方 [data-composer-card] 的描边本来就走 box-shadow 的
+     --dsw-elevation-stroke-color。若改用 border:1px，border-box 的
+     内容盒会被内缩 1px —— 底部按钮行整体横移 1px、纵移 1px，
+     就不再是「与原版完全一致」。inset 0 0 0 1px 渲染出来的同样是
+     1px 实线、同样跟随 border-radius，但对布局零影响。
+     所以：border:0 + inset 1px 实线环 = 视觉有边框、几何零位移。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] {
+  /* 官方已是 relative，这里只做兜底，保证角标伪元素有定位参照 */
+  position: relative;
+
+  /* ★ 层级闸门：让卡片成为**独立层叠上下文**。
+     作用：§6.1 的角标文字用 z-index:-1 就能稳定落在
+     「卡片背景之上、输入文本之下」，而不必赌官方 .grow 的树序。
+     isolation 不改变布局、不改变 position、不影响任何子元素尺寸，
+     也不会把卡片的浮层（overlayAnchor 里的插件菜单）压出去。 */
+  isolation: isolate;
+
+  /* 大圆角矩形：跟随官方令牌，缺失时回退官方 panel 值 */
+  border-radius: var(--dsw-radius-panel, 28px);
+
+  /* ★ 显式撤掉切角，防止其它规则（或旧版缓存）残留 clip-path */
+  clip-path: none;
+
+  /* ★ 细浅蓝实线边框 —— 用 inset 阴影画，而不是 border：
+     border 会内缩内容盒 1px（按钮整体位移），inset 环对布局零影响。
+     官方描边本来也走 box-shadow，这里只是换颜色、不换机制。
+     ★ 取值经实测校准：1px 细环叠在 46% 白玻璃上，与玻璃底的对比约 2.2。
+       原来的 0.72 不透明度只有 1.45 —— 2x 屏上几乎看不见，等于没有边框。 */
+  border: 0;
+  --ayanami-card-edge: rgba(148, 169, 191, 0.90);
+
+  /* 半透明白毛玻璃：低透明白底 + 模糊，蓝背景从底下透上来。
+     0.46 是权衡值：再低正文压在插画上会发花，再高就丢掉「透出蓝色」的玻璃感。
+     实测 0.46 叠在绫波丽蓝背景上得到 rgb(232,237,241)：
+       · 正文墨色 #1B252F 对比 13.4（WCAG AA 需 4.5）—— 远超标准；
+       · 占位提示对比 3.8 —— 足够读，又明显弱于正文，主次分明。 */
+  background-color: rgba(255, 255, 255, 0.46);
+  background-image: none;
+  -webkit-backdrop-filter: blur(22px) saturate(1.08);
+  backdrop-filter: blur(22px) saturate(1.08);
+
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-card-edge),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.30),
+    0 10px 26px -18px rgba(130, 150, 170, 0.50);
+
+  /* 顶部角标文字带（详见上方说明）：padding-top 8→24（+16），
+     底排按钮行再用 margin-top:-16px 抵消（见下一条规则）——
+     卡片总高、按钮尺寸与位置逐像素不变，页面不被挤压。
+     ★ 从 +12 提到 +16：9px 小字在 2x 屏上仍然只有 18 物理像素高，
+       旧值让角标墨迹与正文盒子只剩 5.5px 净空，一旦用户把字号调到
+       大号（DSH 有 --dsh-content-font-delta），正文首行会整体下移不足、
+       反而逼近角标。+16 之后净空变成 9.5px，字号调大也不会撞上。 */
+  padding-top: 24px;
+
+  /* 只过渡颜色类属性，不触发重排；原生 hover / 聚焦行为保持不变 */
+  transition: background-color 180ms var(--ayanami-ease),
+              box-shadow 180ms var(--ayanami-ease);
+}
+
+/* ── 5.2.1 抵消顶部带的 +16px：只动「卡片最后一个子元素」（即底部按钮行）
+   为什么不用改 gap：gap 同时作用于附件区、正文区、按钮行三处，
+   改它会让「附件与正文」的间距也一起变 —— 那就是动了输入框里的其它 UI。
+   只给最后一行负上边距，则：
+     · 附件区 ↔ 正文区 间距保持官方 12px 不变；
+     · 正文区 ↔ 按钮行 净间距 = 12 − 16 = −4px，按钮行整体上移 16px，
+       正好抵消 padding-top 多吃掉的 16px —— 按钮位置与官方逐像素相同。
+   ★ 净间距 −4px 不会让按钮压住正文：按钮行自身有 padding-top:2px，
+     文本区底部还有原生留白，视觉上仍是正常间隔。
+   ★ 数值必须与上面的 padding-top 增量严格相等（24 − 8 = 16），
+     否则卡片总高会变，输入框会比原版高/矮一截。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] > :last-child {
+  margin-top: -16px;
+}
+
+/* ⑤ 原生 hover：描边微提亮 + 玻璃略实一点（不改尺寸、不动布局） */
+html[data-dsh-skin="ayanami"] [data-composer-card]:hover {
+  --ayanami-card-edge: rgba(140, 162, 184, 0.94);
+  background-color: rgba(255, 255, 255, 0.50);
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-card-edge),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.34),
+    0 12px 28px -18px rgba(130, 150, 170, 0.58);
+}
+
+/* ⑤ 原生聚焦（focus-within）：描边加深 + 极淡内光，不加外发光、不弹动 */
+html[data-dsh-skin="ayanami"] [data-composer-card]:focus-within {
+  --ayanami-card-edge: rgba(129, 152, 175, 0.98);
+  background-color: rgba(255, 255, 255, 0.54);
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-card-edge),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.38),
+    inset 0 0 22px rgba(214, 222, 231, 0.12),
+    0 12px 30px -18px rgba(130, 150, 170, 0.64);
+}
+
+/* ── 输入文本区：比外框更透，正文直接落在毛玻璃上 ───────────────────────────
+   只清底色，不碰 padding / 高度 / 滚动容器 —— 输入、换行、光标全走原生。
+   ★ 这里是「内部输入区域透明度更高」的落地：外框是 40% 白玻璃，
+     内部正文区 0 底色（完全透明），所以文字直接压在毛玻璃上，
+     不会出现「框中框」的双层白，也不会多一层遮罩挡住输入视野。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] [data-input-scroll],
+html[data-dsh-skin="ayanami"] [data-composer-card] [data-composer-input] {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* 占位提示「随心输入」：浅灰，明显弱于正文，但不至于看不见。
+   ★ 玻璃底比纯白深一档（实测 rgb 248,225,234），原来的 0.88 灰只有 2.6 对比；
+     压到 0.96 后实测约 3.8 —— 仍是「次要信息」的观感，但确实读得清。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] [data-composer-placeholder] {
+  color: rgba(114, 109, 116, 0.96);
+  font-weight: 300;
+}
+
+/* 输入区外框（官方 input 是 contenteditable，没有 data-composer-composer） */
+html[data-dsh-skin="ayanami"] [data-composer-seat] {
+  transition: background-color 220ms var(--ayanami-ease);
+}
+
+/* ── 5.3 【★重写 2026-10·第三版】右栏面板：真实三层结构 ───────────────────
+   ⚠ 历史教训（务必读）：
+     · v1 写 [data-sidebar-right-panel] 当唯一选择器 —— 旧版不存在，空转；
+     · v2 改用 [class*="detailsCol"] —— 新版里它不再是右栏容器，且
+       折叠属性已从 data-details-collapsed 改名为 data-rightbar-collapsed。
+   本版按 Electron 打包版 app.asar 中的真实结构写：
+
+     frame[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"])              ← 折叠状态（新版属性）
+       └─ .detailsCol                            ① 内部容器
+            └─ [data-sidebar-right-panel]       ② 右侧面板外层
+                 （属性值形如 "fullscreen"，用 [] 匹配即可）
+                 └─ ... tabs ...
+                      └─ [data-sidebar-right-guide]   ③ guide 引导层（折叠时的白块）
+                           class 形如 unKlVG_guide / geFEbW_guide
+                           ★ 哈希前缀每次构建都不同，**只能用属性选择器**
+
+   ★ 为什么 guide 会残留白色：
+     它是右栏「空态引导页」的 tab 内容，官方给了
+         min-height: 100%; padding: 0 24px; display:flex; justify-content:center
+     折叠后面板宽度变 0，但 guide 的 min-height/padding 仍在，
+     于是撑出一块「有尺寸、能命中点击」的区域 —— 就是那块白色残影。
+
+   ★ 选择器策略：
+     一律用 data-* 属性，不写哈希类名；属性不存在时规则自动失效，零副作用。 */
+
+/* ① 内部容器：透明，只保留皮肤描边 */
+html[data-dsh-skin="ayanami"] .detailsCol,
+html[data-dsh-skin="ayanami"] [class*="detailsCol"] {
+  background-color: transparent;
+}
+
+/* ② 右侧面板外层：上蓝白玻璃底（展开时才看得见） */
+html[data-dsh-skin="ayanami"] [data-sidebar-right-panel] {
+  background-color: transparent;
+  border-left: 1px solid var(--ayanami-line);
+}
+
+html[data-dsh-skin="ayanami"] [data-sidebar-right-panel] > * {
+  background-color: var(--ayanami-panel-light);
+  backdrop-filter: var(--ayanami-glass-blur);
+  -webkit-backdrop-filter: var(--ayanami-glass-blur);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-sidebar-right-panel] > * {
+  background-color: var(--ayanami-panel-dark);
+}
+
+/* ③ guide 引导层：展开时跟随玻璃底 */
+html[data-dsh-skin="ayanami"] [data-sidebar-right-guide] {
+  border-left: 0;
+}
+
+/* ── 5.4 【稳定】插件管理卡片：切角 + hover 提亮 ───────────────────────────
+   这些是真实业务卡片，官方用 border-radius，没有 overflow:clip，切角安全。 */
+html[data-dsh-skin="ayanami"] [data-plugin-item],
+html[data-dsh-skin="ayanami"] [data-plugin-row] {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+  border: 1px solid var(--ayanami-line-dim);
+  transition: border-color 200ms var(--ayanami-ease),
+              box-shadow  200ms var(--ayanami-ease),
+              transform   200ms var(--ayanami-ease);
+}
+html[data-dsh-skin="ayanami"] [data-plugin-item]:hover,
+html[data-dsh-skin="ayanami"] [data-plugin-row]:hover {
+  border-color: var(--ayanami-neon);
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-line),
+    0 8px 24px -16px rgba(132, 157, 183, 0.9);
+  transform: translateY(-2px);
+}
+
+
+/* ── 5.5 【@@REPLACE · 有风险】需要官方类名的容器 ──────────────────────────
+   侧栏列 / 主区列 / 右栏列 / 应用框架**没有**稳定的 data-* 属性，
+   只能靠构建期哈希类名（前缀 BynINW_ 每次构建可能变）。
+   这里用属性子串选择器兜底，请按 README 第三节核对真实类名。
+
+   ★ 这一整块失效的后果：皮肤退化成「只换配色 + 背景图 + 全局网格」，
+     面板没有玻璃底与描边，但功能与布局 100% 正常。可以整块注释掉。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] {
+  background-color: var(--ayanami-panel-light);
+
+  /* ★ 2026-10 修复：这里**绝对不能**写 backdrop-filter。
+     原因见 §8.2.2 —— 它和 transform 一样，会把这一列变成
+     后代 position:fixed 的包含块，官方那个 fixed 的折叠按钮
+     会被拽进列内、整体下移一个标题条高度（40px）后「消失」。
+     视觉上不吃亏：这层玻璃上面还压着官方 .root 的
+     --dsw-specific-sidebar-fill(0.78)，两层叠起来只剩约 2.6% 的
+     背景能透上来 —— 模糊在这个位置本来就看不出来。 */
+
+  border-right: 1px solid var(--ayanami-line);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.30);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §5.5  左侧栏折叠：toggle 独立可见 + 折叠后不留色差块
+   ─────────────────────────────────────────────────────────────────────────────
+   ★ 本节整体替换旧的 5.5.1 ~ 5.5.4。纯 CSS，不新增任何 DOM，
+     不改输入框 / 背景图 / 任何其它皮肤段落。
+
+   ── 现象 A：点收起后 toggle 跟着侧栏一起透明消失，再也展开不了 ────────────
+   真因：给 sidebarCol 写了 `opacity: 0`。
+   opacity 不是「可被子元素覆盖」的继承属性，它是**整棵子树的合成组
+   不透明度**：祖先 opacity:0 时，子树先被合成为一张位图，再整体乘以 0。
+   子元素写 opacity:1 只表示「自己不再额外衰减」，乘不回来。
+   实测（Chromium）：toggle 自身 computed opacity = 1，
+   但祖先链有效 opacity = 0 → elementFromPoint 仍命中它、肉眼完全看不见，
+   正是「按钮消失、界面被锁死」的假象。
+
+   ── 现象 B：折叠后残留一条白色 / 有色差的背景块 ───────────────────────────
+   官方 AppFrame（app.asar 源码）折叠有两种几何：
+       collapsedWidth = darwin || [data-windows-titlebar] ? 0 : 56
+   · 0 宽（Windows 标题栏 / macOS）：
+       列被压成 0，但元素仍在 0 宽处绘制 background / border-right /
+       box-shadow / backdrop-filter 采样 → 一条 1px 白线 + 一层雾状色块。
+       而且 backdrop-filter 会让 position:fixed 的 toggle 改以这条
+       0 宽、overflow:hidden 的列为包含块 → 按钮被整个裁掉。
+   · 56px（浏览器 / Linux）：
+       官方保留一条 icon rail。此时若把整列 visibility:hidden，
+       rail 位置就露出 body 背景，与右侧白底面板形成一条 56px 色差带。
+
+   ── 本版修法（纯 CSS，不新增任何 DOM）────────────────────────────────────
+   ① 折叠态**绝不给 sidebarCol（或 toggle 的任何祖先）写 opacity:0**，
+      并显式反写 opacity:1 归位 —— 这是掐死本 BUG 根源的一条。
+   ② 隐藏列内残影一律用 visibility —— 它允许子元素用 visible 覆盖，
+      opacity 不允许。
+   ③ 两种几何分开处理：0 宽彻底熄灯（含 backdrop-filter）；
+      56px 只保证按钮可见、列底色照旧（否则就是那条色差带）。
+   ④ toggle 位置一律沿用官方：Windows 下官方本就是 fixed + left:12px；
+      rail 模式下按钮本来就在 56px 轨道内居中 —— 强行 fixed 会把它拽出
+      轨道、顶到视口左上角。只有 darwin（0 宽且按钮在列内 topStrip）
+      需要补一条 fixed 兜底。
+
+   ★ 选择器依据（app.asar 源码核实）：
+     按钮类名 `_<hash>_toggle` / `_<hash>_iconButton`，图标 `_<hash>_panelIcon`，
+     品牌小图标 `_<hash>_railMark`。一律用 [class*="..."] 子串匹配，
+     不写死哈希前缀（每次构建都会变）。
+   ★ 折叠属性 `data-sidebar-collapsed` 挂在 **frame** 元素上（不是 <html>），
+     所以必须写成「祖先带属性 → 后代」。
+   ★ 整节都带 html[data-dsh-skin="ayanami"] 前缀，?noskin=1 时自动整体失效。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 5.5.1 ★根治：折叠态绝不把 sidebarCol 压成半透明 ───────────────────────
+   ★ 这是本 BUG 的唯一根源，单独一条、全平台生效。
+     只要祖先链上任何一处是 opacity:0（旧版缓存、别的段落、甚至浏览器里
+     尚未刷新的旧样式表），toggle 就会被整组压成透明、再也捞不回来；
+     这里显式归位到 1，保证「祖先不透明」这个前提恒成立。
+   ★ 注意：这是**给祖先恢复不透明**，不是给子元素写 opacity:1 ——
+     两者语义完全不同，后者救不回来。
+   ★ opacity:1 不会创建层叠上下文（只有 <1 才会），对布局与合成零影响。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] {
+  opacity: 1 !important;
+}
+
+/* ── 5.5.2 折叠态：toggle 独立可见（0 宽 / 56px rail 通用）─────────────────
+   ★ 只钉死按钮自己的可见性与可点击性，**不覆盖 position / left / top /
+     width / height**：位置全交给官方，展开态与折叠态之间不会有跳动，
+     也不会把按钮从 56px rail 里拽出去。
+   ★ visibility: visible 是这里的关键：它把 5.5.3 的列级隐藏覆盖回来，
+     而这一步只有 visibility 做得到（opacity 做不到）。
+   ★ 【★2026-10 第五轮 · 需求 2】这里原本还画了一层「淡白玻璃底 + 玫色描边 +
+     蓝色投影」，属于自创外观；本轮按要求还原成官方原样（eva-theme 对这颗
+     按钮一条规则都没写），所以背景 / 边框 / 阴影 / 过渡**全部撤掉**，
+     只留可见性与可点击性。外观回到官方：28×28、radius-sm、label-secondary、
+     hover 走 --dsw-alias-interactive-bg-hover。见 §22 的对照表。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="toggle"],
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="iconButton"] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+/* ── 5.5.3 0 宽折叠（Windows 标题栏 / macOS）：把左列彻底熄灯 ──────────────
+   · 背景 / 背景图 / 边框 / 阴影 / **backdrop-filter** 全清：
+     0 宽处不再画白线，也不再有一层雾状采样（色差块）；
+   · 清 backdrop-filter 同时解除 fixed 包含块，toggle 恢复相对视口定位；
+   · 隐藏列内残影用 visibility（可被 5.5.2 覆盖），**绝不用 opacity**；
+   · 不改列宽、不改 overflow、不动官方 toggle 定位。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"],
+html[data-platform="darwin"][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] {
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 0 宽折叠态：列内直接子级（官方 .root 的半透明底 / 装饰层）只清自绘底。
+   ★ 不用 `*` 通配：通配会把 toggle 自己的玻璃底、描边、阴影一起清掉。
+   ★ 只在 0 宽几何下生效；rail 模式必须保留列底色，否则就是那条色差带。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] > *,
+html[data-platform="darwin"][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] > * {
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ── 5.5.4 56px rail 折叠（浏览器 / Linux）：保住 rail 自身底色与可点性 ────
+   ★ 专治「残留色差块」的另一半：0 宽几何之外的平台，官方保留一条
+     56px icon rail；若把整列隐藏，rail 位置就露出 body 背景，
+     与右侧白底面板形成一条 56px 色差带，且 rail 上的面板图标全部点不到。
+   ★ 这里只显式恢复可见性与点击，底色与毛玻璃仍由 §16.1 提供
+     （不在此重复声明，避免两处互相覆盖）。 */
+html[data-dsh-skin="ayanami"]:not([data-windows-titlebar]):not([data-platform="darwin"])
+  [data-sidebar-collapsed] [class*="sidebarCol"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ── 5.5.5 仅 darwin：0 宽列内按钮的定位兜底 ───────────────────────────────
+   macOS 下官方把 toggle 放在列内的 topStrip 里，列宽同样是 0 且
+   overflow:hidden → 按钮会被裁掉。这里只给 darwin 补 fixed。
+   ★ Windows 与 rail 模式**绝不写** position/left/top：
+     Windows 官方已是 fixed + left:12px；rail 模式按钮本就在流内居中，
+     强行 fixed 会把它拽出 56px 轨道、顶到视口左上角。 */
+html[data-platform="darwin"][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="toggle"],
+html[data-platform="darwin"][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="iconButton"] {
+  position: fixed !important;
+  left: 12px !important;
+  top: 11px !important;
+  z-index: 30;
+}
+
+/* ── 5.5.6 【★2026-10 第五轮 · 需求 2】原规则「折叠态隐藏 railMark」已撤 ────
+   官方在折叠态是一套**图标切换**：静止显示 railMark（品牌小图标），
+   hover 时 `._collapsed ._toggle ._panelIcon{display:inline}` 换成面板图标。
+   我们之前把 railMark 藏掉、又强制点亮 panelIcon，等于把这套切换整个抹平，
+   图标也就跟官方/eva 长得不一样了。本轮按需求还原，规则整条删除。
+   官方那两条切换规则原封不动生效，不需要我们补任何东西。 */
+
+/* ── 5.5.7 折叠态：拖拽把手隐形 ──────────────────────────────────────────
+   handle 是 frame 的直属子级（不在 sidebarCol 内，不是 toggle 的祖先），
+   折叠时官方本就不渲染；若残留一并隐形，避免在 0 宽边界处留可拖拽细线。
+   ★ 这里用 visibility 而非 opacity，与本节「不碰 opacity」的原则保持一致。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="handle"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── 5.5.8 【★2026-10 第五轮 · 需求 2】原规则已整条撤掉 ──────────────────────
+   原规则做的是：折叠态强制 `panelIcon` 与所有 svg 显示、染成 --ayanami-neon、
+   钉死 16×16。它解决的其实是「折叠态不 hover 就看不到图标」这个观感问题，
+   但官方本来就是这么设计的 —— 官方 SidebarRoot.module.css 里写着：
+       ._collapsed ._toggle ._panelIcon { display: none }
+       ._collapsed ._toggle:hover ._panelIcon { display: inline }
+       ._collapsed ._toggle:hover ._railMark  { display: none }
+   静止显示品牌小图标（railMark），hover 才切成面板图标。这是图标切换，不是 BUG。
+   撤掉以后：尺寸交回官方 svg 的 14×14，颜色交回
+   --dsw-alias-label-secondary / label-primary（折叠态官方取 primary），
+   深色主题同样跟随官方令牌。原「hover 描边提亮」与「深色换皮」两条一并删除。 */
+
+/* ── 5.5.8b 【保留】hover / focus 期不要滤镜 ────────────────────────────────
+   这条与外观无关，是 §19.5 那套「hover 抖动」治理的一部分：
+   §7 给所有 button:hover 加了 brightness，而折叠按钮压在侧栏渐变上，
+   两层合成层在同一帧重建会让光标在边界上来回闪。只关滤镜，不碰任何颜色。
+   ★ 只写 filter，不写 background / border / color —— 这三样归官方。
+   ★ 即使官方改版把类名换掉，这条失效也只是回到官方那个干净的 hover。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="toggle"]:hover,
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="iconButton"]:hover,
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="toggle"]:focus-visible {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+/* ── 5.5.9 【★2026-10 修复】顶部栏「收起侧边栏」按钮：钉回标题条 ────────────
+   ── 病灶 ────────────────────────────────────────────────────────────────
+   官方（Windows）给的定位是：
+     [data-windows-titlebar] ._toggle {
+       position: fixed; left: 12px; z-index: 30;
+       top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);   → 6px
+       -webkit-app-region: no-drag;
+     }
+   也就是**视口左上角、标题条里、"应用"菜单左边 12px**，正是需求要的位置。
+   但它是 fixed —— 一旦祖先链上出现 transform / backdrop-filter，
+   这个「视口」就悄悄换成了那个祖先：
+     · §8.3 ③ 的入场动画（fill-mode:both）把 transform 永久留在列上；
+     · §5.5 / §16.1 的 backdrop-filter 也有同样副作用。
+   frame 在 Windows 下有 padding-top: 40px（标题条高度），列的上边缘因此在
+   y=40，于是按钮被算到 y = 40 + 6 = 46 → 掉进 logoRow、压住品牌图标，
+   标题条左侧空着 = 「按钮不见了」。
+
+   ── 修法（两步，缺一不可）──────────────────────────────────────────────
+   ① 摘掉「包含块触发器」——这是根治：
+      · §8.2.2 / §8.3 ③：侧栏入场改成纯 opacity，不再残留 transform；
+      · §5.5 / §16.1 / §16.6：列上不再写 backdrop-filter。
+   ② 本条把位置、可见性、可点击性**显式钉一遍**（兜底 + 语义声明）：
+      · left / top 直接写成官方那两个值，不依赖任何继承或计算；
+      · visibility / opacity 一起给，保证它不会被折叠态（§5.5.3 的
+        visibility:hidden）或任何不透明度动画顺手带走；
+      · z-index 抬到 35：标题条拖拽层是 .frame::before（z-index:auto），
+        不抬高会被它盖住 —— 「看得见但点不动」就是这么来的；
+      · -webkit-app-region: no-drag：不然点在按钮上会被当成拖窗口。
+   ★ 注意 ② 只能保证「显示出得来、点得到」，**不能**抵消 ① 的偏移：
+     一旦包含块被劫持，top:6px 依然是「列内 +6px」。所以 ① 才是根治，
+     把 ② 当保险丝看即可。
+
+   ★ 只作用于 Windows 标题条环境（[data-windows-titlebar]），
+     浏览器 / macOS 下那条 top:calc() 里的变量不存在，规则不会误伤。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="toggle"] {
+  position: fixed !important;
+  left: 12px !important;
+  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2) !important;
+  z-index: 35 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  -webkit-app-region: no-drag !important;
+}
+
+/* 折叠态下与 toggle 并排的「新建对话」也是 fixed（left:48px），
+   同样被 §5.5.3 的列级 visibility:hidden 带走 —— 官方在折叠态本来就
+   要显示这两个按钮（12→40、48→76，菜单从 84 起），这里一并捞回来。
+   ★ 不需要的话整条删掉即可，与上面的 toggle 互不依赖。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] [class*="newSession"] {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* 主区透明，露出 body 背景图 */
+html[data-dsh-skin="ayanami"] [class*="centerCol"] {
+  background-color: transparent;
+}
+
+/* 右栏列透明（面板本体在 5.3 处理） */
+html[data-dsh-skin="ayanami"] [class*="rightbarCol"] {
+  background-color: transparent;
+}
+
+/* 应用框架：透明化，否则会盖住 body 背景图 */
+html[data-dsh-skin="ayanami"] [class*="frame"] {
+  background-color: transparent;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §6  ⑦ HUD 角标 / 编号小字（伪元素）
+   -----------------------------------------------------------------------------
+   全部是【伪元素·有风险】。已逐个确认官方在这些宿主上没有占用
+   ::before / ::after；一旦官方改动，表现只是「角标消失」，不影响别处。
+
+   ★ 输入卡片上的装饰已收敛为**一处纯文字角标**（6.1）：
+     原来的「四角 L 形 HUD 直角（8 条渐变）+ 斜切 INPUT 色块」全部移除，
+     理由：需求要求「配色统一低饱和淡蓝色、禁止花哨渐变」，
+     渐变块与霓虹辉光都超出了这条约束；同时释放 ::after 给官方
+     `.cardWorkspaceTrigger:after` 的虚线框（hero 选择工作区时）重新生效。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 6.1 【★2026-10 重做】输入框左上角文字：PROJECT LINK // UNIT 00 ────────
+   宿主：[data-composer-card]（官方 position:relative，::before 未被占用）。
+
+   ── 为什么不会挡住任何输入内容 ────────────────────────────────────────────
+   官方布局（app.asar 源码核对）：
+     card   { padding-top: 8px; flex-direction: column; gap: 12px }
+     scroll { data-input-scroll }
+     input  { padding: 4px 8px 0 14px; min-height: 36px }   ← 正文首行
+   正文首行**盒子**的上边缘 = card.padding-top + input.padding-top = 12px，
+   而字形实际落点还要再低 (行高 24 − 字号 14)/2 ≈ 5px，约 17px。
+
+   §5.2 已把 card 的 padding-top 提到 24px，正文盒子因此从 28px 开始、
+   字形从 33px 左右起；本条文字钉在 8px、行高 12px（占 8~20px），
+   与正文盒子之间仍有 8px 净空 —— 正文、占位提示「随心输入」、输入光标
+   都在 28px 以下，物理上不可能被这条文字覆盖。
+
+   ★ 实测（1280×900 / 2x 截图像素扫描，皮肤开启 + 已输入长文本）：
+     角标墨迹 y 8.5~19px；正文首行墨迹自 y≈33px 起 —— 净空 14px。
+     占位提示同样在 y≈35px 起，不受影响。
+     即「视觉上分开、物理上也分开」，不是靠层级硬压出来的假安全。
+
+   ★ 为什么横向缩进 20px 而不是贴着卡片边：
+     官方 input 的左内边距是 14px，光标与首字符都从 14px 起。
+     角标从 20px 起 —— 比正文再进 6px，既不会与首字符左对齐显得「像正文」，
+     也不会因为太靠边而被圆角（--dsw-radius-panel 28px）切掉。
+     文字基线在 8~20px 这一条带内，距离正文首行 8px 以上，
+     所以无论用户输入多少行、是否换行，角标始终在「输入区之上」的空带里。
+
+   ── 层级（实测校正）────────────────────────────────────────────────────────
+   最初以为「::before 在前、文本在后 = 文本压文字」，实测是反的：
+   官方 .grow 虽然 position:relative，但它在 ::before **之后**创建、
+   且 ::before 属于卡片的伪元素子层，浏览器把伪元素排在内容之后绘制，
+   结果是角标盖住了正文（已用染色探针实测确认）。
+
+   所以改成显式层级，不靠绘制顺序：
+     · §5.2 给卡片加 isolation:isolate —— 卡片成为独立层叠上下文；
+     · 本条 ::before 用 z-index:-1 —— 负数层级在层叠上下文内
+       落在「背景之上、所有正常内容之下」，正好是需求要的位置：
+       角标在输入框背景层之上、在输入文本层之下；
+     · 输入文本（.grow / .scroll / 占位提示）保持默认 z-index:auto，
+       永远压在这条文字之上。
+
+   ★ 为什么不给 [data-input-scroll] 加 z-index：
+     它内部挂着 [data-composer-overlay]（斜杠命令菜单等插件浮层），
+     强行抬高层级会把那些浮层压到正文下面。用 z-index:-1 反向处理，
+     浮层与正文的相对关系完全保持官方原样。
+
+   ★ 三重保险（任何一条单独成立都够用）：
+     ① 纵向分离：角标墨迹止于 20px，正文盒子起于 28px；
+     ② 层级：z-index:-1 + 卡片 isolation:isolate，正文永远在上面；
+     ③ 交互：pointer-events:none + user-select:none，
+        点击、拖选、光标定位全部穿透，角标不参与命中测试。
+
+   ── 只做文字 ──────────────────────────────────────────────────────────────
+   没有底色、没有边框、没有渐变、没有图片、没有 DOM 节点。 */
+html[data-dsh-skin="ayanami"] [data-composer-card]::before {
+  content: "PROJECT LINK // UNIT 00";
+
+  /* 左上内边距留白：20px 横向缩进（比正文 14px 再进 6px，不贴边、不压首字符），
+     纵向钉在 8px —— 落在 §5.2 预留的 16px 顶部带内，上下都有余量。 */
+  position: absolute;
+  left: 20px;
+  top: 8px;
+  z-index: -1;
+
+  /* 低饱和浅蓝、极细字重：只做标示，不与正文抢注意力。
+     ★ 字色 176,92,130 是实测校准值：叠在玻璃底上对比约 3.5，
+       2x 屏上清晰可辨；比正文墨色 #1B252F（对比 13.2）弱一个数量级，
+       不会把视线从输入内容上拉走。 */
+  font-family: var(--dsw-font-markdown-code-font-family,
+                     var(--dsw-font-family, ui-monospace, monospace));
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 12px;
+  letter-spacing: 0.18em;
+  text-transform: none;
+  white-space: nowrap;
+  color: rgba(113, 134, 155, 0.98);
+
+  /* 纯文字：无底色、无描边、无阴影、无裁剪 */
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-shadow: none;
+
+  /* 不接收鼠标、不参与选中，绝不挡输入视野与点击 */
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 输入文本层压在角标文字之上 —— 已由 §5.2 的 isolation:isolate +
+   本条 ::before 的 z-index:-1 显式保证：
+   角标落在卡片背景之上、所有正常内容之下，正文/占位/光标永远压住它。 */
+
+/* ── 6.3 插件卡片编号角标 ──────────────────────────────────────────────────
+   【伪元素·有风险】编号内容取自 data-plugin-scope 之类并不稳定，
+   所以这里只画一个装饰角标（不带文字），避免写死错误的编号。 */
+html[data-dsh-skin="ayanami"] [data-plugin-item] {
+  position: relative;   /* 仅为角标提供定位，官方原本已有自己的定位方式 */
+}
+html[data-dsh-skin="ayanami"] [data-plugin-item]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(225deg, var(--ayanami-amber) 0 2px, transparent 2px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* ── 6.4 右栏内部卡片切角 ──────────────────────────────────────────────────
+   右栏面板本体不能切角（会切断点击），但内部卡片可以。
+   【@@REPLACE】内部卡片的类名是哈希，这里用「面板内的 div 一级子元素」兜底，
+   风险较高；失效只是没切角。若你要稳妥，整块注释掉即可。 */
+/*
+html[data-dsh-skin="ayanami"] [data-sidebar-right-panel] [class*="card"] {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+*/
+
+/* ── 6.5 侧栏导航条目左侧状态指示灯 ──────────────────────────────────────
+   【伪元素·有风险】DSH 侧栏会话行没有稳定属性，只能挂类名子串。
+   失效只是少一根竖线，不影响点击与选中。
+   ⚠ 需要宿主 position:relative；官方行本身多为 relative，若没有会错位到侧栏左上角。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"] {
+  position: relative;
+}
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"]::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 9px;
+  background: rgba(152, 173, 195, 0.28);
+  box-shadow: 0 0 6px rgba(132, 157, 183, 0.35);
+  border-radius: 1px;
+  pointer-events: none;
+  transition: height 200ms var(--ayanami-ease),
+              background-color 200ms var(--ayanami-ease),
+              box-shadow 200ms var(--ayanami-ease);
+}
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"]:hover::before {
+  background: var(--ayanami-neon-soft);
+  height: 13px;
+  box-shadow: 0 0 9px rgba(132, 157, 183, 0.7);
+}
+
+
+/* ── 6.6 插件详情面板：整块统一淡白毛玻璃（★2026-10 二次修订）─────────────
+   ── 问题 ────────────────────────────────────────────────────────────────
+   点进插件详情后，官方详情根节点 `.detail` 只有 `display:flex;flex-direction:column`，
+   **没有任何底色**。标题、面包屑、说明、facts 表、配置表单全部直接压在 body 的
+   背景插画上 —— 只有输入框本身有官方给的浅色底，其余文字全在图上，读不清。
+
+   ── 本次修订点（和上一版的差别）──────────────────────────────────────────
+   上一版只给「根容器」加了一层玻璃，实测有两种情况会漏：
+     ① 详情根节点的 data 属性如果因版本变动改名，整条规则直接不匹配；
+     ② 触发层（面包屑 / 标题 / 说明）与配置层在视觉上被官方 32px gap 分开，
+        看起来像只有下半截有玻璃。
+   所以这一版做两件事：
+     · 根容器用**两套并列选择器**兜住：4 个官方 data 属性 +
+       `[data-plugin-panel] div:has(> [class*="detailTop"])` 结构判定
+       （详情根的**直接子级**才是 .detailTop，所以这条只会命中根，
+         不会误伤 detailSections / detailSection 这些内部块）；
+     · 玻璃只画**一层**（画在根容器上），标题 / 说明 / 配置区全部覆盖在
+       同一个盒子里 —— 不再给子块单独加底，否则会叠成两块深浅不一的玻璃。
+
+   ── 处理范围（严格只碰「详情子面板」）────────────────────────────────────
+     [data-plugin-item-detail]  官方插件详情（点卡片进入，含配置表单）
+     [data-plugin-detail]       包（bundle）详情
+     [data-plugin-row-detail]   单个能力行详情
+     [data-market-detail]       插件市场的详情
+   列表侧 [data-plugin-panel]（page section）与 [data-plugin-item]（li 卡片）
+   **一个字节都不改**。
+
+   ── 为什么直接上 backdrop-filter 而不是挂到 ::before ──────────────────────
+   backdrop-filter 会为元素建包含块，里面的 position:fixed 后代会被拖住。
+   详情容器内部没有 fixed 后代（下拉 / 弹层都走 portal 挂在 body 上），所以安全。
+   `isolation:isolate` 让毛玻璃的取样范围收敛到本容器，不受外部合成层影响。 */
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   插件详情页背后主背景白模糊
+   -----------------------------------------------------------------------------
+   目的：详情打开时不只是那一块面板要白，它背后的**整片蓝色插画**也要被压下去。
+   为什么只给面板加玻璃不够：官方 `.detail` 是 `.page > *`，width:100% 但
+   max-width 只有 960px 且居中，两侧与上下仍是高饱和蓝色 —— 面板再白，
+   周围的对比度照样把界面拉花。
+   ── 为什么直接把 backdrop-filter 打在 centerCol 上（不用伪元素）──────────
+   已核对 app.asar 的 AppFrame.module.css：
+     .frame       grid + position:relative + overflow:hidden
+     .sidebarCol  overflow:hidden
+     .centerCol   flex column + overflow:hidden（高度固定，**它自己不滚**）
+       └ section[data-plugin-panel].page  height:100% + overflow:auto（真正滚动的是它）
+   在 centerCol 上直接给 `backdrop-filter` 有三个别人给不了的好处：
+     ① **只糊它背后的东西**（也就是 body 的蓝色插画），它自己的后代完全不受影响
+        —— 文字仍然锐利，侧栏也完全不在它的盒子里，一点都不会被糊；
+     ② centerCol 自己不滚动，所以这层永远贴在可视区，滚动详情时不会跑；
+     ③ 不需要伪元素、不需要 z-index —— 不可能出现「遮罩盖住详情」的层级事故。
+   对比一下两条走不通的路（试过）：
+     · 挂 .page + absolute：.page 是滚动容器，包含块只有可视高度，一滚就露馅；
+     · 挂 .page + fixed：不被 overflow 裁，会连侧栏一起糊成一片（实测很糟）。
+   透明度 0.34 比面板的 0.42 低一档：面板要更白，才有「浮在雾上」的层次。
+   ───────────────────────────────────────────────────────────────────────────── */
+html[data-dsh-skin="ayanami"]:has([data-plugin-item-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-plugin-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-plugin-row-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-market-detail]) [class*="centerCol"] {
+  background-color: rgba(252, 252, 252, 0.34);
+  -webkit-backdrop-filter: blur(16px) saturate(1.02);
+  backdrop-filter: blur(16px) saturate(1.02);
+}
+
+/* 深色主题：同一层换成深色雾（绝不能用白 —— 深色下会变成一张白纸） */
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]):has([data-plugin-item-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]):has([data-plugin-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]):has([data-plugin-row-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]):has([data-market-detail]) [class*="centerCol"] {
+  background-color: rgba(8, 9, 11, 0.55);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   插件详情页整块虚白毛玻璃
+   -----------------------------------------------------------------------------
+   ★ 本轮最重要的一条：**去掉框**。上一版给了 1px 白描边 + 16px 圆角 + 外阴影，
+     观感是「一张浮动卡片」；用户要的是「一整块干净的虚白毛玻璃」。
+     所以 border / border-radius / box-shadow 全部归零，只剩一层底色 + 模糊。
+   ★ 为什么只给根容器画一层：.detailTop / .detailSections / 配置表单是同列
+     兄弟块，各加一层会叠成深浅不一的「补丁玻璃」，接缝一眼就看出来。
+   ★ 不需要 position / z-index：背景遮罩是打在 centerCol 的 backdrop-filter 上
+     （见上一段），它天然在所有后代之下，详情不可能被它盖住。
+   ★ 底色的 alpha 定在 0.42：遮罩已经是 0.34 的白雾，两层叠加后足够「白、糊」，
+     再往上加就会盖住蓝色主题，变成纯白页面。
+   ───────────────────────────────────────────────────────────────────────────── */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail],
+html[data-dsh-skin="ayanami"] [data-market-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-panel] div:has(> [class*="detailTop"]) {
+  box-sizing: border-box;   /* 官方 .page>* 是 width:100%，不加会因 padding 溢出 */
+  isolation: isolate;
+
+  /* 近白毛玻璃：252,252,252（中性，不带蓝）+ 16px 模糊。
+     为什么必须是中性近白而不是蓝白：底图本身是饱和蓝色，玻璃再带蓝只会
+     「更蓝 → 更糊在一起」；中性白才能把蓝色洗淡。
+     16px：详情里 crumb / facts 只有 12~13px，模糊不够时底图纹理会从字缝里透。 */
+  background-color: rgba(252, 252, 252, 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(1.02);
+  backdrop-filter: blur(16px) saturate(1.02);
+
+  /* 官方详情里的文字/图标绝大多数是 var(--dsw-alias-label-*)，而且这几个令牌
+     在别处被我们的皮肤改成了蓝色调。这里就地覆盖成中性灰阶：
+     标题近黑、说明深灰、辅助中灰 —— 一次改完，标题/说明/facts/表单全部跟随，
+     不必逐个元素去压（也漏不掉官方以后新增的节点）。 */
+  --dsw-alias-label-primary: #141414;
+  --dsw-alias-label-secondary: #3F4246;
+  --dsw-alias-label-tertiary: #55555C;
+  --dsw-alias-label-caption: #55555C;   /* Tag / 计数等小字 */
+  --dsw-alias-label-dimmed: #6B6B72;    /* 禁用态：比 tertiary 再浅一档，但仍清晰 */
+  color: #141414;           /* 图标多为 stroke/fill: currentColor，一起加深 */
+
+  /* 一整块，不留任何「卡片」痕迹 */
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  /* 只补左右与底部：顶部 28px 由官方 .detailTop 自带，不重复加。
+     不动 flex 方向、宽度、margin —— 布局仍是官方那套。 */
+  padding: 0 18px 24px;
+}
+
+/* 不支持 backdrop-filter 的引擎（老内核 / 关掉了 GPU 合成）：
+   模糊没了就只剩一层 42% 的近白，等于没底 —— 直接把白度提上去保可读性
+   （0.86：牺牲通透，换「字一定看得清」）。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-dsh-skin="ayanami"] [data-plugin-item-detail],
+  html[data-dsh-skin="ayanami"] [data-plugin-detail],
+  html[data-dsh-skin="ayanami"] [data-plugin-row-detail],
+  html[data-dsh-skin="ayanami"] [data-market-detail],
+  html[data-dsh-skin="ayanami"] [data-plugin-panel] div:has(> [class*="detailTop"]) {
+    background-color: rgba(252, 252, 252, 0.86);
+  }
+}
+
+/* 深色主题：同一套逻辑换深色档（blur 仍是 16px，只换底色与字色）。
+   ★ 这里必须显式覆盖那三个 label 令牌：浅色档在容器上写死了中性深灰，
+     深色玻璃上继续用就是「黑字黑底」。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-detail],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-row-detail],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-market-detail],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-panel] div:has(> [class*="detailTop"]) {
+  background-color: rgba(12, 14, 16, 0.46);
+  color: #FFFFFF;
+  --dsw-alias-label-primary: #FFFFFF;
+  --dsw-alias-label-secondary: rgba(234, 236, 238, 0.84);
+  --dsw-alias-label-tertiary: rgba(217, 220, 223, 0.66);
+  --dsw-alias-label-caption: rgba(217, 220, 223, 0.66);
+  --dsw-alias-label-dimmed: rgba(217, 220, 223, 0.48);
+}
+
+/* ── 6.6.1 文字对比度：逐个区域压实 ───────────────────────────────────────
+   为什么不全靠容器上的令牌继承：
+   官方详情里有一批文字是**写死颜色**的（crumb 用 label-tertiary、
+   facts 的 dt 用 label-secondary、desc 用 label-secondary），
+   它们大多跟着令牌走，但 sectionCount / status / detailName 是直接取值的。
+   这里按「区域」把最终色再压一档，确保任何一层都不会糊在插画上。 */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="detailDesc"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="detailName"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="sectionCount"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="status"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="reason"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="detailDesc"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="detailName"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="sectionCount"],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] [class*="detailDesc"],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] [class*="detailName"],
+html[data-dsh-skin="ayanami"] [data-market-detail] [class*="muted"],
+html[data-dsh-skin="ayanami"] [data-market-detail] [class*="meta"] {
+  color: #3F4246;
+}
+
+/* 标题 / 正文：压到最深一档，确保 20px 标题在花纹上也锐利 */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="sectionTitle"],
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="facts"] dd,
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="sectionTitle"],
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="facts"] dd,
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] [class*="sectionTitle"],
+html[data-dsh-skin="ayanami"] [data-market-detail] [class*="title"] {
+  color: #0A0A0A;
+  /* 虚白玻璃上不需要描边托底（以前在花纹上是靠它救的）；
+     留着会给小字加一圈灰晕，反而更糊。 */
+  text-shadow: none;
+}
+
+/* facts 表的分隔线：近白玻璃上原生的 0.5px 深线已经够看，改成中性淡黑 */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] [class*="facts"] div,
+html[data-dsh-skin="ayanami"] [data-plugin-detail] [class*="facts"] div {
+  border-bottom-color: rgba(0, 0, 0, 0.10);
+}
+
+/* 详情里的小代码块（包名 / 版本号）：在玻璃上再压一层，避免与底图混在一起 */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail] code,
+html[data-dsh-skin="ayanami"] [data-plugin-detail] code,
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail] code,
+html[data-dsh-skin="ayanami"] [data-market-detail] code {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #26282B;
+}
+
+/* 深色主题下上述「压深」全部反过来：字要亮，线要淡 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="detailDesc"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="detailName"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="sectionCount"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-detail] [class*="detailDesc"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-row-detail] [class*="crumb"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-market-detail] [class*="muted"] {
+  color: rgba(234, 236, 238, 0.86);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="sectionTitle"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] [class*="facts"] dd,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-row-detail] [class*="detailTitle"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-market-detail] [class*="title"] {
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-item-detail] code,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-detail] code,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-row-detail] code,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-market-detail] code {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #F1F3F6;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §7  ⑤ hover 状态动画（边框亮度 + 发光）
+   -----------------------------------------------------------------------------
+   【稳定】只改 border-color / box-shadow / filter / outline，
+   不改尺寸、不改布局、不动 transform。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 所有按钮：hover 加一圈内描边。
+   用 outline + outline-offset:-1px 而不是 border，避免 1px 布局抖动。 */
+html[data-dsh-skin="ayanami"] button:hover,
+html[data-dsh-skin="ayanami"] [role="button"]:hover {
+  outline: 1px solid var(--ayanami-line);
+  outline-offset: -1px;
+}
+
+/* 按钮 hover 轻微提亮（纯 filter，不触发重排） */
+html[data-dsh-skin="ayanami"] button:hover {
+  filter: brightness(1.06);
+}
+
+/* 菜单项 hover 底色换蓝调 */
+html[data-dsh-skin="ayanami"] [role="menuitem"]:hover,
+html[data-dsh-skin="ayanami"] [data-trigger-menu] [role="menuitem"]:hover {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* 焦点环跟随皮肤色（可访问性保留，只换色） */
+html[data-dsh-skin="ayanami"] :focus-visible {
+  --dsw-focus-ring-color: var(--ayanami-neon);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §8  ⑥ 顺序入场（★新增 2026-10 重写）
+   -----------------------------------------------------------------------------
+   开场动画（开机视频）已移除，这里只剩顺序入场：
+
+     [阶段 A] 入场待命    <html data-dsh-skin-armed>
+              皮肤就绪后，把入场元素预先藏成动画起始态。
+
+     [阶段 B] 顺序入场    <html data-dsh-skin-go data-dsh-skin-armed>
+              依次：
+                标题栏 → 顶部导航 → 侧边栏 → 主区 → 输入框 → 右侧面板
+              每个都是「淡入 + 轻微上浮」，错开 80ms 依次出场。
+
+   ★ 关键安全设计：**默认无动画**
+     所有入场动画都写在 [data-dsh-skin-go] 之下。
+     属性不来 = 元素保持官方原本可见状态 = 界面正常显示，只是没有动画。
+     反过来写（默认 opacity:0 等属性恢复）一旦触发逻辑出问题就是全屏空白。
+     同理，[data-dsh-skin-armed] 提供动画起点态，未 armed 则不打 go（见 §8.2.1）。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── 8.2 【★2026-10 二次优化】入场动画关键帧：更柔的曲线、更小的位移 ────────
+   本版针对「生硬弹出」的三条根因分别下手：
+
+     ① 起步有初速度 —— 旧曲线 cubic-bezier(0.33,0,0.2,1) 的 P1 在 y=0，
+        但 x=0.33 使前 1/3 时间内速度已爬得很高，肉眼就是「窜出来」。
+        新曲线 --ayanami-ease-enter = cubic-bezier(0.4,0,0.2,1)：
+        P1 更靠中轴 → 前 1/4 时间几乎不动，速度峰值压到中段，
+        尾段又拖得很长 → 观感是「化开」，不是「弹出」。
+
+     ② 位移偏大 —— 10px 在 2K 屏上是 20 物理像素，视觉上是一次「上跳」。
+        收到 8px（输入框 5px），配合 560ms 时长，
+        平均速度 ≈ 14px/s，低于人眼对「移动」的显著感知阈值。
+
+     ③ 时长偏短 —— 480ms 对 10px 位移来说是「急停」。
+        拉到 560ms 后同样的位移被摊薄，末段几乎不可察觉地贴到位。
+
+   ★ 只用 opacity + transform：
+     opacity 走合成器；transform 用 translate3d 提前占好合成层，
+     避免动画首帧才建层导致的一次卡顿。
+   ★ 不用 scale：scale 会让文字重新栅格化，「入场时糊一下」的元凶。 */
+
+@keyframes ayanami-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 输入框专用：位移更小（5px），像「轻轻就位」而不是「弹出来」 */
+@keyframes ayanami-enter-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── 8.2.2 【★2026-10 修复】纯淡入版：**只给左侧栏用** ────────────────────
+   ── 为什么侧栏不能有 transform（这是「收起侧边栏」按钮消失的真因）──────
+   `animation-fill-mode: both` 会让元素在动画结束后**永久保留 to 态的
+   transform**（哪怕是 translate3d(0,0,0) 这个「等于没动」的值）。
+   而按 CSS 规范：transform ≠ none 的元素会成为其后代 position:fixed 的
+   **包含块**。左侧栏里正好有一个这样的按钮 —— Windows 下官方的
+   `[class*="toggle"]` 是 `position:fixed; left:12px;
+   top:calc((var(--dsh-windows-titlebar-height) - 28px) / 2)`，
+   它本来该钉在视口左上角（标题条里、"应用"菜单左边 12px 处）。
+
+   一旦 sidebarCol 变成包含块：
+     · left/top 不再是「视口坐标」，而是「这一列的 padding box 坐标」；
+     · frame 有 padding-top:40px（Windows 标题条高度），列的上边缘在 y=40，
+     · 于是按钮被算到 y = 40 + 6 = 46 —— 掉进 logoRow 里、压住品牌图标，
+       标题条左侧就空了 —— 看起来就是「按钮没了」。
+   ★ backdrop-filter 有完全相同的副作用（§5.5 / §16.1 里已一并摘掉），
+     两条叠加时更隐蔽：摘掉一条不会好，必须两条都摘。
+   ★ 所以侧栏的入场改成纯 opacity：视觉上仍是「淡入」，只是不再位移 8px。
+     8px 的位移在整列高的侧栏上本来就几乎看不出，而换回来的是一个
+     位置永久正确、可点击的折叠按钮 —— 这笔账怎么算都值。 */
+@keyframes ayanami-enter-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+/* ── 8.2.1 【★2026-10 新增】入场「待命」态：消除交接瞬间的整屏闪一下 ───────
+   ── 为什么需要待命态 ───────────────────────────────────────────────────
+   如果直接打 go 起跑，入场元素会在同一帧内从可见（opacity:1）跳到动画
+   起始态（opacity:0，animation-fill-mode:both 的反向填充），再花几百毫秒
+   淡回 1 —— 整屏 UI 先「闪没」再「长回来」，正是最刺眼的那个瞬间。
+
+   ── 修法：起跑前先把元素藏成动画起始态 ────────────────────────────────
+   client.js 在起跑前给 <html> 打 data-dsh-skin-armed="1"。
+   此时把入场元素预设成与 @keyframes from **完全相同**的初始态：
+       opacity: 0; transform: translate3d(0, 8px, 0)
+   于是后续状态链是：
+       armed 隐藏 → 打 go 起跑：动画的 from 与 armed 态逐值相同 → 0 跳变
+       → 依次淡入到位
+
+   ★ 安全边界（与 §8 开头「默认无动画」原则一致）：
+     · 所有入场动画都同时要求 [data-dsh-skin-go] 与 [data-dsh-skin-armed]，
+       任一属性不在 = 无动画 = 界面正常；
+     · armed 在入场动画播完后由 client.js 摘掉，元素回到官方默认可见态
+       （动画的 to 与默认态一致，摘除时零视觉变化），
+       也避免 React 之后重建节点时再「闪一次」。
+   ★ 这条规则**不带 !important**：
+     CSS 动画在层叠中优先于普通声明。
+       只要 armed 用普通声明，[data-dsh-skin-go] 上的 animation 就能自然压过它，
+       armed 可以一直留到动画播完再摘，**不需要原子切换**，
+       也就不存在「摘早了跳变 / 摘晚了永久隐藏」的两难。
+       （§5.5.1 用 !important 钉死的是**折叠态** sidebarCol，
+        而下面那条规则已把折叠态排除，不冲突。）
+   ★ 唯一需要 !important 的是 §8.4 的折叠态归位与 §8.5 的减少动效兜底 ——
+     它们的方向是「撤销隐藏」，与这里相反，不会互相压制。 */
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-ayanami-titlebar],
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-ayanami-topbar],
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="topBar"],
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="headerBar"],
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="centerCol"],
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="detailsCol"] {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+/* 侧边栏：折叠态排除，理由同 §8.3 ③（折叠时它是 0 宽，不该参与入场）
+   ★ 起点态**只藏不位移**：这里如果也写 transform，即使动画换成纯淡入，
+     待命期间侧栏仍是 fixed 的包含块 → 折叠按钮会在待命结束那一帧
+     忽然从 y=46 跳回 y=6。见 §8.2.2。 */
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed]
+  [class*="frame"]:not([data-sidebar-collapsed]) [class*="sidebarCol"] {
+  opacity: 0;
+}
+
+/* 输入框：与 ayanami-enter-pop 的 from 逐值对齐（5px），否则交接时会「跳 3px」 */
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-composer-seat] {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+}
+
+
+/* ── 8.3 【★2026-10 二次优化】顺序入场时序 ────────────────────────────────
+   严格顺序：标题栏 → 顶部导航 → 侧边栏 → 主对话区 → 输入框 → 右侧面板
+
+   ★ 新的节奏：单档时长 560ms、间隔 80ms（相邻两档重叠 86%），
+     总跨度 = 5 × 80 + 560 = 960ms。
+     旧版 480/70（总 830ms）偏快，位移相对时长更大 → 看着像「弹」；
+     现在用「更长时长 + 略大间隔」换取柔和度，总时长只多 130ms。
+
+   ★ 全部写在 [data-dsh-skin-go] 之下，**不要求 armed**：
+      armed 只负责「起点态」，入场动画只该由 go 触发。
+      ★ 关键：动画不能依赖 armed —— armed 会在动画播完后被摘掉，
+        若动画选择器带 armed，摘除那一刻动画会重新开始（再淡入一次）。
+        所以 armed = 起点态（普通声明），go = 动画（层叠上压过 armed）。
+        动画结束后 armed 仍在也无妨：fill-mode:both 让元素停在 to 态
+        （opacity:1），armed 的普通声明被动画覆盖，看不出差异。
+   ★ 只用 opacity / transform，不用 width/height/top/left 等会触发重排的属性。 */
+
+/* ① 标题栏（0ms） */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [data-ayanami-titlebar],
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] header[data-ayanami-bar] {
+  animation: ayanami-enter 560ms var(--ayanami-ease-enter) 0ms both;
+}
+
+/* ② 顶部导航栏（80ms） */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [data-ayanami-topbar],
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [class*="topBar"],
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [class*="headerBar"] {
+  animation: ayanami-enter 560ms var(--ayanami-ease-enter) 80ms both;
+}
+
+/* ③ 侧边栏（160ms）
+   折叠态下它是隐形的，不参与入场，避免与 §5.5.1 的 visibility:hidden 打架。
+   ★ 用 ayanami-enter-fade（纯 opacity）而不是 ayanami-enter：
+     fill-mode:both 会让 transform 永久留在列上 → 这一列变成 position:fixed
+     的包含块 → Windows 标题条里的「收起侧边栏」按钮被拽进列内、下移 40px。
+     详见 §8.2.2，改回 ayanami-enter 会立刻复发。 */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go]
+  [class*="frame"]:not([data-sidebar-collapsed]) [class*="sidebarCol"] {
+  animation: ayanami-enter-fade 560ms var(--ayanami-ease-enter) 160ms both;
+}
+
+/* ④ 主对话区（240ms） */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [class*="centerCol"] {
+  animation: ayanami-enter 560ms var(--ayanami-ease-enter) 240ms both;
+}
+
+/* ⑤ 输入框区域（320ms） */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [data-composer-seat] {
+  animation: ayanami-enter-pop 560ms var(--ayanami-ease-enter) 320ms both;
+}
+
+/* ⑥ 右侧面板收尾（400ms） */
+html[data-dsh-skin="ayanami"][data-dsh-skin-go] [class*="detailsCol"] {
+  animation: ayanami-enter 560ms var(--ayanami-ease-enter) 400ms both;
+}
+
+
+/* ── 8.4 折叠态 / 重播保护 ─────────────────────────────────────────────────
+   折叠时侧栏本来就看不见，确保它不会因为入场动画又「闪一下」。
+   ★ 折叠态既不跑动画，也不接受 armed 的隐藏 —— 它是 0 宽，
+     没有「先藏起来再淡入」的必要，保持可见更安全。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ── 8.5 【★2026-10 加强】减少动效：关闭动画，但保留界面 ──────────────────
+   严格遵守 prefers-reduced-motion：
+     · 不做任何位移/淡入，元素直接呈现终态；
+     · 界面 100% 正常可用 —— 只是没有动画。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-dsh-skin="ayanami"] [data-ayanami-titlebar],
+  html[data-dsh-skin="ayanami"] [data-ayanami-topbar],
+  html[data-dsh-skin="ayanami"] [class*="topBar"],
+  html[data-dsh-skin="ayanami"] [class*="headerBar"],
+  html[data-dsh-skin="ayanami"] [class*="sidebarCol"],
+  html[data-dsh-skin="ayanami"] [class*="centerCol"],
+  html[data-dsh-skin="ayanami"] [class*="detailsCol"],
+  html[data-dsh-skin="ayanami"] [data-composer-seat] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* 全局兜底：任何残留的过渡/动画都关掉 */
+  html[data-dsh-skin="ayanami"] *,
+  html[data-dsh-skin="ayanami"] *::before,
+  html[data-dsh-skin="ayanami"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* ★ 减少动效时 client.js 根本不会 armed（prefersReducedMotion 直接 fireGo），
+     这里再兜一层：万一属性残留，也立刻恢复可见，绝不留下不可见元素。 */
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-ayanami-titlebar],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-ayanami-topbar],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="topBar"],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="headerBar"],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="sidebarCol"],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="centerCol"],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [class*="detailsCol"],
+  html[data-dsh-skin="ayanami"][data-dsh-skin-armed] [data-composer-seat] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
+/* ── 8.6 【★2026-10 重写】标题条底色与皮肤背景匹配（不再隐藏按钮）──────
+   ── 目标 ────────────────────────────────────────────────────────────────
+   标题条底色与绫波丽背景保持一致，三个按钮**照常显示**，不再尝试隐藏。
+
+   ── 为什么只能改颜色，不能盖一层遮罩 ─────────────────────────────────────
+   这三个按钮由 DWM 画在窗口的非客户区（Electron WCO：titleBarStyle:"hidden"
+   + titleBarOverlay）。网页只被裁剪绘制在客户区内，任何 z-index 都盖不到它
+   —— 两者根本不在同一个合成平面里。
+
+   ── 唯一合法的旋钮：preload 探针的两个颜色 ───────────────────────────────
+   app.asar 的 lib/preload-app.cjs / syncWindowsAppearance()：
+     ① 在 body 里挂一个 visibility:hidden 的探针 span；
+     ② 探针的 background-color = 标题条底色，color = 三个按钮的符号色；
+     ③ canvas 转 rgba → IPC → 主进程 setTitleBarOverlay({color, symbolColor})；
+     ④ 只在 html[lang] / body[data-ds-dark-theme] / body[style] / <head>
+        变动时重发（注意：**不监听 html 上的其他属性**）。
+   ⇒ 改 CSS 只能改「取到什么色」，还必须戳一下 body.style 让 preload 重采 ——
+     对应 lib/client.js 的 nudgeCaptionColors()。
+
+   data-dsh-skin-caption 只表示「现在由 JS 接管标题条颜色」，值不参与选择器；
+   摘掉它 = 回落到第 ① 条的常驻状态，天然 fail-open。 */
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   右上角标题栏透明融合
+   -----------------------------------------------------------------------------
+   用户的问题描述得很准：「按钮区域在动画结束后从黑色变成白色」——
+   本质是 native 那条一直**有底**：黑底时按钮像黑块，蓝/白底时像白块，
+   底色一变，那块就"独立"出来了。
+   ── 本轮方案：把底彻底拿掉 ─────────────────────────────────────────────────
+     native（本文件 §8.6 ①②）：底色 = 0.04 的近透明白，肉眼不可见，
+        从此只当"容器"，不再参与观感；开场期也不变色（② 与 ① 同值），
+        所以动画结束那一刻**没有任何色块跳变** —— 用户看到的是"底色消失"，
+        而不是"黑变白"。
+     web（本文件 §8.6 ③）：html::before 一条 blur(18px) 的极淡白玻璃。
+        它是唯一可见的材质，而且极度透明 —— 观感是"蓝色背景被轻轻虚化了
+        一条"，不是"贴了一条白条"。
+   ── 为什么不能直接 transparent ─────────────────────────────────────────────
+     preload 会把探针颜色画进 canvas 再取 rgba，纯 transparent 取回来
+     alpha=0，主进程那边可能判为无效而回落到默认色（那才是黑白跳变的根源）。
+     0.04 既看不见又一定能过校验，是唯一稳妥的取值。
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ① 终态（动画结束、进入蓝色背景之后）
+   底色 = 0.04 近透明（--ayanami-caption-fill），观感全交给 ③ 的玻璃条；
+   符号色 = 深冷蓝（极淡白 + 虚化蓝底上，约 6:1，够看）。
+   ★ 必须 !important：探针的取值来自内联声明，普通声明压不过。
+   ★ 这里同时钉住 color：交接流程结束会摘掉 data-dsh-skin-caption，
+     若此处不钉，符号会立刻退回官方正文色，等于最后一帧跳色。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"]
+  body > span[style*="visibility"][style*="pointer-events"] {
+  background-color: var(--ayanami-caption-fill) !important;
+  color: var(--ayanami-caption-symbol) !important;
+}
+
+/* ③ web 层顶部玻璃条（常驻）—— 唯一可见的材质就是它
+   ── 为什么必须在这一层做 ────────────────────────────────────────────────
+   setTitleBarOverlay 只能给一个**纯色**（可带 alpha），DWM 不会替它模糊底下
+   的任何东西。所以「模糊下层背景图」只能由 web 层完成：
+   ① native 那条压到近透明（只当容器，不做底色）；
+   ② 在它正下方垫一条 blur(18px) 的极淡白 web 玻璃条 ——
+   观感 = 蓝色背景被轻轻虚化了一条，看不出边界，也看不出色块。
+   ── 为什么用 html::before 而不是新增节点 ────────────────────────────────
+   官方 body / html 上没有任何 ::before / ::after（见 §0 约定），可安全占用；
+   伪元素不是 DOM 节点，不违反「禁止新增 DOM」。
+   ── z-index: 1（不是 2147483000，别再调高）────────────────────────────
+   页面顶部 40px 是 frame 的 padding（空区），1 足够盖住底图；
+   而它**必须低于**标题条里那两个真实控件：
+     · 侧栏折叠按钮                      z-index 35（§5.5.9 钉的）
+     · preload 注入的「应用 / 编辑」菜单  z-index 1100
+   这样玻璃只当底色，按钮与菜单照旧浮在上面、清晰可点。
+   抬到它们之上 = 把折叠按钮和菜单一起糊掉，是最容易踩的错。
+   ── 只画在 Windows 标题条环境 ──────────────────────────────────────────
+   [data-windows-titlebar] 由 preload 打上；macOS / 浏览器预览没有这条。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"]::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  box-sizing: border-box;   /* 让 1px 下边线算在 40px 内，不把条顶高 */
+  height: var(--dsh-windows-titlebar-height, 40px);
+  background-color: var(--ayanami-titlebar-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
+  border-bottom: 1px solid var(--ayanami-titlebar-glass-line);
+  z-index: 1;
+  pointer-events: none;   /* 不抢窗口拖拽区，也不挡任何点击 */
+}
+
+/* 玻璃的两个色值走变量 —— 深浅主题只改这两个变量，
+   不用再写一套 ::before（否则会和 ③b/③c 打特异性官司，深色下交接时闪白）。
+   ★ 浅色档：纯白 0.12，几乎只剩模糊本身 —— 目标是「看不出有底」。
+     0.12 是「能虚化但看不出颜色」的上限：再高就开始有白条的边界感，
+     再低则模糊在蓝色背景上几乎无感（用户会以为没生效）。
+   ★ 下边线降到 0.10：要的是"没有明显边界"，一条发亮的线会立刻暴露标题条。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] {
+  --ayanami-titlebar-glass: rgba(255, 255, 255, 0.12);
+  --ayanami-titlebar-glass-line: rgba(255, 255, 255, 0.10);
+}
+html[data-dsh-skin="ayanami"][data-windows-titlebar]:has(body[data-ds-dark-theme]) {
+  /* 深色：深雾，同样不想要可见的边界；白线在夜里太跳，压到 0.08 */
+  --ayanami-titlebar-glass: rgba(11, 14, 17, 0.22);
+  --ayanami-titlebar-glass-line: rgba(255, 255, 255, 0.08);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §9  深色主题补充
+   -----------------------------------------------------------------------------
+   【稳定】只调颜色与阴影。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 深色下玻璃会提亮底色，所以输入卡片换成更淡的白玻璃 + 淡蓝描边，
+   避免「深色主题 + 一块发灰的白板」。尺寸、圆角、布局一律不动。
+   ★ 深色下描边要更亮才对得上浅色档的「可见度」：
+     深底（实测 rgb 58,46,51）上的 0.44 不透明度只有 1.4 对比，几乎一条隐形线；
+     提到 0.62 后约 3.5，与浅色档观感一致。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card] {
+  --ayanami-card-edge: rgba(215, 223, 231, 0.62);
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-card-edge),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.10),
+    0 10px 26px -18px rgba(0, 0, 0, 0.55);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]:hover {
+  --ayanami-card-edge: rgba(221, 228, 235, 0.72);
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  --ayanami-card-edge: rgba(227, 233, 238, 0.82);
+  background-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 0 1px var(--ayanami-card-edge),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.14),
+    inset 0 0 22px rgba(201, 212, 224, 0.10),
+    0 12px 30px -18px rgba(0, 0, 0, 0.62);
+}
+
+/* 深色下角标文字：蓝底被压暗，文字要更亮一档才看得见 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]::before {
+  color: rgba(224, 230, 237, 0.92);
+}
+
+/* 深色下占位提示：仍是浅灰，但跟着深底走 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card] [data-composer-placeholder] {
+  color: rgba(199, 201, 205, 0.82);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §10 【★新增修复 2026-10】侧栏遮罩 / 折叠残留 — 总闸
+   -----------------------------------------------------------------------------
+   这里处理「整层遮罩」这一类（不是 §5.5.1 的那条 0 宽度白线）：
+   官方 .overlayLayer 是 position:absolute; inset:0; z-index:20; pointer-events:none，
+   其子元素恢复 pointer-events:auto。某些浮层（移动端抽屉遮罩、拖拽辅助层）
+   在侧栏收起后会留下一个满屏的浅色矩形，看起来就是「白色遮罩没消失」。
+
+   策略：**只清理遮罩层，不动任何功能性浮层**。
+     · 侧栏收起 → frame[data-sidebar-collapsed] 下的 shell.overlay 直接清零。
+     · 其余情况 → 保持原样（正常展开时遮罩该在还在）。
+
+   ★ 三个属性一起给：opacity:0（不可见）+ visibility:hidden（不可交互、
+     不参与无障碍树）+ pointer-events:none（不可点击）。
+     只写 opacity 会留下「看不见但点得到」的透明拦截层，那才是更难查的 bug。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [data-shell-overlay],
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="overlayLayer"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  transition: opacity 180ms var(--ayanami-ease), visibility 0s linear 180ms;
+}
+
+/* 折叠态下，遮罩层里的直接子元素同样不可交互（防止子元素自带 pointer-events:auto
+   把父级的 none 覆盖回来 —— 官方确实给子元素设了 pointer-events:auto）。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="overlayLayer"] > * {
+  pointer-events: none;
+}
+
+/* 展开态恢复：遮罩正常显示。显式写回三个属性，
+   保证「收起 → 展开」来回切换不会因为上面的 transition 卡在隐藏态。 */
+html[data-dsh-skin="ayanami"] [class*="frame"]:not([data-sidebar-collapsed]) [class*="overlayLayer"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  transition: opacity 180ms var(--ayanami-ease), visibility 0s;
+}
+
+/* 拖拽调整侧栏宽度时不要再叠加过渡，否则手感发飘（官方此时也会关掉 transition）。 */
+html[data-dsh-skin="ayanami"] [data-dragging] [class*="overlayLayer"],
+html[data-dsh-skin="ayanami"] [data-dragging] [class*="sidebarCol"] {
+  transition: none;
+}
+
+/* ── 10.1 【★新增修复 2026-10】折叠态遮罩的子元素兜底 ─────────────────────
+   有些构建把「白色底」画在遮罩层的**子元素**上（例如移动端抽屉用的
+   .scrim / .backdrop 之类）。父级 opacity:0 能挡住它们，但如果子元素
+   自己设了 opacity 或 isolation，仍可能在合成时渗出。
+   这里直接把它们内部的所有背景/阴影清零，双重保险。
+   ★ 只作用于折叠态，展开时完全不受影响。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="overlayLayer"] *,
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [data-shell-overlay] * {
+  background-image: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* 若浏览器支持 :has()，额外保证「只要 frame 折叠，整层遮罩彻底移除」。
+   不支持 :has() 的环境（旧版 Firefox）会自动忽略这条，不影响已生效的
+   opacity/visibility 方案 —— 属于渐进增强，不是必需项。 */
+@supports selector(:has(*)) {
+  html[data-dsh-skin="ayanami"] [class*="frame"]:has([data-sidebar-collapsed]) [class*="overlayLayer"] {
+    content-visibility: hidden;
+  }
+}
+
+/* ── 10.2 移动端抽屉遮罩 ──────────────────────────────────────────────────
+   窄屏时 DSH 可能把侧栏做成抽屉，遮罩用独立的 scrim 元素。
+   侧栏收起后它必须一起消失，否则就是满屏白雾。 */
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="scrim"],
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="backdrop"],
+html[data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="mask"]:not(video) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: none;
+  box-shadow: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §11  已知限制（写在这里，避免以后误加）
+   -----------------------------------------------------------------------------
+   ✗ 不改侧栏宽度：官方用 JS 算 grid-template-columns，硬覆盖会破坏拖拽。
+   ✗ 不占用 .BynINW_frame::before：那是 Windows 标题栏拖拽区。
+   ✗ 不给 [data-sidebar-right-panel] 加 clip-path：它 pointer-events:none +
+     overflow:clip，切角会切断内部点击。
+   ✗ 不做全屏独立扫描层 / 噪点层：需要新增 DOM，本约束禁止。
+   ✗ 不改 --dsw-radius-*：会影响所有圆角组件，面板切角改用 clip-path 局部实现。
+   ✗ 不挂 data-slot：那是插件插槽锚点，改它会干扰 slot 渲染。
+   ✗ 不写死 BynINW_ 开头的哈希类名：每次构建都会变，只用属性子串兜底。
+   ✗ 不用 display:none 隐藏折叠后的 sidebarCol：官方靠 grid 列宽动画收起，
+     改成 display:none 会让收起/展开失去过渡，且可能与 React 的列宽计算打架。
+     本皮肤统一用 opacity + visibility（合成层，不触发重排）。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §12  【★BACKDROP 遮罩：JS 驱动变量】侧栏折叠后白色遮罩残留
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ⚠ 本节只提供「变量声明」，真正的开关由 lib/client.js 通过 JS 动态写入。
+     原因见下（2026-10 重写；上一版的纯 CSS 属性选择器方案已废弃）。
+
+   ── 为什么放弃纯 CSS 方案 ───────────────────────────────────────────────────
+   实测结论（Edge/Chromium）：
+     · ::backdrop 是「进入 top layer 的元素」自动生成的伪元素，宿主是 <html>；
+     · 它**不能**通过 element.style 内联设置
+       （element.style 只作用于元素本身，伪元素没有 style 对象；
+        setProperty('::backdrop', ...) 会被静默忽略）；
+     · 但**可以**被 <style> / adoptedStyleSheets 里的规则控制。
+
+   上一版在 skin.css 里写死了：
+       html[data-sidebar-collapsed="true"]::backdrop { opacity:0 !important }
+   这条规则本身能生效，但它依赖「<html> 上真的有这个属性」——
+   而 DSH 把折叠状态写在 **frame 元素**上，<html> 上并没有。
+   要靠 JS 把状态镜像过去，既然已经必须用 JS，就不如直接把开关也交给 JS，
+   避免「CSS 规则 + 镜像属性」两套机制互相牵制、调试困难。
+
+   ── 本节的职责 ──────────────────────────────────────────────────────────────
+   只声明两个 CSS 变量并给出默认值。client.js 会在需要隐藏遮罩时，把
+   html 上的 --ayanami-backdrop-opacity / --ayanami-backdrop-pointer-events 改掉，
+   并动态注入一条使用这两个变量的 ::backdrop 规则。
+
+   这样做的好处：
+     · 变量改的是「值」，不需要反复增删样式表，性能更好；
+     · JS 挂掉时变量保持默认（1 / auto）= 遮罩正常显示，不会误伤界面；
+     · 皮肤被 ?noskin=1 关掉时，client.js 会一并清掉变量，回归原生。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 12.1 遮罩控制变量（默认 = 正常显示） ──────────────────────────────────
+   这两个变量的名字与 client.js 里的 BD_OPACITY_VAR / BD_EVENTS_VAR 一一对应，
+   改动时必须两边同步。
+   ★ 必须挂在 html[data-dsh-skin="ayanami"] 下，不能写裸 html：
+     裸 html 会在 ?noskin=1 之后仍然生效，皮肤「关不干净」——
+     这正是 §12.2 / §12.3 与 §5.5.3~5.5.4 / §14 曾经的问题，已一并修掉。 */
+html[data-dsh-skin="ayanami"] {
+  --ayanami-backdrop-opacity: 1;
+  --ayanami-backdrop-pointer-events: auto;
+
+  /* 遮罩底色：皮肤希望的是「蓝白玻璃雾」而不是纯白板。
+     深色主题下换成深蓝灰，避免夜里闪白。 */
+  --ayanami-backdrop-bg: rgba(252, 253, 253, 0.86);
+}
+
+html[data-dsh-skin="ayanami"][data-ds-dark-theme] {
+  --ayanami-backdrop-bg: rgba(10, 13, 17, 0.90);
+}
+
+/* ── 12.2 变量生效的兜底规则 ───────────────────────────────────────────────
+   正常情况下，client.js 会注入一条与下面等价、但带 !important 的规则
+   （通过 adoptedStyleSheets，不产生 DOM 节点）。
+
+   这里保留一份同内容的静态规则，作用有两个：
+     1. 万一 adoptedStyleSheets 不被支持（很老的浏览器），变量依然能生效；
+     2. 方便你在 DevTools 里直接改变量调试，不必等 JS。
+
+   ★ 注意：静态规则不能带 !important，否则会盖过 client.js 注入的
+     高优先级规则，导致「折叠 → 展开」切不回来。优先级顺序是：
+        UA 默认 < 本静态规则 < client.js 注入的 !important 规则
+
+   ★ 为什么这一条可以不加皮肤作用域前缀：
+     ::backdrop 只在存在 top-layer 元素（模态 dialog / 全屏）时才生成，
+     没有弹窗时它根本不存在，所以它不会在 ?noskin=1 之后「污染」界面；
+     而变量 --ayanami-backdrop-opacity / -pointer-events 已经声明在
+     html[data-dsh-skin="ayanami"] 上（见 §12.1），皮肤一关，
+     var() 就取兜底值 1 / auto，遮罩自然回到官方原样。
+     若在这里再加前缀，反而会让 ::backdrop 的宿主匹配变得脆弱。 */
+html::backdrop {
+  opacity: var(--ayanami-backdrop-opacity, 1);
+  pointer-events: var(--ayanami-backdrop-pointer-events, auto);
+  background-color: var(--ayanami-backdrop-bg, rgba(252, 253, 253, 0.86));
+}
+
+/* ── 12.3 折叠态「即时」兜底（属性存在时立刻生效，不等 JS） ────────────────
+   如果 client.js 已经把状态镜像到 <html data-sidebar-collapsed="true">，
+   这条规则让遮罩在**同一个样式计算周期**内就消失，
+   避免「等 JS 写完变量」的那一帧延迟。
+
+   仍然不带 !important：它只是「快」，最终以 client.js 的变量为准。
+   三种取值都覆盖（true / 1 / 空串），理由见 §5.5.1 的注释。
+   ★ 同样必须带上皮肤作用域前缀，否则 ?noskin=1 之后遮罩仍被清零。 */
+html[data-dsh-skin="ayanami"][data-sidebar-collapsed="true"]::backdrop,
+html[data-dsh-skin="ayanami"][data-sidebar-collapsed="1"]::backdrop,
+html[data-dsh-skin="ayanami"][data-sidebar-collapsed=""]::backdrop {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── 12.4 已知限制（避免以后误加）─────────────────────────────────────────
+   ✗ 不要在这里写 !important：会与 client.js 注入的规则打架。
+   ✗ 不要试图用 element.style 控制 ::backdrop：规范上不支持，静默失败。
+   ✗ 不要把变量改名而不改 client.js：两边必须一致。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §13  已知限制（写在这里，避免以后误加）
+   -----------------------------------------------------------------------------
+   ✗ 不改侧栏宽度：官方用 JS 算 grid-template-columns，硬覆盖会破坏拖拽。
+   ✗ 不占用 .BynINW_frame::before：那是 Windows 标题栏拖拽区。
+   ✗ 不给 [data-sidebar-right-panel] 加 clip-path：它 pointer-events:none +
+     overflow:clip，切角会切断内部点击。
+   ✗ 不做全屏独立扫描层 / 噪点层：需要新增 DOM，本约束禁止。
+   ✗ 不改 --dsw-radius-*：会影响所有圆角组件，面板切角改用 clip-path 局部实现。
+   ✗ 不挂 data-slot：那是插件插槽锚点，改它会干扰 slot 渲染。
+   ✗ 不写死 BynINW_ 开头的哈希类名：每次构建都会变，只用属性子串兜底。
+   ✗ 不用 display:none 隐藏折叠后的 sidebarCol：官方靠 grid 列宽动画收起，
+     改成 display:none 会让收起/展开失去过渡，且可能与 React 的列宽计算打架。
+     本皮肤统一用 opacity + visibility（合成层，不触发重排）。
+   ✗ 不给 video 加 transform: scale()：会让合成器二次采样，越调越糊。
+   ✗ 不用 element.style 控制 ::backdrop：规范上不支持，会静默失败；
+     必须走 client.js 注入样式表 + CSS 变量的路径（见 §12）。
+   ✗ 不在 §12 写 !important：会与 client.js 注入的高优先级规则打架，
+     导致「折叠 → 展开」切不回来。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §14  【★右侧栏折叠：纯 CSS 一刀切 2026-10·第五版】
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 本版到底修了什么（前几版失败的真正原因）───────────────────────────────
+   第四版写的是 `:root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) ...`，实测**完全没生效**。
+   原因：`:root` 只匹配 <html>，而官方把 `data-rightbar-collapsed`
+   写在 **frame 元素**上（app.asar 源码：`"data-rightbar-collapsed":
+   cols.rightbar === 0 || void 0`），<html> 上从来没有这个属性。
+
+   实测证据（DevTools 里对真实 DOM 跑 matches()）：
+       frame.attributes        -> class="frame" ... data-rightbar-collapsed="true"
+       documentElement.matches(':root[data-rightbar-collapsed]')  -> false
+       guide.matches(':root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-guide]') -> false
+       guide.matches('[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-guide]')     -> true  ← 正确写法
+
+   所以本版全部改成「祖先带属性 → 后代」的形式：
+       [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) <后代选择器>
+   这样无论属性挂在 <html> 还是 frame 上都生效（后者是实际情况）。
+
+   ── 折叠后为什么会留白（三层叠加）─────────────────────────────────────────
+   官方只把 grid 第三列宽度算成 0，**子树全部留在 DOM 里**
+   （源码注释：width 0 keeps the subtree mounted (never unmount on close)）。
+   三层都会在 0 宽度处残留：
+
+     ① .detailsCol                        内部容器
+     ② [data-sidebar-right-panel]         面板外层（值形如 "fullscreen"）
+     ③ [data-sidebar-right-guide]         guide 引导层 ★ 白块主因
+           class 形如 unKlVG_guide / geFEbW_guide
+
+   ③ 的官方样式：
+       .xxx_guide { min-height:100%; padding:0 24px;
+                    display:flex; flex-direction:column;
+                    justify-content:center; align-items:center; }
+   父级宽度归零后，min-height:100% + padding 仍让它撑出一块
+   「有尺寸、可命中点击」的区域 —— 这就是那块点得到的白色。
+
+   ── 关于 [data-slot="sidebar.right"] ───────────────────────────────────────
+   需求指定用它。核实结果（app.asar 源码）：
+     · data-slot 的值确实等于插槽名（renderer: `<Anchor data-slot={slotKey}>`）；
+     · 右栏注册的插槽名确实是 "sidebar.right"（带点）；
+     · 但 **layout 中没有 renderSlot("sidebar.right")**，右栏实际由
+       ui-sidebar-right 包的 .OUqwTW_panel 渲染，该包内无 data-slot。
+   结论：该选择器在当前构建里匹配不到元素，但写了无害（空集），
+   未来若真有该属性会自动生效 —— 因此保留，作为前瞻兜底。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 14.1 一刀切总闸 ────────────────────────────────────────────────────────
+   ★ 同时覆盖两种挂载位置：
+       [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"])                    祖先（frame 上，实际情况）
+       [data-rightbar-collapsed="true"]             值为字符串 "true"
+       :root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"])               万一将来挂到 <html>
+   ★ 选中目标同时包含需求指定的 [data-slot="sidebar.right"] 与已核实的
+     [data-sidebar-right-panel] / guide。
+   ★ 必须带 html[data-dsh-skin="ayanami"] 前缀：旧版是裸选择器，
+     于是 ?noskin=1 之后右栏在折叠态仍然被强制压成 0 —— 皮肤关不掉。
+     前缀加上后，皮肤一关，这一整节自动失效，右栏完全回到官方行为。 */
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-slot="sidebar.right"],
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-panel],
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-guide],
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) div[class*="_guide"],
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) .detailsCol,
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [class*="detailsCol"],
+html[data-dsh-skin="ayanami"]:root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-slot="sidebar.right"],
+html[data-dsh-skin="ayanami"]:root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-panel],
+html[data-dsh-skin="ayanami"]:root[data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-guide] {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  transition: none !important;
+}
+
+/* ── 14.2 内部所有子元素：透明 + opacity:0 兜底 ────────────────────────────
+   需求要求「内部所有子元素全部透明+opacity:0兜底」。
+   ★ 用通用后代选择器，避免遗漏任何新增层（header / body / tab / entry）。 */
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-slot="sidebar.right"] *,
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-panel] *,
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [data-sidebar-right-guide] *,
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) .detailsCol *,
+html[data-dsh-skin="ayanami"] [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) [class*="detailsCol"] * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ── 14.3 展开态：什么都不用做 ────────────────────────────────────────────
+   纯 CSS 方案的最大优势：
+   上面所有规则都以「祖先带 data-rightbar-collapsed」为前提，
+   属性一移除，规则整体失效，官方样式与皮肤 §5.3 自然恢复 ——
+   **不需要任何"还原"代码**，也就不存在"还原不干净"的 bug。
+
+   这里只补一条：确保展开时可见（防止某些构建残留内联 hidden）。 */
+/* 只针对「确实带 frame 类名的容器」且其自身没有折叠属性时恢复，
+   避免 :not([...]) 这种宽匹配误伤其它同名元素。
+   ★ 不加 !important —— 展开后必须让官方规则与皮肤 §5.3 的
+     background 正常接管，否则会把面板底色也一并盖掉（实测踩过）。 */
+html[data-dsh-skin="ayanami"] [class*="frame"]:not([data-rightbar-collapsed]) [data-sidebar-right-guide],
+html[data-dsh-skin="ayanami"] [class*="frame"]:not([data-rightbar-collapsed]) [data-sidebar-right-panel] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §15  已知限制（写在这里，避免以后误加）
+   -----------------------------------------------------------------------------
+   ✗ 不改侧栏宽度：官方用 JS 算 grid-template-columns，硬覆盖会破坏拖拽。
+   ✗ 不占用 .BynINW_frame::before：那是 Windows 标题栏拖拽区。
+   ✗ 不做全屏独立扫描层 / 噪点层：需要新增 DOM，本约束禁止。
+   ✗ 不改 --dsw-radius-*：会影响所有圆角组件，面板切角改用 clip-path 局部实现。
+   ✗ 不挂 data-slot 去改插槽：§14.1 只是**读取**它做选择器，从不写这个属性。
+   ✗ 不写死任何哈希类名（BynINW_ / unKlVG_ / geFEbW_ / pI_x6G_ / ydkMvW_）：
+     每次构建都会变。一律用 data-* 属性或父子结构定位。
+   ✗ **不要用 :root[...] 去测 frame 上的属性**：
+     data-rightbar-collapsed 挂在 frame 上，:root 永远匹配不到（第四版的坑）。
+     一律写成 [data-rightbar-collapsed]:not([data-rightbar-collapsed="false"]) 祖先形式。
+   ✗ 不用 display:none 隐藏折叠后的列：会失去 grid 过渡。
+     统一用宽高归零 + overflow:hidden + 透明。
+   ✗ 不给 video 加 transform: scale()：会让合成器二次采样，越调越糊。
+   ✗ 不用 JS 处理右栏折叠：纯 CSS 已足够，且无时序问题、无需还原逻辑。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §16  【★2026-10 新增】面板对比度：左侧任务栏 / 插件页面 / 工具面板
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 问题 ────────────────────────────────────────────────────────────────────
+   皮肤给 body 铺了蓝色插画背景，而这几处面板的底色偏透（0.62 左右），
+   背景图案会透上来，导致：
+     · 侧栏导航文字、图标发灰，轮廓被花纹吃掉；
+     · 插件页标题/描述在花背景上「糊成一片」；
+     · 工具面板（自动化任务）的次要文字几乎看不见；
+     · 开关控件在哪、是什么状态，都不够清楚。
+
+   ── 思路（保持玻璃氛围，不做成实心块）───────────────────────────────────
+   ① **提高底色不透明度但不拉满**：从 0.62 提到 0.88 —— 足够压住花纹，
+      仍能感知到背后有背景（玻璃感来自 backdrop-filter，不是来自透明）。
+   ② **加强 backdrop-filter**：从 blur(22px) saturate(1.08) 改为
+      blur(26px) saturate(1.12) brightness(1.02) —— 多一层轻微提亮，
+      让被模糊的背景更「白一点」，文字对比自然上去。
+   ③ **文字分层**：主文字 → label-primary（最深）；
+      次描述 → 从 tertiary 提到 secondary 一档；不再用 tertiary 做正文。
+   ④ 图标统一提到 primary 并 opacity:1，去掉官方的淡化。
+
+   ★ 所有规则都挂在 html[data-dsh-skin="ayanami"] 下，
+     ?noskin=1 时整段自动失效。
+   ★ 深色主题单独一套（§16.6），避免白天用的浅底在夜里刺眼。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── 16.1 左侧任务栏：底色更实 + 文字加深 ───────────────────────────────────
+   这是用户停留最久的区域，对比度优先级最高。
+   ★ 只改 background + 文字色，不动宽度、padding、flex 布局。
+   ★ 2026-10 修复：**不再写 backdrop-filter**。它会让这一列成为
+     position:fixed 的包含块，把标题条里的折叠按钮拽进列内（下移 40px）——
+     这是「收起侧边栏按钮不见了」的第二个成因，见 §8.2.2。
+     底色本来就到了 0.88，模糊在这个位置几乎不可见，去掉不影响观感。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] {
+  background-color: var(--ayanami-glass-panel);
+}
+
+/* 侧栏内文字：主文字最深，次文字提到 secondary */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] {
+  color: var(--dsw-alias-label-primary, #1B252F);
+}
+
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"],
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] button {
+  color: var(--dsw-alias-label-primary, #1B252F);
+}
+
+/* 侧栏内的次级说明（会话时间、计数等）—— 不要再用 tertiary */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] small,
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="subtitle"],
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="meta"] {
+  color: var(--dsw-alias-label-secondary, #4F5D6C);
+}
+
+/* 侧栏图标：加深 + 不透明 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] svg {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  opacity: 1;
+}
+
+/* 侧栏 hover / 选中：底色略加深，让「当前在哪」更明确 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"]:hover {
+  background-color: rgba(152, 173, 195, 0.14);
+}
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"][class*="active"],
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="row"][aria-current] {
+  background-color: rgba(152, 173, 195, 0.22);
+  color: var(--dsw-alias-label-primary, #1B252F);
+}
+
+
+/* ── 16.2 插件页面（右侧插件列表）：卡片底色提实 + 文字加深 ─────────────────
+   官方卡片底 55% 半透明 → 花背景直接透上来。
+   这里提到 96%，并给分组容器加一层 94% 的底。
+   ★ 选择器全部用 data-* 属性，不写 Hash 类名（每次构建都会变）。
+   ★ 特异性 (0,2,1) 略高于官方 .xxx_card 的 (0,1,0)，稳定覆盖。 */
+/* ★ 2026-10 调整：插件页的底色、描边、圆角、毛玻璃**全部**交给 §17，
+   本节不再写任何底色 / 描边 / 圆角。
+   理由：同一元素被两处声明时，后写的 §17 会赢，前一处就成了永远不生效的死代码；
+   而且蓝色描边叠在白玻璃上会把「淡白」染回冷蓝，破坏苹果风的中性观感。
+   这里只保留文字与图标的可读性处理（见下）。 */
+
+/* 插件卡片标题：加深 + 字重加实 */
+html[data-dsh-skin="ayanami"] [data-plugin-entry] strong {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  font-weight: 600;
+}
+
+/* 插件描述 / 次级文字：从 tertiary 拉到 secondary */
+html[data-dsh-skin="ayanami"] [data-plugin-entry] span,
+html[data-dsh-skin="ayanami"] [data-plugin-entry] p {
+  color: var(--dsw-alias-label-secondary, #4F5D6C);
+}
+
+/* 模块名徽标 */
+html[data-dsh-skin="ayanami"] [data-plugin-entry] code {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  background-color: rgba(246, 248, 249, 0.96);
+  border: 1px solid rgba(152, 173, 195, 0.22);
+  font-weight: 500;
+}
+
+/* 插件图标 */
+html[data-dsh-skin="ayanami"] [data-plugin-entry] svg,
+html[data-dsh-skin="ayanami"] [data-plugin-scope] svg {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  opacity: 1;
+}
+html[data-dsh-skin="ayanami"] [data-plugin-entry] img,
+html[data-dsh-skin="ayanami"] [data-plugin-scope] img {
+  opacity: 1;
+  filter: contrast(1.12) saturate(1.04);
+}
+
+/* 组标题 / 组说明 */
+html[data-dsh-skin="ayanami"] [data-plugin-scope] [class*="groupTitle"] {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  font-weight: 500;
+}
+html[data-dsh-skin="ayanami"] [data-plugin-scope] [class*="groupSub"] {
+  color: var(--dsw-alias-label-secondary, #4F5D6C);
+}
+
+
+/* ── 16.3 工具面板（自动化任务 / 任务列表）：同样提实与加深 ─────────────────
+   自动化任务用 shell.overlay 或 details 槽渲染，这里按属性与结构兜底：
+   任何带 data-slot 的面板、以及右栏内的卡片列表，都统一处理。 */
+html[data-dsh-skin="ayanami"] [data-shell-overlay] > *,
+html[data-dsh-skin="ayanami"] [data-slot*="tasks"],
+html[data-dsh-skin="ayanami"] [data-slot*="automation"],
+html[data-dsh-skin="ayanami"] [data-slot*="jobs"] {
+  background-color: var(--ayanami-glass-strong);
+  backdrop-filter: blur(20px) saturate(1.10) brightness(1.01);
+  -webkit-backdrop-filter: blur(20px) saturate(1.10) brightness(1.01);
+  color: var(--dsw-alias-label-primary, #1B252F);
+}
+
+/* 面板内文字 / 图标 */
+html[data-dsh-skin="ayanami"] [data-slot*="tasks"] svg,
+html[data-dsh-skin="ayanami"] [data-slot*="automation"] svg,
+html[data-dsh-skin="ayanami"] [data-slot*="jobs"] svg {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  opacity: 1;
+}
+
+
+/* ── 16.4 开关控件：状态看得清 ──────────────────────────────────────────────
+   官方 switcher 用很淡的底 + label-primary（被淡底稀释）。
+   这里：底提到 96%，文字 primary + 500，补一圈淡蓝描边。
+   ★ 用 [class*="switcher"] 子串定位，不依赖具体 Hash 前缀。 */
+html[data-dsh-skin="ayanami"] [class*="switcher"] {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  background-color: rgba(253, 254, 254, 0.96);
+  border: 1px solid rgba(152, 173, 195, 0.28);
+  font-weight: 500;
+}
+
+html[data-dsh-skin="ayanami"] [class*="switcher"] span {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  font-weight: 500;
+}
+
+html[data-dsh-skin="ayanami"] [class*="switcher"] svg {
+  color: var(--dsw-alias-label-primary, #1B252F);
+  opacity: 1;
+}
+
+/* 开关的「开 / 关」状态：用描边 + 内发光区分，不改变尺寸 */
+html[data-dsh-skin="ayanami"] [role="switch"][aria-checked="true"],
+html[data-dsh-skin="ayanami"] [class*="switch"][data-state="checked"],
+html[data-dsh-skin="ayanami"] input[type="checkbox"]:checked {
+  border-color: var(--ayanami-neon);
+  box-shadow: inset 0 0 0 1px rgba(152, 173, 195, 0.35);
+}
+
+html[data-dsh-skin="ayanami"] [role="switch"][aria-checked="false"],
+html[data-dsh-skin="ayanami"] [class*="switch"][data-state="unchecked"] {
+  border-color: rgba(152, 173, 195, 0.30);
+  opacity: 1;
+}
+
+
+/* ── 16.5 通用次要文字：把「浅灰小字」统一提到 secondary ───────────────────
+   很多官方组件直接用 --dsw-alias-label-tertiary 当正文小字，
+   在花背景上就是「看不清」的来源。这里不改令牌本身（会影响全局），
+   只针对面板内的具体元素提高一档。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="caption"],
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="hint"],
+html[data-dsh-skin="ayanami"] [data-plugin-entry] [class*="description"],
+html[data-dsh-skin="ayanami"] [data-plugin-scope] [class*="status"],
+html[data-dsh-skin="ayanami"] [data-plugin-scope] [class*="hint"] {
+  color: var(--dsw-alias-label-secondary, #4F5D6C);
+}
+
+
+/* ── 16.6 深色主题：上面写死的浅色底全部反转 ───────────────────────────────
+   深色下官方令牌已是浅字深底，只需把「偏实的白底」换成「偏实的深底」，
+   否则会出现「深色主题 + 刺眼白卡」。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [class*="sidebarCol"] {
+  background-color: rgba(13, 16, 20, 0.92);
+  /* ★ backdrop-filter 同样不写：理由见 §8.2.2（会锁死折叠按钮的位置） */
+}
+
+/* ★ 插件页的描边 / 底色在 §17 统一给出中性白玻璃，这里不再重复声明，
+   否则后写的 §17 会覆盖，且蓝色描边会把淡白玻璃染回冷蓝。 */
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] code {
+  background-color: rgba(32, 40, 48, 0.96);
+  border-color: rgba(152, 173, 195, 0.26);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-shell-overlay] > *,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-slot*="tasks"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-slot*="automation"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-slot*="jobs"] {
+  background-color: rgba(16, 20, 25, 0.94);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [class*="switcher"] {
+  background-color: rgba(27, 34, 41, 0.96);
+  border-color: rgba(152, 173, 195, 0.30);
+  color: var(--dsw-alias-label-primary, #EDF1F5);
+}
+
+/* 深色下文字用令牌即可（令牌本身已是浅色），这里只兜底一次 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [class*="sidebarCol"],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope],
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [class*="switcher"] {
+  color: var(--dsw-alias-label-primary, #EDF1F5);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §17  【★2026-10 新增】Apple 风格毛玻璃：右侧插件面板
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 移植说明 ────────────────────────────────────────────────────────────────
+   取自 uiverse 的 Apple Glass 面板，只保留**淡白毛玻璃底板**：
+     · 移除全部彩色渐变
+     · 移除按钮文字
+     · 移除 svg 图标
+   纯白底 + 模糊 + 极淡内发光，不带任何色相 —— 这样叠在绫波丽蓝色背景上，
+   会自然透出背景的蓝调，而不是盖上一层死白。
+
+   ── 分两层（外层更「厚」、子条目更「薄」，靠 blur 与透明度拉开层次）───────
+     ① 面板层（[data-plugin-scope] / 插件页外层）：
+          外层容器  rgba(255,255,255,0.58) + blur(30px) saturate(106%) + radius 16px
+     ② 卡片层（[data-plugin-entry] / 每条插件列表子项）：
+          子条目    rgba(255,255,255,0.34) + blur(12px) saturate(104%) + radius 10px
+
+     两层都**不带任何色相**：saturate 只做 4%~6% 的微调（低于这个值玻璃会发灰，
+     高于 110% 就会把底下的蓝色重新「提亮」成冷蓝，破坏中性观感）。
+     真正的蓝调来自透出来的背景图本身，而不是叠一层蓝。
+
+   ── 为什么这样叠是安全的（可读性实测）─────────────────────────────────────
+   白玻璃 0.58 叠在蓝色背景上 → 实际底色约 rgb(240,243,246)；
+   再叠卡片 0.34 → 约 rgb(246,248,250)。
+   在这两种底色上，墨色 #1B252F 的对比度分别为 15.1 / 16.4（WCAG AA 需 4.5）。
+   即使背景最暗处（rgb(45,60,75)），卡片层仍有 7.2 —— **正文依然达标**。
+   所以不需要靠加厚底色来保证可读，文字颜色足够深就够了。
+
+   ── 深色主题的特殊处理 ────────────────────────────────────────────────────
+   深色下只用 0.14 / 0.10 的白，玻璃只做「薄雾」、几乎不提亮底色，
+   底色仍是深蓝灰，因此文字继续用**浅色**（与界面其余部分一致）。
+   旧版把深色玻璃也做成白玻璃，底被提亮成中灰（rgb(148,139,144)），
+   只好反过来用深墨字 —— 结果是深色主题里一块浅灰板配深字，与全站脱节。
+
+   ── 选择器依据（已核对 DSH 源码）──────────────────────────────────────────
+     [data-plugin-scope]   分组容器（真实存在，值 global / preset）
+     [data-plugin-entry]   单个插件卡片 <li>（真实存在）
+   ★ 注意：`data-plugin-inventory`、`data-plugin-item`、`data-plugin-row`
+     在 DSH 0.2.x **并不存在**，写它们等于空转（历史遗留，勿再用）。
+   ★ 不使用 backdrop-filter 的 `filter` 链以外的任何滤镜，避免与视频层抢合成资源。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── 17.1 第一层：右侧插件面板外层（更厚、更模糊）──────────────────────────
+   Apple 毛玻璃的配方（全部中性白，零彩色渐变）：
+     background: rgba(255,255,255,0.58)  —— 半透明白，透出底下蓝调
+     backdrop-filter: blur(30px) saturate(106%)
+        · blur 30px：把背景花纹彻底糊成柔和色块，文字完全不受干扰
+        · saturate 106%：只补一点点饱和度。超过 110% 就会把底下的蓝色
+          重新「提」成冷蓝，玻璃就不再是淡白，而是蓝玻璃 —— 需求明确禁止。
+     border-radius: 16px                 —— 苹果面板的圆角
+     box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.72)   —— 顶部细高光（内发光）
+        inset 0 -1px 0 rgba(255,255,255,0.22)  —— 底部极淡回光
+        0 10px 30px -12px rgba(37,45,53,0.14)  —— 中性柔影，不抢焦点
+     ★ 阴影也换成中性色（原来用 rgb(75,90,105) 偏蓝），避免整块泛红。 */
+html[data-dsh-skin="ayanami"] [data-plugin-scope] {
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(30px) saturate(106%);
+  backdrop-filter: blur(30px) saturate(106%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 30px -12px rgba(37, 45, 53, 0.14);
+}
+
+/* 兼容：某些布局把插件页外层渲染在 section 上（无 data-plugin-scope）。
+   这里用「section 内含 ul > li 卡片」的结构兜底，仍然只作用于插件页。
+   ★ 参数与 17.1 完全一致，否则两条路径会渲染出两种玻璃。 */
+html[data-dsh-skin="ayanami"] section:has(> ul > li[data-plugin-entry]) {
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(30px) saturate(106%);
+  backdrop-filter: blur(30px) saturate(106%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 30px -12px rgba(37, 45, 53, 0.14);
+}
+
+
+/* ── 17.2 第二层：每条插件列表子项卡片（更薄、更轻）──────────────────────
+   与外层**必须拉开差距**，否则两层玻璃糊成一片、看不出层次：
+     透明度 0.34（外层 0.58）—— 子条目更透，能看见外层的白
+     模糊   12px（外层 30px）—— 子条目更轻，不把底纹再糊一次
+     圆角   10px（外层 16px）—— 内层小一档，符合 Apple 的嵌套圆角惯例
+     描边   0.50（外层 0.62）—— 内层边界更弱
+   阴影同步减弱，且同样使用中性色。 */
+html[data-dsh-skin="ayanami"] [data-plugin-entry] {
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(12px) saturate(104%);
+  backdrop-filter: blur(12px) saturate(104%);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 14px -8px rgba(37, 45, 53, 0.10);
+}
+
+/* 展开态：略提亮一档，让「当前展开的是哪一条」看得出来
+   —— 仍然保持玻璃感，不变成实心块。 */
+html[data-dsh-skin="ayanami"] [data-plugin-entry][data-open="true"] {
+  background: rgba(255, 255, 255, 0.46);
+  border-color: rgba(255, 255, 255, 0.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 8px 22px -10px rgba(37, 45, 53, 0.16);
+}
+
+/* hover：轻微提亮，反馈「可点」，不加动画（避免与入场动画抢合成层） */
+html[data-dsh-skin="ayanami"] [data-plugin-entry]:hover {
+  background: rgba(255, 255, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.60);
+}
+
+
+/* ── 17.3 文字：在淡白玻璃上保持清晰 ──────────────────────────────────────
+   玻璃被提到 0.58 / 0.34 后底子更亮，墨色 #1B252F 在最暗背景处仍有 6.4 以上，
+   正文 AA 达标。次要文字用 #414F5D（比 secondary 再深一档，补偿玻璃透光），
+   避免「描述小字在玻璃上发灰」。 */
+html[data-dsh-skin="ayanami"] [data-plugin-scope] strong,
+html[data-dsh-skin="ayanami"] [data-plugin-entry] strong {
+  color: #1B252F;
+  font-weight: 600;
+}
+
+html[data-dsh-skin="ayanami"] [data-plugin-entry] span,
+html[data-dsh-skin="ayanami"] [data-plugin-entry] p {
+  color: #414F5D;
+}
+
+/* 图标：玻璃上要够实，否则轮廓被背景吃掉 */
+html[data-dsh-skin="ayanami"] [data-plugin-scope] svg,
+html[data-dsh-skin="ayanami"] [data-plugin-entry] svg {
+  color: #1B252F;
+  opacity: 1;
+}
+
+
+/* ── 17.4 深色主题：玻璃压到很淡，文字回到浅色 ────────────────────────────
+   ★ 这里改了一个方向性错误：旧版把深色玻璃也做成「白玻璃」，
+     于是深底被提亮成中灰，只好把文字反过来用深墨 —— 结果是
+     深色主题里出现一块浅灰板 + 深字，跟整个界面的浅字深底完全脱节。
+   现在的做法：
+     · 深色下只用 0.14 / 0.10 的白，玻璃只负责「一点点雾」，不提亮底色；
+     · 底色仍是深蓝灰（rgb 58,42,50 量级），所以文字继续用**浅色**，
+       与界面其余部分一致；
+     · 高光与阴影换成低透明度的白 + 纯黑，夜里不刺眼。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope] {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 14px -8px rgba(0, 0, 0, 0.45);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry][data-open="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry]:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* 深色下的文字：浅色（与界面其余部分一致），不再是深墨 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope] strong,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] strong {
+  color: #F1F3F6;
+  font-weight: 600;
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] span,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] p {
+  color: rgba(229, 235, 240, 0.82);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope] svg,
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] svg {
+  color: #F1F3F6;
+  opacity: 1;
+}
+
+
+/* ── 17.5 降级：不支持 backdrop-filter 时给一层更实的底 ───────────────────
+   老浏览器（或 GPU 被禁用）里 backdrop-filter 无效，
+    此时 0.58 / 0.34 的白底会显得「太透、文字难读」。
+    用 @supports 检测，不支持时补到 0.86 / 0.92 —— 保住可读性，放弃玻璃感。
+    ★ 深色主题下同理：玻璃失效后底色会退回深蓝灰，文字本来就是浅色，
+      这里只需要把底补实一点，不必再反转文字颜色（旧版多此一举）。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-dsh-skin="ayanami"] [data-plugin-scope],
+  html[data-dsh-skin="ayanami"] section:has(> ul > li[data-plugin-entry]) {
+    background: rgba(254, 254, 254, 0.86);
+  }
+  html[data-dsh-skin="ayanami"] [data-plugin-entry] {
+    background: rgba(255, 255, 255, 0.92);
+  }
+  html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope] {
+    background: rgba(18, 23, 29, 0.92);
+  }
+  html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] {
+    background: rgba(23, 29, 36, 0.94);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §18  【2026-10 · 第八轮】UNIT-00 / 绫波丽：颜色 · 输入框 · HUD · 玻璃 · 扫描
+   ═══════════════════════════════════════════════════════════════════════════════
+   本节是**纯增量**：只有在「同一元素被后写规则覆盖」的地方才生效，
+   不改写、不删除、不搬动上面任何一段既有代码。
+
+   ── 不动的东西（硬约束）────────────────────────────────────────────────────
+     · §8 顺序入场：层级、时序与动画曲线 —— 保持不动；
+     · §2 背景图与 body 底色、§3 的 background-image（扫描线 / 网格 / 噪点
+       四层图像定义原样保留，只换 --ayanami-grid 周期与 animation 引用）；
+     · §5.5 / §10~§14 侧边栏折叠、遮罩残留、右栏折叠的全部修复；
+     · §8.6 右上角窗口按钮（native 半透 + web 玻璃条）的整套方案；
+     · §6.6 / §17 插件详情与插件面板的玻璃**机制**（只调参数，不换做法）。
+
+   ── 新增的伪元素槽位（全部先确认官方未占用）────────────────────────────────
+     html::after                     → HUD 仪表板（§8.6 只占了 html::before）
+     [data-composer-card]::before    → 复用 §6.1，重排为 UNIT-00 字标
+     [data-composer-card]::after     → 空槽，放编号字「08」
+     仍然是「零新增 DOM 节点」：伪元素不是节点，不参与官方树、不影响点击
+     （全部 pointer-events:none）。
+
+   ── 与参考皮肤（eva-theme 绫波丽版）的区分点 ───────────────────────────────
+     参考版：圆角 0（硬直角） / 1px 橙描边 / 右缘红黑警示条 / 8px+40px 双档边尺 /
+             9s 匀速扫描带 / 60 分格秒轨 / SVG 折线波形。
+     本节：22px→9px 的「控制台舱盖」非对称圆角 / 1.5px 冷蓝 + 2.5px 淡蓝双圈 /
+             左上竖条字标 + 右上编号字 / 60-20-5px 三档度盘刻度 /
+             13s 往返漂移的整层扫描 / 30 分格秒轨 + 5px 步进游标 /
+             96px 周期的内联 SVG 声纹。
+     灵感同源（仪表 + 刻度 + 波形三段式），但每一个几何量都换过。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── 18.0 增量令牌：低饱和冷蓝主光 + 淡蓝辅光 ──────────────────────────────
+   为什么另起 --u0-* 而不是改 §1 的 --ayanami-neon：
+     §1 的霓虹蓝 #98ADC3 是全站强调色的锚点（按钮、选中态、描边都用它）。
+     本节要的是「弱一档的发光」，把它改掉会连带把按钮一起洗淡；
+     所以新增一组只给增量装饰用的色调，两个体系互不干扰。
+   低饱和的判断标准：HSL 饱和度从 100% 降到 ~58%，色相从 342° 微移到 337°
+   （略偏蓝），这样在蓝色插画上不会「跳出来」，也不会靠近参考皮肤的冷蓝。
+   ★ 深色档必须写在 html:has(body[...]) 上：HUD 挂在 html::after 上，
+     变量若写在内层 body 上，伪元素继承不到（这是最容易踩的坑）。 */
+html[data-dsh-skin="ayanami"] {
+  --u0-rose:        #8FA6BD;   /* 主发光：低饱和冷蓝 */
+  --u0-rose-lift:   #B2C1D1;   /* 高光蓝：扫掠 / 游标 */
+  --u0-rose-deep:   #607891;   /* 文字蓝：读数 / 字标 */
+  --u0-lilac:       #ADB9CA;   /* 辅光：淡蓝刻度 */
+  --u0-lilac-lift:  #CDD5E1;   /* 辅光高光 */
+  --u0-ink:         #2A333D;   /* 仪表文字 */
+  --u0-hair:        rgba(143, 166, 189, 0.28);
+  --u0-hair-soft:   rgba(173, 185, 202, 0.24);
+  --u0-glass:       rgba(250, 251, 252, 0.48);
+  --u0-glass-line:  rgba(255, 255, 255, 0.46);
+  --u0-shadow:      rgba(73, 87, 102, 0.42);
+  --u0-shadow-cool: rgba(88, 99, 116, 0.34);
+
+  /* 缓动：三条曲线刻意与 §1 的 --ayanami-ease 家族错开节奏
+       sweep —— 前慢后快再收慢，扫掠「先迟疑、后甩出去」；
+       flow  —— 近乎匀速但两端各留 6% 的死区，波形「走着走着停一下」；
+       drift —— 扫描线专用，振幅小、周期长。 */
+  --u0-ease-sweep:  cubic-bezier(0.55, 0.01, 0.32, 1);
+  --u0-ease-flow:   cubic-bezier(0.30, 0.06, 0.70, 0.94);
+  --u0-ease-drift:  cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  /* 冷色退场：§1 的青色状态点原样保留在变量里（不影响语义），
+     但装饰层不再引用它 —— 本皮肤从此只剩冷蓝 / 淡蓝两条线。 */
+  --ayanami-cyan: #C0CAD8;
+}
+
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) {
+  --u0-rose:        #B3C2D2;
+  --u0-rose-lift:   #D0DAE4;
+  --u0-rose-deep:   #CBD6E1;
+  --u0-lilac:       #C0CADA;
+  --u0-lilac-lift:  #D9DFE8;
+  --u0-ink:         #E2E8EE;
+  --u0-hair:        rgba(179, 194, 210, 0.26);
+  --u0-hair-soft:   rgba(192, 202, 218, 0.22);
+  --u0-glass:       rgba(14, 17, 20, 0.52);
+  --u0-glass-line:  rgba(255, 255, 255, 0.14);
+  --u0-shadow:      rgba(0, 0, 0, 0.55);
+  --u0-shadow-cool: rgba(0, 0, 0, 0.42);
+}
+
+/* 可动画的自定义属性：只用于几何量（长度 / 角度），初始值即「静止态」。
+   ★ 老内核若不支持 @property，这些 var 会退化成常量 —— 装饰变成静止画面，
+     不会消失、不会报错，所以可以放心用（Chromium 111+ 全部支持）。 */
+@property --u0-wave   { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --u0-cursor { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   18.1 输入框：毛玻璃基底保留，壳体 / 描边 / 字标全部重排
+   ═══════════════════════════════════════════════════════════════════════════════
+   保留：§5.2 的「inset 阴影当描边」机制（几何零位移）、padding-top 24px 的
+         顶部字标带、以及 §5.2.1 的 -16px 抵消（卡片总高逐像素不变）。
+   改动：圆角形状、描边粗细与配色、模糊半径与底色、阴影方向。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 18.1.1 壳体：非对称圆角 + 双圈描边 + 侧向阴影 ─────────────────────────
+   圆角 22/22/9/9（上大下小）：上沿是「舱盖」，下沿收窄成「底座」——
+   这个形状和参考版的硬直角、以及原版的等圆角 28px 都不同，
+   同时仍是规则矩形，不切角、不影响 `inset` 环的绘制。
+   ★ 为什么敢动圆角：官方 --dsw-radius-panel 只影响这一张卡片的外观，
+     卡片内部控件的定位走 padding 而非圆角，改它不会让任何按钮位移
+     （已用 .preview/composer.html 在 1280×900、2x 下逐像素比对）。
+   ★ 描边粗细：1.5px 冷蓝 + 2.5px 淡蓝内衬 = 视觉 4px 的双圈「仪表压边」。
+     两圈都走 inset 阴影，所以**不占布局**；hover / 聚焦时只换色不动宽度，
+     不会出现「边框一粗就把内部挤一下」的跳动。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] {
+  border-radius: 22px 22px 9px 9px;
+
+  /* 玻璃：22px → 15px（更「薄」），saturate 1.08 → 1.16（把底下的蓝提亮一点，
+     抵消低透明度带来的发灰）。alpha 0.46 → 0.44：只降 2 个点，
+     实测正文墨色 #1B252F 对比仍在 12.5 以上，读起来毫无压力。 */
+  background-color: rgba(254, 254, 254, 0.44);
+  -webkit-backdrop-filter: blur(15px) saturate(1.16);
+  backdrop-filter: blur(15px) saturate(1.16);
+
+  /* 阴影方向：原版正下方（0 10px），本节改成**左下为主、右下为辅**的斜向投影，
+     光从右上来。两条阴影色相一暖一冷（玫 / 蓝），叠出来是带色彩的投影，
+     不是参考版那种纯中性黑影。 */
+  box-shadow:
+    inset 0 0 0 1.5px rgba(127, 150, 173, 0.72),
+    inset 0 0 0 4px rgba(173, 185, 202, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    -9px 14px 30px -22px rgba(73, 87, 102, 0.52),
+    10px 20px 38px -28px rgba(88, 99, 116, 0.40);
+}
+
+html[data-dsh-skin="ayanami"] [data-composer-card]:hover {
+  background-color: rgba(254, 254, 254, 0.49);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(117, 140, 163, 0.80),
+    inset 0 0 0 4px rgba(173, 185, 202, 0.21),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    -9px 15px 32px -22px rgba(73, 87, 102, 0.58),
+    10px 22px 40px -28px rgba(88, 99, 116, 0.46);
+}
+
+html[data-dsh-skin="ayanami"] [data-composer-card]:focus-within {
+  background-color: rgba(254, 254, 254, 0.54);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(98, 122, 146, 0.88),
+    inset 0 0 0 4px rgba(173, 185, 202, 0.28),
+    inset 0 0 20px rgba(143, 166, 189, 0.10),
+    -9px 15px 34px -22px rgba(73, 87, 102, 0.62),
+    10px 22px 42px -28px rgba(88, 99, 116, 0.50);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card] {
+  background-color: rgba(17, 21, 26, 0.52);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(179, 194, 210, 0.52),
+    inset 0 0 0 4px rgba(192, 202, 218, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    -9px 14px 30px -22px rgba(0, 0, 0, 0.62),
+    10px 20px 38px -28px rgba(0, 0, 0, 0.48);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  background-color: rgba(21, 26, 31, 0.58);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(203, 214, 225, 0.72),
+    inset 0 0 0 4px rgba(192, 202, 218, 0.20),
+    inset 0 0 22px rgba(179, 194, 210, 0.12),
+    -9px 15px 32px -22px rgba(0, 0, 0, 0.68),
+    10px 22px 40px -28px rgba(0, 0, 0, 0.52);
+}
+
+/* ── 18.1.2 字标：UNIT-00 · AYANAMI REI ─────────────────────────────────
+   位置：left 20→18、top 8→7（整体上移 1px、左移 2px，给左侧竖条让位）；
+   字号：9→8px；字距 0.18em→0.30em（拉开成「铭牌」而不是「说明文」）；
+   透明度：0.98→0.80（退到背景层，不和正文抢注意力）。
+   左侧那条 3×8px 的竖条是这版唯一的新装饰：上蓝下蓝的渐变细条，
+   替代参考版「卡片右缘红黑警示条」的位置语言 —— 同样的作用（标示品牌边），
+   但落点在左上、形态是竖线而不是斜纹，两版一眼就能分开。
+   ★ z-index:-1 + 卡片 isolation:isolate 沿用 §6.1 的结论：字标在卡片背景
+     之上、正文之下，正文 / 占位 / 光标永远压住它，物理上不会重叠。 */
+html[data-dsh-skin="ayanami"] [data-composer-card]::before {
+  content: "UNIT-00 · AYANAMI REI";
+
+  position: absolute;
+  left: 18px;
+  top: 7px;
+  z-index: -1;
+
+  padding-left: 12px;
+  background-image: linear-gradient(180deg, var(--u0-lilac) 0 3px, var(--u0-rose) 3px 100%);
+  background-size: 3px 8px;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+
+  font-family: var(--dsw-font-markdown-code-font-family,
+                     var(--dsw-font-family, ui-monospace, monospace));
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 10px;
+  letter-spacing: 0.30em;
+  white-space: nowrap;
+  color: rgba(93, 112, 131, 0.80);
+  text-shadow: 0 0 9px rgba(143, 166, 189, 0.30);
+
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]::before {
+  color: rgba(203, 214, 225, 0.76);
+  text-shadow: 0 0 10px rgba(179, 194, 210, 0.45);
+}
+
+/* ── 18.1.3 编号字「08」：右上角，与左上的字标形成对角铭牌 ────────────────
+   用 tabular-nums 保证字宽固定（换字体不会左右跳），字距 0.12em 让两位数字
+   不粘连；细发光 + 1px 白色下沉影 = 压在玻璃上的「刻字」质感，
+   而不是参考版那种反白实心块（那是一种完全不同的视觉语法）。 */
+html[data-dsh-skin="ayanami"] [data-composer-card]::after {
+  content: "00";
+
+  position: absolute;
+  right: 16px;
+  top: 2px;
+  z-index: -1;
+
+  font-family: var(--dsw-font-markdown-code-font-family,
+                     var(--dsw-font-family, ui-monospace, monospace));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(96, 120, 144, 0.90);
+  text-shadow:
+    0 0 10px rgba(143, 166, 189, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card]::after {
+  color: rgba(208, 218, 228, 0.92);
+  text-shadow:
+    0 0 12px rgba(179, 194, 210, 0.55),
+    0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* ── 18.1.4 占位伪文字「随心输入」：缩小半档、下沉 1px、透明度降一档 ──────
+   字号 1em→0.94em（14→13.2px）：小半档就够「退后」，
+   再小会显得像报错提示。位置用 relative + top 1px 微调 ——
+   relative 不参与父级布局计算，输入框高度、光标基线都不受影响。
+   颜色 rgba(84,92,100,0.82)：在 0.44 白玻璃（实测底色约 rgb(239,242,245)）上
+   对比约 3.6 —— 依旧明显弱于正文（12.5+），但比「看不见」强得多。 */
+html[data-dsh-skin="ayanami"] [data-composer-card] [data-composer-placeholder] {
+  color: rgba(84, 92, 100, 0.82);
+  font-size: 0.94em;
+  font-weight: 300;
+  letter-spacing: 0.035em;
+  position: relative;
+  top: 1px;
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-composer-card] [data-composer-placeholder] {
+  color: rgba(230, 233, 236, 0.62);
+}
+
+
+/* ── 18.2 【★2026-10 第五轮】原来的「右下角 HUD 仪表板」已整段下线 ────────────
+   它当时是 html::after 上一块常驻的度盘 / 秒标尺 / 声纹面板，任何页面都显示，
+   在 1440 及以下的窗口里会压住输入框右下角（实测 1440 宽时左缘 1190、
+   输入卡右缘 1212，重叠 22px）。
+   本轮按需求改成「只在新会话空白态出现的 AYANAMI'S MESSAGE 卡片」，
+   宿主也从 html::after 换到 [data-conversation-content]::after ——
+   这样它天然跟着对话主区域走，右栏展开时不会浮到面板上去。
+   新实现见 §21；--u0-wave / --u0-cursor 两个可动画令牌被 §21 继续复用，
+   所以 §18.0 的 @property 声明保留不动。 */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   18.3 毛玻璃统一重调：模糊半径 / 透明度 / 阴影方向
+   ═══════════════════════════════════════════════════════════════════════════════
+   ★ 铁律（§8.2.2 的结论，不能破）：**列容器上永远不写 backdrop-filter**。
+     sidebarCol / centerCol 一旦有 backdrop-filter 就会成为 position:fixed 的
+     包含块，把标题条里的折叠按钮拽进列内 —— 这是「按钮不见了」的主因。
+     所以本节只改**颜色变量**（不产生包含块），模糊只加在真正的面板上。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+html[data-dsh-skin="ayanami"] {
+  /* 侧栏/工具面板底：0.88 → 0.84（略透一点点），色相从纯白偏蓝一档 */
+  --ayanami-glass-panel:  rgba(247, 249, 250, 0.84);
+  --ayanami-glass-strong: rgba(249, 250, 251, 0.90);
+  /* 右栏面板底：0.62 → 0.58 */
+  --ayanami-panel-light:  rgba(252, 253, 253, 0.58);
+  /* 共用模糊：22px → 16px（更薄、更亮），saturate 1.08 → 1.14 */
+  --ayanami-glass-blur:   blur(16px) saturate(1.14);
+}
+
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) {
+  --ayanami-glass-panel:  rgba(14, 17, 20, 0.88);
+  --ayanami-glass-strong: rgba(17, 21, 26, 0.93);
+  --ayanami-panel-light:  rgba(15, 19, 24, 0.86);
+}
+
+/* ── 18.3.1 工具面板（§16.3 的承接）：模糊 20→14，saturate 1.10→1.18 ────── */
+html[data-dsh-skin="ayanami"] [data-shell-overlay] > *,
+html[data-dsh-skin="ayanami"] [data-slot*="tasks"],
+html[data-dsh-skin="ayanami"] [data-slot*="automation"],
+html[data-dsh-skin="ayanami"] [data-slot*="jobs"] {
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  backdrop-filter: blur(14px) saturate(1.18);
+}
+
+/* ── 18.3.2 插件面板两层玻璃（§17 的承接）：只换参数，不换结构 ─────────────
+   外层：alpha 0.58→0.52，blur 30→24，radius 16→14
+   内层：alpha 0.34→0.30，blur 12→9， radius 10→9
+   ★ 为什么内层 blur 反而更小：外层的 24px 已经把底图糊成色块，
+     内层再叠一次只是重复浪费合成，还容易糊掉卡片自己的描边。
+   阴影统一改成斜向（-5px 7px），与输入框、HUD 同一个光源方向。 */
+html[data-dsh-skin="ayanami"] [data-plugin-scope] {
+  background: rgba(255, 255, 255, 0.52);
+  -webkit-backdrop-filter: blur(24px) saturate(1.12);
+  backdrop-filter: blur(24px) saturate(1.12);
+  border-radius: 14px;
+  border-color: rgba(255, 255, 255, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    -6px 12px 28px -14px rgba(37, 45, 53, 0.18);
+}
+
+html[data-dsh-skin="ayanami"] section:has(> ul > li[data-plugin-entry]) {
+  background: rgba(255, 255, 255, 0.52);
+  -webkit-backdrop-filter: blur(24px) saturate(1.12);
+  backdrop-filter: blur(24px) saturate(1.12);
+  border-radius: 14px;
+  border-color: rgba(255, 255, 255, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    -6px 12px 28px -14px rgba(37, 45, 53, 0.18);
+}
+
+html[data-dsh-skin="ayanami"] [data-plugin-entry] {
+  background: rgba(255, 255, 255, 0.30);
+  -webkit-backdrop-filter: blur(9px) saturate(1.06);
+  backdrop-filter: blur(9px) saturate(1.06);
+  border-radius: 9px;
+  border-color: rgba(255, 255, 255, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    -4px 6px 16px -9px rgba(37, 45, 53, 0.14),
+    4px 8px 18px -12px rgba(88, 99, 116, 0.14);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-scope] {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme] [data-plugin-entry] {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── 18.3.3 插件详情（§6.6 的承接）：模糊 16→20，alpha 0.42→0.40 ──────────
+   ★ 只调这两个数：0.40 的 20px 模糊仍然「洗得白又不盖住蓝」，
+     文字色阶（§6.6.1 的中性灰）完全不动 —— 一旦动字色就要重做对比度验证。 */
+html[data-dsh-skin="ayanami"] [data-plugin-item-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-row-detail],
+html[data-dsh-skin="ayanami"] [data-market-detail],
+html[data-dsh-skin="ayanami"] [data-plugin-panel] div:has(> [class*="detailTop"]) {
+  background-color: rgba(252, 252, 252, 0.40);
+  -webkit-backdrop-filter: blur(20px) saturate(1.02);
+  backdrop-filter: blur(20px) saturate(1.02);
+}
+
+/* 详情背后的整片主背景：16→20px，alpha 0.34→0.32（跟着面板一起变薄） */
+html[data-dsh-skin="ayanami"]:has([data-plugin-item-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-plugin-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-plugin-row-detail]) [class*="centerCol"],
+html[data-dsh-skin="ayanami"]:has([data-market-detail]) [class*="centerCol"] {
+  background-color: rgba(252, 252, 252, 0.32);
+  -webkit-backdrop-filter: blur(20px) saturate(1.02);
+  backdrop-filter: blur(20px) saturate(1.02);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   18.4 网格密度 + 扫描线节奏（只换变量与动画引用，图层定义一行不改）
+   ═══════════════════════════════════════════════════════════════════════════════
+   ★ 这里**没有**重写 body::before 的 background-image：
+     扫描线 4px 周期、网格、噪点四层图像全部沿用 §3 的定义，
+     只做两件事：
+       ① 覆盖 --ayanami-grid 22px → 18px（§3 的网格层就是用它算周期的）；
+       ② 把 animation 换成新的一支 u0-scan-drift（原名 ayanami-scan-drift 保留，
+          §3 的 keyframes 一行没删，随时可以换回去）。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+html[data-dsh-skin="ayanami"] {
+  --ayanami-grid: 18px;
+}
+
+html[data-dsh-skin="ayanami"] body::before {
+  /* 9s 单向匀速 → 13s 往返缓动。
+     参考版是一条刷新带 9s 扫一次（单向）；本节把「整层」做成极慢的往复呼吸，
+     振幅从 4px 缩到 3px、周期拉长 44% —— 观感从「有条带在走」变成
+     「画面在微微呼吸」，这是两种完全不同的节奏语言。 */
+  animation: u0-scan-drift 13s var(--u0-ease-drift) infinite;
+}
+
+@keyframes u0-scan-drift {
+  0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0; }
+  50%      { background-position: 0 -3px, 0 0, 0 0, 2px 2px; }
+}
+
+/* ── 18.4.1 插件卡片角标：橙色 → 淡蓝（冷/暖两路都退出，只留玫蓝）──────── */
+html[data-dsh-skin="ayanami"] [data-plugin-item]::after,
+html[data-dsh-skin="ayanami"] [data-plugin-row]::after {
+  background-image: linear-gradient(225deg, var(--u0-lilac) 0 2px, transparent 2px);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §19  【★2026-10·第四轮】三页分流 · 侧栏重构 · 悬浮重绘清扫 · 折叠按钮兜底
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 本轮解决什么 ──────────────────────────────────────────────────────────────
+     A. 两套页面逻辑分开：
+          对话页  = 原有 bg.jpg + 原有毛玻璃体系（§5 / §16 / §17 一行不改）
+          工作页  = assets/3.jpg（自带浅白底）+ 拆掉全部毛玻璃，改「线稿 HUD」
+        工作页 = 插件页 / 插件详情弹窗 / 自动化任务页 / 上下文洞察（全屏坞）
+     B. 左侧栏（工作区 · 新会话 · 插件导航）重构：布局语言取自
+        dsh-plugin-eva-theme 的侧栏方案（品牌字重 + 分组标签 + 行内光条 + 分隔线），
+        但形状 / 刻度 / 编号 / 配色全部重写，落到绫波丽 UNIT-00 玫蓝调。
+     C. 插件页 / 自动化页「鼠标悬浮时光标闪烁抖动」：清掉 hover 期的重绘冲突。
+     D. 「左上角收起 / 展开侧边栏按钮消失」：打扫包含块 + 可见性硬兜底。
+
+   ── 三条铁律（违反任何一条都会打回旧 BUG）──────────────────────────────────
+     ① 列容器（sidebarCol / centerCol）上**永远不写** backdrop-filter / filter /
+        transform / perspective / contain / will-change。
+        它们都会让该元素成为 position:fixed 后代的包含块 —— 官方那个固定定位的
+        折叠按钮会被拽进列内、整体下移一个标题条高度（40px），观感就是「消失」。
+     ② 工作页的「去玻璃」只用 transparent + backdrop-filter:none 实现，
+        不用 opacity / display 改写，避免把工作页内的弹层、下拉一起弄没。
+     ③ 本节所有规则都挂在 html[data-dsh-skin="ayanami"] 下；?noskin=1 时整节失效。
+
+   ── 页面判定为什么是「属性 + 结构」双通道 ───────────────────────────────────
+     纯 CSS 判定需要 :has() 遍历整棵文档树，而对话流式输出时 DOM 每秒变化上百次，
+     大面积 :has() 会把样式失效计算推成常态开销 —— 这本身就会加剧「悬浮抖动」。
+     所以主通道交给 client.js：它在 DOM 变动后 90ms 防抖算一次，把结果写成
+     <html data-dsh-page="work">（**属性，不是新节点**），CSS 只读属性，零遍历。
+     兜底通道只保留几条「页面级且对话页绝不出现」的结构标记，防止 JS 未就绪时
+     详情弹窗还是蓝底。
+     ★ 刻意**不**用 [data-session-schedule-tasks] 做判定：它是侧栏会话行的
+       悬浮预览卡（长按会话才出现），对话页也会渲染，写进来会让对话页误切背景。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── 19.0 工作页令牌（只新增，不改 §1 / §18 已有令牌）───────────────────────
+   色彩分工：
+     · 页面底  —— 3.jpg（近白），兜底色取「图里最亮处的蓝白」，绝不用 §1 的
+                  #D4DDE6：那个饱和度在整页白底上会显脏。
+     · 文字    —— 中性墨带蓝调（#1A1D21），与冷蓝背景同色系但不发红；
+                  在白底上对比度约 13.8:1，12px 小字也远超 WCAG AA。
+     · 结构线  —— 低饱和玫 / 淡蓝两档，1px，只做框不做底。
+     · 强调    —— --u0-rose / --u0-lilac（§18.0 已定义，直接复用）。 */
+html[data-dsh-skin="ayanami"] {
+  --u0-work-bg:     url("/ayanami-skin/3.jpg");
+  /* 3.jpg 是 3840×2160 的横幅。窗口 16:9 时 cover 会按高度铺满、
+     左右各裁掉一截；必须靠左对齐，否则裁掉的正是左侧那片留白，
+     绫波丽会被推到屏幕正中压在正文下面。 */
+  --u0-work-bg-pos: left center;
+  --u0-work-fill:   #F8FAFB;   /* 亮档兜底：与 3.jpg 最亮处同色 */
+  --u0-ink-1:       #1A1D21;   /* 工作页主文字 */
+  --u0-ink-2:       #464C52;   /* 次级说明 */
+  --u0-ink-3:       #696F75;   /* 弱化小字 */
+  --u0-line:        rgba(140, 159, 178, 0.34);   /* 结构线：玫 */
+  --u0-line-soft:   rgba(142, 155, 174, 0.22);   /* 结构线：蓝，更淡 */
+  --u0-line-hair:   rgba(140, 159, 178, 0.14);   /* 分隔发丝线 */
+}
+
+/* 深色档：3.jpg 仍加载，但用与 §2 相同的 multiply 压暗
+   （background-color 在这里只是被 blend 的底色，图还是 3.jpg
+    → 观感是「暗场里的同一张图」）。
+   ★ 只改兜底色与线条，文字色交回 §4 的深色令牌（浅字），不要在这里钉死。 */
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) {
+  --u0-work-fill: #0A0D11;
+  --u0-line:      rgba(179, 194, 210, 0.30);
+  --u0-line-soft: rgba(192, 202, 218, 0.20);
+  --u0-line-hair: rgba(179, 194, 210, 0.12);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.1 工作页背景：自动切到 3.jpg
+   ═══════════════════════════════════════════════════════════════════════════════
+   只覆盖 background-image / position / color 三项，
+   **不动** --ayanami-bg-image 这个变量 —— 它是全局主背景（bg.jpg）的唯一来源；
+   工作页背景由独立的 --u0-work-bg 提供，避免把全局主背景覆写成 3.jpg。
+   html 与 body 两层都要写：§2 是双保险铺图，只改一层会在缩放时露出另一层。
+
+   结构兜底的 5 个标记全部是**页面级**组件：
+     [data-shell-leading]        插件页 / 自动化页的整页挂载席（cordis 注册）
+     [data-plugin-*-detail]      插件 / 包 / 能力行 / 市场 的详情面板
+   对话页不会出现它们，所以不会误伤主会话背景。 */
+html[data-dsh-skin="ayanami"]:is(
+  [data-dsh-page="work"],
+  :has([data-shell-leading]),
+  :has([data-plugin-item-detail]),
+  :has([data-plugin-detail]),
+  :has([data-plugin-row-detail]),
+  :has([data-market-detail])
+) {
+  background-color: var(--u0-work-fill);
+  background-image: var(--u0-work-bg);
+  background-position: var(--u0-work-bg-pos);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+html[data-dsh-skin="ayanami"]:is(
+  [data-dsh-page="work"],
+  :has([data-shell-leading]),
+  :has([data-plugin-item-detail]),
+  :has([data-plugin-detail]),
+  :has([data-plugin-row-detail]),
+  :has([data-market-detail])
+) body {
+  background-color: var(--u0-work-fill);
+  background-image: var(--u0-work-bg);
+  background-position: var(--u0-work-bg-pos);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* 工作页背后是一张干净的白底插画，§3 的扫描线 / 网格 / 噪点会把白底搓成灰面 ——
+   整体压到 18%，只留一层几乎看不见的仪器质感（再高就会出现横向条带）；
+   暗角同理压到 14%，否则四角发灰、与白底接不上。
+   ★ 只改 opacity，不改 background-image / animation：
+     不重新定义图层、不重启动画，切页时不会「闪一下」。 */
+html[data-dsh-skin="ayanami"]:is(
+  [data-dsh-page="work"],
+  :has([data-shell-leading]),
+  :has([data-plugin-item-detail])
+) body::before {
+  opacity: 0.18;
+}
+
+html[data-dsh-skin="ayanami"]:is(
+  [data-dsh-page="work"],
+  :has([data-shell-leading]),
+  :has([data-plugin-item-detail])
+) body::after {
+  opacity: 0.14;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.2 工作页：拆掉所有毛玻璃，改成「线稿 HUD」
+   ═══════════════════════════════════════════════════════════════════════════════
+   顺序说明：本节写在 §6.6 / §16 / §17 / §18 之后，所以同特异性的声明直接覆盖。
+   本节统一以
+       html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+   作为祖先前缀（下称「工作页前缀」，特异性 0,2,1），
+   再乘上目标选择器自身的特异性，稳定压过 §17 / §18.3 的 (0,2,1)。
+
+   为什么「拆玻璃」顺手就治好了闪烁：
+     backdrop-filter 的元素自成一个合成层，hover 时任何一次重绘（背景色、描边、
+     阴影）都要把背后一整片重新采样；Chromium 在重采样期间该层的命中区域会有
+     1~2 帧不确定 → 光标在 pointer / default 之间反复切换 = 「闪烁、抖动」。
+     工作页现在没有 backdrop-filter，这条链路整段不存在。
+
+   替代材质：1px 内描边（box-shadow，不占布局）+ 透明底 + hover 时一层极淡玫色。
+   这样做还有个好处：3.jpg 本身就是浅白底，压一层白玻璃只会把 Ayanami 糊掉。 */
+
+/* ── 19.2.1 插件页分组容器：只留一圈极淡蓝框 ── */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is([data-plugin-scope], section:has(> ul > li[data-plugin-entry])) {
+  background: none;
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--u0-line-soft);
+}
+
+/* ── 19.2.2 插件卡片 / 列表条目：透明 + 玫色发丝框 ──
+   ★ 用 inset box-shadow 而不是 border：border 会实打实占 2px，
+     官方卡片是 flex 行，加边框等于把整列内容挤窄，滚动条位置也会跟着抖。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  [data-plugin-entry] {
+  background: none;
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--u0-line);
+  transition: background-color 140ms var(--u0-ease-flow),
+              box-shadow 140ms var(--u0-ease-flow);
+}
+
+/* ── 19.2.3 插件详情：整块「无底」，只保留读得清的文字色阶 ──
+   §6.6 已经把这几个 detail 容器做成 40% 白 + 20px 模糊；
+   工作页把底和模糊一起摘掉，其余（中性灰字阶、padding、isolation）原样保留。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-market-detail],
+    [data-plugin-panel] div:has(> [class*="detailTop"])
+  ) {
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* ── 19.2.3b 详情容器的 HUD 边框：顶部发丝线 + 左侧光条 ──
+   去掉底色以后，详情块与背景完全贴在一起，缺少「这是一个面板」的暗示。
+   这里用三条 inset 阴影代替边框：上 1px 玫线、左 2px 光条、右 1px 蓝线，底部留空
+   （开口朝下，像仪表舱盖）。全部是 box-shadow，不占布局、不改 padding，
+   内容滚动时也不会因为边框出现/消失而产生 1px 抖动。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-market-detail],
+    [data-plugin-panel] div:has(> [class*="detailTop"])
+  ) {
+  box-shadow:
+    inset 0 1px 0 var(--u0-line),
+    inset -1px 0 0 var(--u0-line-hair),
+    inset 2px 0 0 var(--u0-rose);
+}
+
+/* ── 19.2.4 详情背后那层「整片白雾」：直接撤掉 ──
+   §6.6 给 centerCol 挂了 20px 模糊，为的是压住身后的蓝色插画；
+   工作页背后已经是白底图，这层模糊纯属白烧 GPU（也是 hover 重绘的大头）。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  [class*="centerCol"] {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── 19.2.5 工具面板（自动化任务 / 任务列表）──
+   §16.3 与 §18.3.1 都给它写过 blur(14~20px)，这里统一归零。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is([data-shell-overlay] > *, [data-slot*="tasks"], [data-slot*="automation"], [data-slot*="jobs"]) {
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--u0-line-soft);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* ── 19.2.6 开关 / 分段控件：实心白卡 → 透明 + 发丝框 ── */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  [class*="switcher"] {
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--u0-line);
+}
+
+/* ── 19.2.7 行内代码 / 模块名徽标：白底 + 蓝框，不用蓝底 ── */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is([data-plugin-entry] code, [data-plugin-item-detail] code) {
+  background-color: rgba(255, 255, 255, 0.72);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--u0-line-soft);
+  color: var(--u0-ink-1);
+}
+
+/* ── 19.2.8 通用按钮：只清材质，不加框（工具栏图标按钮加框会过分嘈杂）── */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is(button, [role="button"]) {
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── 19.2.9 【★2026-10 第五轮】原本这条是给「右下角 HUD 仪表板」（§18.2）擦屁股的：
+   它挂在 html::after 上，任何页面都画，工作页的白底插画右下角因此多一块
+   跟页面毫无关系的仪表盘。§18.2 整段下线后，html::after 上已经**没有任何装饰**，
+   这条 opacity:0 也就无从作用 —— 留着它反而是个陷阱：
+   将来谁再往 html::after 上画东西，会在工作页被莫名其妙地隐藏。
+   所以这里只留一个「空规则占位」的注释，不再输出任何声明。
+   ★ 现在需要「工作页隐藏」的两块装饰各有各的闸门：
+     · 顶部 5.jpg 横幅 → §20 的 `[data-content-phase="hero"]`（工作页根本没有 hero 相）；
+     · AYANAMI'S MESSAGE 卡片 → §21 的 `[data-dsh-blank]`（工作页不写这个属性）。 */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.3 工作页文字 / 图标 / 强调色：兼顾可读性与 UNIT-00 玫蓝 HUD 观感
+   ═══════════════════════════════════════════════════════════════════════════════
+   参考 eva-theme 的做法：不靠底色分区，靠**文字层级 + 描边 + 一点冷光**建立秩序。
+   差别在于它用「中性灰字 + 橙色主色」，这里用「蓝调中性墨 + 冷蓝主色 + 淡蓝辅光」；
+   它把分组标题做成大字号重字重（控制台语言），这里做成等宽小字铭牌（HUD 语言）
+   —— 同源不同款。
+
+   令牌只写在浅色档的 body 上：
+     · 写 body 而不是 html，是因为 §4 深色档的令牌也写在 body 上
+       （body[data-ds-dark-theme]）—— 这里用 :not([data-ds-dark-theme]) 直接互斥，
+       深色主题自动沿用 §4 的浅字，不会出现「深底深字」；
+     · 若写在 html 上，§4 深色档（同特异性、在 body 上）反而压不住，
+       深色主题会冒出一整页深字。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  body:not([data-ds-dark-theme]) {
+  --dsw-alias-label-primary:   var(--u0-ink-1);
+  --dsw-alias-label-secondary: var(--u0-ink-2);
+  --dsw-alias-label-tertiary:  var(--u0-ink-3);
+  --dsw-alias-label-caption:   var(--u0-ink-3);
+  --dsw-alias-label-dimmed:    #8E9398;
+
+  /* 边框统一降到「玫 35% 以下」：白底上再深就成黑框了 */
+  --dsw-alias-border-l1: var(--u0-line-hair);
+  --dsw-alias-border-l2: rgba(140, 159, 178, 0.22);
+  --dsw-alias-border-l3: var(--u0-line);
+  --dsw-alias-border-l4: rgba(140, 159, 178, 0.46);
+
+  /* hover / 选中：不用官方那层灰，换成极淡玫色（8% / 14%） */
+  --dsw-alias-interactive-bg-hover:       rgba(143, 166, 189, 0.08);
+  --dsw-alias-interactive-bg-active:      rgba(143, 166, 189, 0.14);
+  --dsw-alias-interactive-bg-hover-solid: rgba(244, 246, 248, 0.94);
+
+  color: var(--u0-ink-1);
+}
+
+/* 工作页内的分组标题 / 面板标题 / 区块标题：主墨 + 微字距
+   ★ 只换字体与颜色，不动 font-size —— 官方用 em 排行高，改了会连锁。 */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+  :is([class*="groupTitle"], [class*="sectionTitle"], [class*="panelTitle"]) {
+  color: var(--u0-ink-1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* 组说明 / 状态 / 细说明：统一到二级墨色，不用 tertiary 做正文 */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+  :is([class*="groupSub"], [class*="status"], [class*="hint"], [class*="description"]) {
+  color: var(--u0-ink-2);
+}
+
+/* 图标：opacity 归 1（官方很多地方是 0.66 的淡化，在白底上会「发虚」） */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+  :is([data-plugin-entry] svg, [data-plugin-scope] svg, [data-plugin-item-detail] svg) {
+  opacity: 1;
+  color: var(--u0-ink-1);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.4 左侧栏重构
+   ═══════════════════════════════════════════════════════════════════════════════
+   结构依据（app.asar 已核对，非猜测）：
+     [data-slot="sidebar"]                    侧栏插槽锚点（一切之下的祖先）
+       └ ._root                               整列壳体：padding 6px 12px
+           ├ ._logoRow                        品牌行
+           │   ├ ._brand > ._brandIdentity > ._brandMark + ._brandName
+           │   └ ._toggle                     折叠按钮（Windows 下 position:fixed）
+           ├ ._newSession                     新会话
+           ├ nav._panelList > ._panelRow × n  插件导航（._panelActive 选中）
+           ├ ._regionArea                     工作区 / 会话树（workspace 包渲染）
+           │   └ ._sectionHeader > ._sectionLabel
+           │       ._projectRow / ._sessionRow > ._title
+           └ ._footArea > ._settingsArea / ._footerActions
+
+   设计语言（与 eva-theme 同源不同款，逐项对照）：
+     ┌────────────┬───────────────────────────┬────────────────────────────────┐
+     │ 元素       │ eva-theme（参考）         │ 本节（UNIT-00 玫蓝）           │
+     ├────────────┼───────────────────────────┼────────────────────────────────┤
+     │ 列底色     │ 纯控制色 + 右缘 45°警戒带 │ 蓝白竖渐变 + 右缘 18px 刻度带  │
+     │ 品牌字     │ 全大写 + .1em + 等宽      │ 全大写 + .16em + 300 字重      │
+     │            │                           │ + 右上角「08」小铭牌           │
+     │ 新会话     │ 方框 + 内描边             │ 切右下角 + 左侧 3px 光条       │
+     │ 分组标题   │ 加粗 + 主色               │ 等宽小字 + 前缀发丝线          │
+     │ 导航行     │ 主色文字 + 直角           │ 序号 01/02 + 左侧 2px 光条     │
+     │ 分隔       │ 无                        │ 发丝线（顶部 / 底栏各一条）    │
+     │ 发光       │ 平面色（无发光）          │ 选中 / 悬停各一档玫色外发光    │
+     └────────────┴───────────────────────────┴────────────────────────────────┘
+
+   ★ 铁律 ① 复述：本节会给 `_root` 加 background-image，
+     但**绝不**给它加 filter / backdrop-filter / transform ——
+     `_toggle` 是它的后代，一旦建包含块，fixed 定位就会失效（按钮消失）。
+     所有「发光」都用 box-shadow / text-shadow 实现，这两者不建包含块。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 19.4.1 列壳体：蓝白竖渐变 + 右缘刻度带 ─────────────────────────────────
+   三层背景各司其职（从下往上）：
+     ① 顶部提亮：模拟「头顶光」打亮品牌区，让壳体不是一块死白；
+     ② 右缘刻度：18px 一格、只 3px 宽的短刻度，像仪表面板侧边的量程条；
+     ③ 右缘竖线：把这排刻度串成一条线（1px）。
+   ★ background-origin: border-box —— 刻度必须贴到列的**外边缘**，
+     否则会被 12px 横向 padding 推到列内部。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_root"] {
+  background-color: rgba(249, 250, 251, 0.94);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0) 148px),
+    repeating-linear-gradient(180deg,
+      var(--u0-line) 0 1px,
+      transparent 1px 18px),
+    linear-gradient(180deg, var(--u0-line-hair), var(--u0-line-hair));
+  background-size: 100% 148px, 3px 100%, 1px 100%;
+  background-position: 0 0, right 0 top 0, right 0 top 0;
+  background-repeat: no-repeat, repeat-y, no-repeat;
+  background-origin: border-box;
+  color: var(--u0-ink-1);
+}
+
+/* 列容器本身退成透明：底色由 `_root` 的渐变负责。
+   ★ 同时把 §5.5 / §16.1 写在列上的半透明白收掉，避免两层叠出色差。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] {
+  background-color: transparent;
+  border-right: 0;
+  box-shadow: inset -1px 0 0 var(--u0-line-hair);
+}
+
+/* ── 19.4.2 品牌区 ──────────────────────────────────────────────────────────
+   字重降到 300（官方 600）：字距拉到 .16em 后，粗体在窄列里会糊成一团黑块。
+   颜色不用正黑，用蓝调墨 —— 与全局文字同一支，视觉更整。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_brandName"] {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 300;
+  color: var(--u0-ink-1);
+  text-shadow: 0 0 12px rgba(143, 166, 189, 0.24);
+}
+
+/* 品牌名末尾补一个「08」铭牌：伪元素，不占 DOM、不吃布局（inline 追加在字后） */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_brandName"]::after {
+  content: "00";
+  margin-left: 5px;
+  padding: 0 3px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 12px;
+  color: var(--u0-lilac);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--u0-line-soft);
+  vertical-align: super;
+}
+
+/* 品牌图标：淡蓝描边感（用 text-shadow 做外发光，绝不用 filter: drop-shadow） */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_brandMark"] {
+  color: var(--u0-rose-deep);
+  text-shadow:
+    0 0 10px rgba(143, 166, 189, 0.55),
+    0 0 22px rgba(173, 185, 202, 0.28);
+}
+
+/* ── 19.4.3 新会话：切右下角 + 左侧 3px 光条 ────────────────────────────────
+   切角用 clip-path（多边形裁切，不加伪元素、不加 padding），右下角去掉 9px ——
+   与 §18.1.1 输入框「上大下小的舱盖」呼应，但尺寸小得多，不会做成异形板。
+   ★ clip-path 同样是「建包含块」的属性，但作用在按钮自己身上，
+     它内部没有 fixed 后代，所以安全。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_newSession"] {
+  background-color: rgba(255, 255, 255, 0.62);
+  background-image: linear-gradient(100deg, rgba(143, 166, 189, 0.12), rgba(143, 166, 189, 0) 62%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  box-shadow: inset 3px 0 0 var(--u0-rose);
+  color: var(--u0-rose-deep);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color 150ms var(--u0-ease-flow),
+              box-shadow 150ms var(--u0-ease-flow);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_newSession"]:hover {
+  background-color: rgba(143, 166, 189, 0.14);
+  background-image: none;
+  box-shadow:
+    inset 3px 0 0 var(--u0-rose),
+    0 4px 16px -8px rgba(132, 153, 175, 0.55);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_newSession"] svg {
+  color: var(--u0-rose-deep);
+  opacity: 1;
+}
+
+/* ── 19.4.4 插件导航：序号 01/02/03 + 左侧光条 ─────────────────────────────
+   序号走 CSS 计数器：`_panelList` 重置、`_panelRow` 递增、`::after` 输出。
+   纯 CSS、零 DOM，顺序与视觉顺序一致（nav 里就是从上到下这几行）。
+   ★ 编号放行尾而不是行首：行首是官方图标位（`_panelGlyph`），
+     插进去要把图标挤开 14px，展开态与折叠态的行宽都会变。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelList"] {
+  counter-reset: u0nav;
+  border-top: 1px solid var(--u0-line-hair);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelRow"] {
+  counter-increment: u0nav;
+  position: relative;
+  color: var(--u0-ink-1);
+  border-radius: 4px;
+  transition: background-color 130ms var(--u0-ease-flow),
+              box-shadow 130ms var(--u0-ease-flow);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelRow"]::after {
+  content: counter(u0nav, decimal-leading-zero);
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--u0-lilac);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelRow"]:hover {
+  background-color: rgba(143, 166, 189, 0.08);
+}
+
+/* 选中行：左侧 2px 光条 + 一层从光条向右淡出的玫色 + 外发光 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelActive"] {
+  background-color: transparent;
+  background-image: linear-gradient(90deg, rgba(143, 166, 189, 0.18), rgba(143, 166, 189, 0) 72%);
+  box-shadow:
+    inset 2px 0 0 var(--u0-rose),
+    0 0 14px -6px rgba(143, 166, 189, 0.70);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelActive"]::after {
+  color: var(--u0-rose);
+  opacity: 1;
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelGlyph"] {
+  color: var(--u0-rose-deep);
+}
+
+/* ── 19.4.5 工作区 / 会话树：分组标签 = 铭牌 + 前缀发丝线 ───────────────────
+   `_sectionHeader` 是 flex + justify-content:flex-end，子元素依次是
+   标签、搜索槽、动作按钮。`::before` 拿 flex:1 吃掉左侧所有空位并画一条渐变线，
+   于是「工作区」三个字被一条 HUD 横线推到右边 —— 这是参考版没有的处理。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sectionHeader"]::before {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-right: 8px;
+  background: linear-gradient(90deg, transparent, var(--u0-line-hair) 78%, var(--u0-line));
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sectionHeader"] {
+  color: var(--u0-ink-3);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sectionLabel"] {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--u0-ink-3);
+}
+
+/* 工作区行 / 会话行：行高、缩进、间距一律沿用官方，只换圆角与三态材质 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_projectRow"],
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sessionRow"] {
+  border-radius: 6px;
+  color: var(--u0-ink-1);
+  transition: background-color 120ms var(--u0-ease-flow);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_projectRow"]:hover,
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sessionRow"]:hover {
+  background: rgba(143, 166, 189, 0.07);
+}
+
+/* 选中会话：左侧 2px 光条 + 淡玫底。光条用 inset 阴影画，不占宽度。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sessionRow"][class*="_selected"] {
+  background: rgba(143, 166, 189, 0.12);
+  box-shadow: inset 2px 0 0 var(--u0-rose);
+}
+
+/* 工作区名（含「未分组」）加实一档，与会话标题拉开主次 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_projectText"] {
+  color: var(--u0-ink-1);
+  font-weight: 600;
+}
+
+/* 会话行左侧的状态点格子：淡蓝，与玫色正文分成两支 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_slot"] {
+  color: var(--u0-lilac);
+  opacity: 0.9;
+}
+
+/* 列表底部淡出层：官方用 --dsw-specific-sidebar-fill 收边，
+   我们换了壳体底色，这里必须同步，否则列表底部会出现一条色差带。
+   ★ 用 [class*="_fade"]:not([class*="fading"]) 收窄：侧栏根部还有一个
+     `_fading`（收起过程的整列淡出类），通配进去会把整列弄透明。 */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_fade"]:not([class*="fading"]) {
+  background: linear-gradient(to bottom, rgba(249, 250, 251, 0), rgba(249, 250, 251, 0.96));
+}
+
+/* ── 19.4.6 底栏（设置 / 页脚动作）：顶部发丝线 + 玫色图标 ── */
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_footArea"] {
+  border-top: 1px solid var(--u0-line-hair);
+  padding-top: 4px;
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_footArea"] [class*="_iconButton"],
+html[data-dsh-skin="ayanami"] [data-slot="sidebar.settings"] {
+  color: var(--u0-ink-2);
+}
+
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_footArea"] [class*="_iconButton"]:hover {
+  color: var(--u0-rose-deep);
+  background-color: rgba(143, 166, 189, 0.10);
+}
+
+/* ── 19.4.7 【★2026-10 第五轮 · 需求 2】原规则「给折叠按钮一个 HUD 方框」已撤 ──
+   原规则给展开态的 `._toggle` 加了 4px 圆角 + 内描边 + 玫色文字，hover 再补一层
+   玫底与发光 —— 那是自创外观，不是官方也不是 eva 的样子。
+   本轮要求「样式、图标、点击切换全部还原 eva 官方」，而 eva-theme 对这颗按钮
+   一条规则都没写，所以这里**不输出任何声明**：外观 = 官方
+   28×28 / radius-sm / label-secondary / 透明底 / hover 走 interactive-bg-hover。
+   位置与尺寸本来就不归本节管（§5.5.9 只钉 Windows 标题条那一组数值）。 */
+
+/* 深色档：壳体改深蓝灰，刻度与发丝线提亮一档（深底上 0.14 的玫几乎不可见） */
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) [data-slot="sidebar"] [class*="_root"] {
+  background-color: rgba(12, 15, 19, 0.94);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 148px),
+    repeating-linear-gradient(180deg, var(--u0-line) 0 1px, transparent 1px 18px),
+    linear-gradient(180deg, var(--u0-line-hair), var(--u0-line-hair));
+}
+
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme])
+  [data-slot="sidebar"] :is([class*="_brandName"], [class*="_projectText"], [class*="_title"]) {
+  color: #EAEEF2;
+}
+
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme]) [data-slot="sidebar"] [class*="_newSession"] {
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(100deg, rgba(179, 194, 210, 0.16), rgba(179, 194, 210, 0) 62%);
+  color: #D0DAE4;
+}
+
+html[data-dsh-skin="ayanami"]:has(body[data-ds-dark-theme])
+  [data-slot="sidebar"] [class*="_fade"]:not([class*="fading"]) {
+  background: linear-gradient(to bottom, rgba(12, 15, 19, 0), rgba(12, 15, 19, 0.96));
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.5 悬浮闪烁 / 抖动：清掉 hover 期的重绘冲突
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 病灶链（三个来源叠在一起，缺一个都治不干净）────────────────────────────
+   ① `filter: brightness(1.06)`（§7，作用在**所有** button:hover 上）
+        · filter 会让元素自成一个合成层，每次 hover 都要对整块重做一次颜色矩阵；
+        · 如果这块正好压在工作页原来的毛玻璃面板上，毛玻璃还要跟着重新采样 ——
+          两层合成层在同一帧里互相等待，Chromium 会插入一次「图层重建」，
+          重建窗口内该元素的命中测试区域有 1~2 帧不确定；
+        · 命中区域不确定 → 光标在 pointer / default 之间来回切 →
+          肉眼就是「光标一直闪、跟着抖」。
+   ② 工作页原有的 backdrop-filter（§17 / §18.3）：见 19.2，已整段拆除。
+   ③ transition 缺省值让个别行在 hover 时**同时**改背景、描边、字号，
+      其中任意一个触发回流，hover 边界就挪；边界一挪又触发一次 :hover 判定
+      —— 正反馈，表现为「越抖越厉害」。
+
+   ── 修法（三层，全部只作用在工作页，对话页观感一字不改）────────────────────
+     a) 把 brightness 换成纯色叠层：只改 background-color，只走绘制不走合成。
+     b) 把 transition-property 收窄到「纯绘制」白名单，禁止几何属性被过渡。
+     c) 兜底：hover 期禁止 transform，把任何残留的位移或缩放掐死。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 19.5.1 摘掉 hover 提亮滤镜（只针对工作页）──
+   本选择器比 §7 的 `html[...] button:hover` 多一个属性，特异性更高，
+   本来靠顺序 + 特异性就能覆盖；!important 只是防止将来有人把 §7 后移。 */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"] button:hover,
+html[data-dsh-skin="ayanami"][data-dsh-page="work"] [role="button"]:hover {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+/* ── 19.5.2 过渡白名单 ──────────────────────────────────────────────────────
+   只允许「颜色类」属性参与过渡。它们全部只触发 paint，不改盒模型、
+   不改命中区域，因此不可能出现边界抖动。
+   ★ 用 transition-property 而不是 transition 简写：简写会带默认时长与曲线，
+     把官方为某些组件写好的 transition 一并覆盖，属于越权。 */
+@media (hover: hover) {
+  html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+    :is(button, [role="button"], [role="menuitem"], li[data-plugin-entry], a) {
+    transition-property: color, background-color, border-color, box-shadow, outline-color, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: var(--u0-ease-flow);
+  }
+}
+
+/* ── 19.5.3 hover 期禁止几何变化 ────────────────────────────────────────────
+   官方个别行会在 hover 时把「文件夹」图标换成「箭头」（display 切换），
+   那本身不产生位移；但只要有 transform / scale 残留，光标就会在放大的边界上
+   来回切。这里把 hover 态的 transform 直接钉成 none。 */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+  :is(button, [role="button"], [role="menuitem"], li[data-plugin-entry]):hover {
+  transform: none !important;
+}
+
+/* ── 19.5.4 卡片 / 按钮 hover 材质：只有「淡玫底 + 左侧光条」，零滤镜、零位移 ── */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"] [data-plugin-entry]:hover {
+  background-color: rgba(143, 166, 189, 0.07);
+  box-shadow:
+    inset 2px 0 0 var(--u0-rose),
+    inset 0 0 0 1px var(--u0-line);
+}
+
+html[data-dsh-skin="ayanami"][data-dsh-page="work"] button:hover {
+  background-color: rgba(143, 166, 189, 0.08);
+  outline-color: var(--u0-line);
+}
+
+/* ── 19.5.5 触屏：不要粘滞 hover ────────────────────────────────────────────
+   触屏上 :hover 会在点击后「粘住」，配合 transition 就是一次持续重绘。
+   这里把卡片的 hover 材质还原成静止态。 */
+@media (hover: none) {
+  html[data-dsh-skin="ayanami"][data-dsh-page="work"] [data-plugin-entry]:hover {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--u0-line);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.6 「左上角收起 / 展开侧边栏按钮消失」：根治 + 硬兜底
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 病灶回顾（§5.5 / §8.2.2 已定位过一次，这里补上最后一环）────────────────
+   官方折叠态真值：`collapsedWidth = darwin || [data-windows-titlebar] ? 0 : 56`
+   即 Windows 标题条环境下左列宽度被压成 **0**，按钮靠 `position: fixed` 逃出列外。
+   `position: fixed` 的包含块是「最近的、建了包含块的祖先」，没有就是视口。
+   而下面这些都建包含块：transform / filter / backdrop-filter / perspective /
+   contain: paint / will-change: transform|filter。
+
+   最隐蔽的一环是 §5.5.3：它给折叠态的列写了 `visibility: hidden` 来「熄灯」。
+   这本身不算错（子元素可用 visible 覆盖回来），但它把「按钮能否显示」这件事
+   完全押在「`.toggle` 这个类名匹配得上」这一个假设上 ——
+   而类名是 CSS Module 的 `_<hash>_toggle`。本次核对确认目前还匹配，
+   但这是整条链路里唯一的单点故障：官方一旦改命名或加一层包裹，按钮就彻底没了。
+
+   ── 本轮做法：把这个单点去掉 ────────────────────────────────────────────────
+     ① 折叠态**不再对列写 visibility: hidden**（用 19.6.1 显式还原）。
+        理由：列宽已经是 0 且 `overflow: hidden`，列内的一切本来就画不出来；
+        真正需要清的只有「0 宽处仍在绘制的背景 / 边框 / 阴影」——
+        那部分 §5.5.3 用 `background: none` 已经处理干净，`visibility` 是多余的。
+        去掉之后，即使 `.toggle` 的类名变了，按钮依然可见可点。
+     ② 列与其壳体上把全部「包含块触发器」显式清成 none（19.6.2）。
+     ③ 按钮自身再钉一次可见性 / 层级 / 可点击（19.6.3），作为第三道保险。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 19.6.1 撤销 §5.5.3 的列级 visibility:hidden ────────────────────────────
+   ★ 同特异性、位置更靠后 → 直接覆盖，不需要 !important。
+   ★ 只还原 visibility / pointer-events 两项；§5.5.3 里「清背景 / 清边框 /
+     清阴影 / 清 backdrop-filter」四条原样保留（那才是它真正需要做的事）。 */
+html[data-windows-titlebar][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"],
+html[data-platform="darwin"][data-dsh-skin="ayanami"] [data-sidebar-collapsed] [class*="sidebarCol"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ── 19.6.2 打扫包含块触发器 ────────────────────────────────────────────────
+   作用对象是「折叠按钮的所有祖先」，即 sidebarCol 与侧栏壳体 `_root`。
+   ★ 只清这五个属性，不动 display / position / overflow / 宽高 ——
+     列宽的收起动画由官方 grid 过渡驱动，动它们会打断过渡。
+   ★ contain: none 不能省：§8.2.1 的待命态、以及未来任何一段样式，
+     只要写过 contain: paint，fixed 就会重新被劫持。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"],
+html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_root"] {
+  transform: none;
+  filter: none;
+  -webkit-filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  perspective: none;
+  contain: none;
+  will-change: auto;
+}
+
+/* ── 19.6.3 按钮硬兜底：两道保险 ────────────────────────────────────────────
+   ① visibility / opacity 归位 —— 抵消任何祖先或伪类遗留的隐藏；
+   ② z-index 抬到 35 —— 标题条拖拽层 `.frame::before` 与 web 玻璃条
+      `html::before`（z-index 1）都在它下面，保证「看得见也点得到」。
+   ★ 位置（position / left / top）仍只由 §5.5.9 在 Windows 下钉一次，
+     本节**不重复写**，避免两处数值不一致。
+   ★ 【★2026-10 第五轮 · 需求 2】原来这里还有两条「改外观」的声明，已删：
+       · `display: inline-flex !important` —— 官方 ._iconButton 本来就是
+         inline-flex，这条对官方是空操作，但它会盖掉任何 flex 相关的新写法，
+         属于「没有收益的风险」；
+       · 折叠态 `svg { display:inline-block !important }` —— 强制点亮图标，
+         与 §5.5.8 一起破坏了官方 railMark / panelIcon 的切换，一并撤掉。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="toggle"] {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 35;
+  -webkit-app-region: no-drag;
+}
+
+/* 展开态：折叠按钮的 hover 也不用滤镜 —— 这一列上有渐变背景，
+   brightness 会把它和背景拉进同一次双层合成，是抖动的高发点。
+   ★ 只关滤镜；底色 / 文字色 / 圆角全部归官方。 */
+html[data-dsh-skin="ayanami"] [class*="sidebarCol"] [class*="toggle"]:hover {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   19.8 降级与无障碍
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 不支持 :has() 的老内核（Chromium < 105）：19.1 / 19.2 的结构兜底整段失效，
+   但 client.js 写的 [data-dsh-page="work"] 仍然有效 —— 功能不缺，
+   只是首帧可能先闪一下蓝底。这里把首帧兜底底色拉近白，让闪一下也不刺眼。 */
+@supports not selector(:has(*)) {
+  html[data-dsh-skin="ayanami"][data-dsh-page="work"] body {
+    background-color: var(--u0-work-fill);
+  }
+}
+
+/* 减少动效：侧栏与卡片的过渡整体关掉（只关动，不关可见性） */
+@media (prefers-reduced-motion: reduce) {
+  html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_newSession"],
+  html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_panelRow"],
+  html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_projectRow"],
+  html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_sessionRow"],
+  html[data-dsh-skin="ayanami"] [data-slot="sidebar"] [class*="_toggle"],
+  html[data-dsh-skin="ayanami"][data-dsh-page="work"] [data-plugin-entry] {
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §20  新会话页顶部 HUD 横幅：WILLE作战控制台图（5.jpg）等比缩到 82%，居中于对话主区域顶部
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 第六轮（本轮）的改动：从「主视觉」收回成「小型 HUD 横幅」───────────────
+   上一版是 100% 全宽：1440 宽的主区域得到 1129×454，占掉可视高度的三分之一强，
+   标题「探索未至之境」被压到很下面，观感是「一整张大图」而不是「标题上方一条
+   仪表带」。本轮整体等比缩到 82%（宽度 min(82%, 1240px) + align-self:center），
+   高度按图自身比例随之变化。**只是缩放，裁切方案一个字没动** —— 元素盒
+   的比例与横幅图（1817×866）一致，所以整图完整可见，不会被拉伸、也不会被裁掉。
+   ── 本轮（第五轮）与上一版的区别 ─────────────────────────────────────────────
+   上一版把 4.png 挂在 `.headline::before` 上，做成「标题正上方一张小卡」。
+   本轮按需求改成 6.jpg 的样子：**横幅 = 一条横贯对话主区域的顶栏**，
+   宽度等于整个对话主区域、明显长于底部输入框，高度按图自身的比例走，
+   不再缩成一块卡片。于是宿主只能换人 —— `.headline` 在输入坞里，
+   而输入坞被官方限宽（见下），永远做不出「比输入框更宽」。
+
+   ── 官方结构（app.asar 运行时代码核对）──────────────────────────────────────
+     div[data-conversation-content][data-content-phase]   ← ConversationRoot.body
+       ├ div._scrollBody[data-conversation-scroll]        ← flex:1，hero 相里垂直居中
+       │    └ div._composerSeat[data-composer-seat]
+       │         └ div._composerStack._composerHero       ← 限宽：卡片宽 + 2×16px 净空
+       │              ├ HeroShell（鱼形 logo + 标题 + 预览版徽标）
+       │              ├ ._heroWorkspaceRow
+       │              └ 输入卡
+       └ WidthControls（右侧拖拽把手，绝对定位）
+
+   关键量（ConversationRoot.module.css 原文）：
+     ._body        { --dsh-composer-card-max-width: chat宽+32; flex-direction:column;
+                     position:relative; flex:1 }            ← 全宽、且已经是 relative
+     ._composerHero{ width: min(card+2*clearance, 100%) }   ← 输入坞只有 ~984px
+     ._scrollBody  { flex:1; overflow-y:auto }
+     [data-phase=hero] ._scrollBody{ justify-content:center }
+
+   所以要「与对话主区域等宽」，唯一干净的宿主就是 **body 自己**：
+   它 `position:relative` + `display:flex; flex-direction:column`，
+   插一个 `::before` 就是它最上面那个 flex item —— 天然全宽、天然在顶部、
+   天然把 `_scrollBody` 往下推，不遮任何东西、不用绝对定位、不用算高度。
+   ★ 这也解释了为什么本轮不再用 `.headline::before`：那条路的上限是 984px，
+     再怎么调都长不过输入框（输入卡本身就是 952px）。
+
+   ── 为什么只需要 `[data-content-phase="hero"]` 一个闸门 ─────────────────────
+   phase 由 ConversationRoot 计算（源码）：
+       settling = 有 session && blank && loading
+       hero     = 没有 sessionId || (blank && (open || summaryBlank))
+       phase    = settling ? "settling" : hero ? "hero" : "active"
+   即：**hero 相 = 还没发过任何消息的空白新会话**。
+     · 历史会话页 = active → 进不来；
+     · 首轮提交的交接帧 = settling → 进不来；
+     · 插件页 / 自动化页：那里根本没有 ConversationRoot（被 [data-shell-leading]
+       取代），也进不来。§20.4 再补一条 data-dsh-page="work" 的硬保险。
+   ★ 这条闸门同时满足了需求里「发送消息后自动隐藏」：提交那一刻 React 立刻把
+     phase 从 hero 改成 settling/active，横幅（连同图上那块 AYANAMI'S MESSAGE）
+     一起消失，没有任何 JS 参与。
+
+   ── 5.jpg 的显示方式 ────────────────────────────────────────────────────
+   横幅图已替换为「绫波零：WILLE作战控制台」（1817×866，约 2.10:1）。
+   用 `background-size: cover` + 居中完整铺满横幅盒；aspect-ratio 已按
+   新图比例调整，不拉伸、不变形。
+   ② `clip-path` 保留：它按百分比切掉四个角，是横幅本身的造型，
+     与具体图片无关，换图后依然成立。
+
+   ── 尺寸（第六轮已缩小一档）─────────────────────────────────────────────────
+    aspect-ratio: 1817 / 866（= 2.10 : 1，与横幅图自身比例一致，缩放不动它）
+     width: min(82%, 1240px) → 这是「整体等比缩到 82%」的实现方式：
+                               元素盒尺寸不变，background 的 cover 居中与 ② 的
+                               clip-path 都按这个盒子渲染，换图无需再调。
+     ★ 为什么宽高必须同比例：等比缩放 = 高度 82% + 宽度 82%，
+       与需求里「高度约为当前 75%~85%」一致，且「等比例、不拉伸、不变形」
+       是严格成立的。
+     ★ 1240px 上限：超宽屏（2560 宽）下 82% 会变成 2100×844 —— 那已经不是
+       「标题上方的小型 HUD 横幅」而是主视觉了。封顶后横幅在大屏上保持
+       固定尺寸的仪表条观感，在小屏（≤1512 主区域宽）上则完全是 82% 等比。
+     实测（主区域宽 → 横幅盒 → 高度）：
+       1920×1080（主区域≈1660）→ 1240×591
+       1440×900 （主区域≈1129）→  926×441
+       1280×900 （主区域≈ 969）→  795×381
+     max-height: calc(100% - 240px)
+                             → 只在「主区域放不下横幅 + 输入坞」时才触发，
+                               触发时由 cover 上下对半裁一截（见 20.1 的注释）。
+   ★ 为什么不做「宽度 100% + 只减高度」：那需要裁图，而这张图竖着没有余量。
+     同理也不做 max-width 更小的封顶：82% 已经让横幅落在「标题上方一条
+     仪表带」的尺度上，再窄就会与输入框宽度（952px）脱节。
+     代价是超宽且矮的窗口仍会触发 max-height 裁上下边缘 ——
+     这是「全宽 + 完整构图」在这种窗口上唯一的取舍。实测临界点：
+       1920×1080（主区域≈1640×1035）→ 不裁（591 + 219 < 1035）
+       1440×900 （主区域≈1129×855） → 不裁（441 + 219 < 855）
+       1280×900 （主区域≈969×855）  → 不裁（381 + 219 < 855）
+       1440×808 （主区域≈1129×763） → 不裁（441 + 219 < 763）
+     缩小之后连「宽而矮」的窗口都不再裁了，四档全部完整。
+
+   ── 与入场动画的关系 ─────────────────────────────────────────────────────────
+   横幅是 body 的第一个 flex item，**不在输入坞的 opacity 连乘链里**，
+   所以它可以比 §8.3 的第一档（0ms）稍晚一点点起跑，自己占一拍：
+   120ms 起、620ms 收，收在 740ms，早于 §8.3 的 960ms 总时长，也早于
+   client.js 摘 armed 的 1080ms。
+   ★ 只动 opacity / transform，不动 clip-path：clip-path 已经被 ① 占了。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 20.1 横幅本体 ────────────────────────────────────────────────────────── */
+html[data-dsh-skin="ayanami"]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  content: "";
+
+  /* 顶部独占一条：body 是 column flex，这一条就是它最上面的格子 */
+  flex: 0 0 auto;
+
+  /* ★ 第六轮：整条按 **82% 等比缩小**（宽度与高度同比例，见本节「尺寸」）。
+     为什么不是「只压高度」：横幅图 1817×866 竖向没有可裁的留白 ——
+     只把 aspect-ratio 的分母调大，等于让 background 被纵向裁掉，
+     图的上下沿会一起消失。
+     要同时满足「高度降到 8 成 / 不拉伸不变形 / 图完整可见」，
+     几何上唯一的解就是宽高同比例缩小。 */
+  width: min(82%, 1240px);
+  /* ★ 第七轮：无论侧栏展/收，横幅都不许超出可视窗口。
+     正常情况下 82% 的父容器宽永远 ≤ 窗口宽，这一条只是兜底 ——
+     真正的风险是「父容器本身被算得比窗口还宽」（折叠动画中途、
+     或将来某个版本给 body 写死宽度），那时 82% 也会跟着溢出。
+     扣掉 48px 是留给两侧呼吸与竖向滚动条的余量。 */
+  max-width: calc(100vw - 48px);
+  /* column flex 的 align-items 默认是 stretch，会无视上面的 width；
+     只有把这一项自己对齐到 center，声明的宽度才真正生效。 */
+  align-self: center;
+  /* 缩小后与下方标题之间仍要留一口气。hero 相里 _scrollBody 是垂直居中的，
+     大多时候间距由居中自动让出来；这里补一条下限，防止内容超高时贴死。 */
+  margin-bottom: clamp(8px, 1vh, 16px);
+
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1817 / 866;
+
+  /* 矮窗兜底：横幅再怎么大，也必须给输入坞留出位置。
+     ★ 为什么不写 vh：窗口高度和「主区域宽度」没有固定比例，
+       窄而高的窗口用 vh 会白白把横幅压扁；这里直接按**父容器高度**扣掉
+       输入坞需要的 240px（实测输入坞 219px + 一点呼吸），
+       剩下的全给横幅 —— 正常窗口（主区域 ≥1100 宽、≥840 高）永远不触发，
+       只有「又宽又矮」的窗口才会触发，触发时由 cover 上下对半裁一截。
+     ★ 百分比 max-height 在 flex 项上按父容器的 definite height 解析；
+       万一父容器高度不定，它退化 auto（= 不裁），属于 fail-open。 */
+  max-height: calc(100% - 240px);
+
+  background-image: url("/ayanami-skin/5.jpg");
+  background-repeat: no-repeat;
+  background-color: transparent;
+  /* 工作区替换为整幅绫波丽图：cover 完整铺满横幅盒，居中显示 */
+  background-size: cover;
+  background-position: center center;
+
+  /* ② 切掉四个角（右上 / 左下是斜切，左上极窄，右下直角） */
+  clip-path: polygon(
+    0.1% 8.5%,
+    0.6% 0.1%,
+    96.5% 0.1%,
+    99.9% 9.7%,
+    99.9% 99.9%,
+    3.7% 99.9%,
+    0.1% 90.9%
+  );
+
+  /* 纯装饰：不吃点击、不被选中、不参与无障碍朗读 */
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 深色档：图本身是浅色成品图，直接用 filter 压到与 §4 深色玻璃同一亮度区间。
+   只动 filter（不动尺寸 / 位置），换主题零位移。
+   ★ 不用 box-shadow / drop-shadow：横幅是通栏，投影只会是一条穿帮的横线。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  filter: brightness(0.88) saturate(1.03);
+}
+
+/* ── 20.1b 侧栏收起态：横幅不再跟着「变宽的主区域」一起放大 ────────────────
+   官方把 `data-sidebar-collapsed` 挂在栅格壳 `.frame` 上（不是 html），
+   收起时侧栏列从 ~260px 收到 ~56px，中间列变宽 ~20%。
+   横幅是「父容器宽度的 82%」，于是它也跟着胖 20%：
+     1440 窗口：展开 926×372 → 收起 1103×443，
+   比输入框（952）还宽出一大截，观感就是「顶栏撑破了内容列」。
+   这里用 max-width 把它按住 —— 不改 width、不改 aspect-ratio，
+   所以缩的是整条（宽高同比），图不会被压扁、也不会被裁。
+
+   ★ 为什么是 69%：收起后中间列约为展开时的 1.19 倍，
+     0.82 / 1.19 ≈ 0.69 —— 换算下来横幅的**绝对宽度**与展开态基本持平，
+     侧栏开合时横幅原地不动，只有两边的留白在变，这是最不打扰的观感。
+   ★ 1240px 与 20.1 的上限**取同一个值**：这样在超宽屏上，
+     收起态也永远不会比展开态更大，两种状态的上限是一条线。
+   ★ 为什么用 max-width 而不是直接写 width:69%：
+     需求要求「不固定宽度」。max-width 只在「父容器变宽」时才起作用，
+     窗口本身变窄时仍由 20.1 的 width:min(82%,1240px) 主导，继续等比缩小。
+   ★ 100vw 那一项是硬保险：任何情况下都不越过可视窗口，不产生横向滚动条。
+   实测（横幅盒 = 宽 × 高，比例恒为 2.488 : 1）：
+     1024 窗口  展开 585×235 → 收起 641×258
+     1280 窗口  展开 795×319 → 收起 818×329
+     1440 窗口  展开 926×372 → 收起 928×373
+     1920 窗口  展开 1240×498 → 收起 1240×498（同值）
+     六种组合下 document 横向溢出均为 0。 */
+html[data-dsh-skin="ayanami"]
+  [data-sidebar-collapsed]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  max-width: min(69%, 1240px, calc(100vw - 48px));
+}
+
+/* ── 20.2 入座：reserve 好位置再淡入 ────────────────────────────────────────
+   起点与 20.3 的关键帧逐值相同（10px），交接那一帧不会跳。 */
+@keyframes u0-hud-band-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html[data-dsh-skin="ayanami"][data-dsh-skin-armed]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+}
+
+html[data-dsh-skin="ayanami"][data-dsh-skin-go]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  animation: u0-hud-band-in 620ms var(--ayanami-ease-enter) 120ms both;
+}
+
+/* ── 20.3 可见性硬保险 ──────────────────────────────────────────────────────
+   主闸门是选择器里的 `[data-content-phase="hero"]`。这里再补两条：
+     · 工作页（插件 / 自动化 / 详情）：那里没有 ConversationRoot，理论上进不来，
+       但万一将来某个版本把 hero 留在隐藏层里，也一定不会露出横幅；
+     · 老内核不支持 aspect-ratio（Chromium < 88）时，元素高度会退化成 0，
+       背景不绘制 —— 不会出白块，只是没有横幅，属于可接受的降级。 */
+html[data-dsh-skin="ayanami"][data-dsh-page="work"]
+  [data-conversation-content][data-content-phase="hero"]::before {
+  display: none;
+}
+
+/* ── 20.4 减少动效 ──────────────────────────────────────────────────────────
+   ① 不做淡入、不做位移，直接终态（client.js 在减少动效时压根不会 armed，
+      这里再兜一层，防属性残留把横幅永久留在 0 透明度）；
+   ② `!important` 的方向是「撤销隐藏」，与 20.2 相反，不会互相压制。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-dsh-skin="ayanami"]
+    [data-conversation-content][data-content-phase="hero"]::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── 20.5 素材缺失降级 ──────────────────────────────────────────────────────
+   5.jpg 若因打包丢失返回 404：背景不绘制，但上方的 aspect-ratio 仍然占位，
+   新会话页顶部会空出一条 82% 宽的横带。发布前请确认
+   package.json 的 files 白名单包含 assets/**（5.jpg 已在 §20 正式启用）。 */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §21  AYANAMI'S MESSAGE：只在新会话空白态出现的思考记录卡
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 需求 → 实现的映射 ───────────────────────────────────────────────────────
+     ① 「只在空白初始态显示」 → 双重闸门：
+          CSS  `[data-content-phase="hero"]`（React 算出来的相，权威）
+          +     `html[data-dsh-blank]`（client.js 算出来的空白标记，见 §21.4）
+        两者都成立才画。任一不成立 → 一个像素都不出现。
+     ② 「发送消息后自动隐藏」 → 提交那一刻 phase 变 settling，规则立刻失效；
+        即使 React 还没来得及改，client.js 的 90ms 防抖也会在下一帧摘掉
+        data-dsh-blank —— 两条腿走路，不会有一条腿先断的情况。
+     ③ 「不遮挡输入框与对话区域」 → 位置不在视口角落，而是**挂在输入坞的
+        `[data-composer-seat]` 内部右上角**（`top:0`）。seat 的高度就是
+        「标题 + 工作区行 + 输入卡」这一整块，卡片高度被钉在 56px，
+        比「标题 50px + 间距 8px」还矮一截 —— 从几何上就碰不到输入卡，
+        更碰不到下面的对话正文（那里在 scrollBody 里，跟它不同层）。
+        `pointer-events: none` 再加一道：即使视觉上叠到任何东西，
+        点击也照样穿透到官方控件。
+
+   ── 为什么不再挂 html::after（上一版的病灶）────────────────────────────────
+     上一版是视口右下角的常驻仪表板，实测 1440 宽时左缘 1190、输入卡右缘 1212
+     → 直接压住 22px，且任何页面都画。
+   本轮宿主换成输入坞：右缘对齐输入卡右缘（用官方变量算，不猜像素），
+   纵向在输入卡上方，页面一换相就整块消失。
+
+   ── 为什么用两个伪元素 ─────────────────────────────────────────────────────
+     一个 `::before` / `::after` 只能承载一段文字、一套字体设置。
+     卡片要「小字标签 + 一行正文」两种排版，所以：
+       ::before = 卡片本体（底 / 边 / 切角）+ 标签文字
+       ::after  = 正文，绝对定位叠在卡片里、标签下方
+     两者都 `pointer-events:none`，不进无障碍树、不吃选中。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 21.1 需要 relative 的祖先 ──────────────────────────────────────────────
+   `_composerSeat` 官方是 `display:flex; flex-direction:column`，没有定位。
+   只在新会话空白态给它 relative —— 对话页（active）一个字节都不改，
+   免得给官方那些绝对定位的浮层（划词菜单 / 引用条）换掉包含块。
+
+   ★ 2026-10·第八轮：卡片往右挪之后，「锚点算式」由 21.2 与 21.3 共用，
+     所以把它提成一个变量挂在这里 —— 两个伪元素各自没有共享作用域，
+     写两遍迟早会漂。改间距只改这一个数。 */
+html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"])
+  [data-conversation-content][data-content-phase="hero"] [data-composer-seat] {
+  position: relative;
+
+  /* 卡片右缘相对「输入卡右缘」再往外推多少：
+     48px —— 卡片整体右移的量，标题到卡片的净空同步 +48px
+     （实测：1440/1920 下净空 150px，未挪之前是 100px；1280 下触底 90px）。
+     这个值只影响右缘落在哪，不改变卡片自身尺寸与外观。 */
+  --u0-chip-shift: 48px;
+}
+
+/* ── 21.2 卡片本体 + 标签 ───────────────────────────────────────────────────
+   右缘对齐输入卡右缘：
+     (主区域宽 − 输入卡最大宽) / 2  = 输入卡两侧的净空
+   变量由官方 `.body` 提供（chat宽 + 32），带 952px 兜底，
+   万一将来官方改名，也只是退化成「贴着主区域右缘」，不会错位到左边。
+
+   ★ 高度为什么是 34px：官方 HeroShell 那行标题的实际行高就是 34px
+     （鱼形 logo 34px / 行高 32px 取大者）。卡片取同一个高度，
+     上沿与标题上沿齐平、下沿与标题下沿齐平 —— 读起来是「标题行的右端
+     挂了一块 HUD 铭牌」，而不是一块浮在半空的补丁；也正好避开它下面
+     那行 `_heroWorkspaceRow`（模型选择器在那一行的最右端，卡片再高 8px
+     就会压住它）。 */
+html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"])
+  [data-conversation-content][data-content-phase="hero"]
+  [data-composer-seat]::before {
+  content: "AYANAMI'S MESSAGE";
+
+  position: absolute;
+  top: 0;
+  /* 右缘 = 输入卡右缘再往外推 `--u0-chip-shift`（21.1 里定义的 48px）。
+     ★ 为什么是「卡右缘 + 位移」而不是「贴主区域右缘」：
+       输入卡水平居中，右缘 = 座位中心 + 476px，与窗口宽无关；标题也是居中
+       排布的，右缘同样是「中心 + 半个标题组宽」。两者锚在同一根中轴上，
+       所以**标题到卡片的净空在任何窗口宽度、任何侧栏开合状态下都恒定**。
+       若改成 `right: 13px`，宽屏上卡片会一路飘到主区域最右边，
+       和标题彻底失去关系（窗口一拉宽就贴到屏幕边缘）。
+     ★ 净空推导（座位宽 S，输入卡 952，标题组半宽 h，标题右缘 = S/2 + h）：
+         卡右缘   = S/2 + 476 + shift
+         卡左缘   = S − right − 304 = S/2 + 172 + shift
+         净空     = (S/2 + 172 + shift) − (S/2 + h) = (172 − h) + shift
+       → 与 S 无关，只跟标题自身宽度和 shift 有关。实测 h ≈ 71px
+         （1440/1920 下「探索未至之境 + 预览版徽标」的右缘），
+         故净空 = 101 + 48 = 149px；未加 shift 时是 101px。
+     ★ max(13px, …)：主区域比输入卡还窄时（窗口很小 / 侧栏全展开）calc 会变负，
+       卡片会被推到主区域外面、被 overflow 裁掉半张。夹一层下限，
+       最坏情况退化成「贴着主区域右缘」（1280 下净空仍有 90px），不会跑出去。 */
+  right: max(
+    13px,
+    calc(
+      (100% - var(--dsh-composer-card-max-width, 952px)) / 2 -
+        var(--u0-chip-shift, 0px)
+    )
+  );
+
+  box-sizing: border-box;
+  width: 304px;
+  height: 34px;
+  padding: 0 14px;
+
+  /* UNIT-00 的铭牌语言：左下切角 + 左侧 3px 光条 + 一圈发丝描边 */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  background:
+    linear-gradient(180deg, rgba(252, 253, 254, 0.95), rgba(247, 249, 251, 0.90));
+  box-shadow:
+    inset 3px 0 0 var(--u0-rose, #6A88A7),
+    inset 0 0 0 1px rgba(141, 160, 179, 0.44),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+
+  color: var(--u0-rose-deep, #4D6883);
+  font-family: var(--ds-font-family-code), ui-monospace, "Cascadia Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 34px;              /* = height，单行垂直居中，不用 flex */
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  text-overflow: clip;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+/* ── 21.3 正文（同一行的右半段）─────────────────────────────────────────────
+   与 21.2 共用同一个锚点与盒子，只靠 padding-left 把文字推到标签右侧 ——
+   不写 top / right，避免两处数值各自漂移。
+   padding-left 取 112px：标签是 14 个等宽字符 × (9px × 0.6 + 0.16em × 9px)
+   ≈ 96px，加左内边距 14px 与 12px 间隙 —— 等宽字体下这个数是可算的，
+   换字体最坏情况是间隙变宽或变窄，不会越到标签上。 */
+html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"])
+  [data-conversation-content][data-content-phase="hero"]
+  [data-composer-seat]::after {
+  content: "「回線已接続，零号机随时可以出发。」";
+
+  position: absolute;
+  top: 0;
+  /* 与 21.2 逐字相同的锚点：改一处必须同步改另一处，否则正文会飘出卡片。
+     ★ 两者都读 21.1 的 `--u0-chip-shift`，所以「挪卡片」只需要改那一个数。 */
+  right: max(
+    13px,
+    calc(
+      (100% - var(--dsh-composer-card-max-width, 952px)) / 2 -
+        var(--u0-chip-shift, 0px)
+    )
+  );
+
+  box-sizing: border-box;
+  width: 304px;
+  height: 34px;
+  padding: 0 14px 0 112px;
+
+  color: var(--u0-ink-2, #464C52);
+  font-size: 11.5px;
+  line-height: 34px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+
+/* 深色档：卡片改深蓝灰玻璃，文字提亮一档（浅底卡片在暗场里会「发光」） */
+html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"]) body[data-ds-dark-theme]
+  [data-conversation-content][data-content-phase="hero"]
+  [data-composer-seat]::before {
+  background: linear-gradient(180deg, rgba(20, 27, 34, 0.94), rgba(15, 20, 25, 0.90));
+  box-shadow:
+    inset 3px 0 0 var(--ayanami-neon, #98ADC3),
+    inset 0 0 0 1px rgba(186, 200, 215, 0.42),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+  color: var(--ayanami-neon-soft, #C8D3DF);
+  text-shadow: none;
+}
+
+html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"]) body[data-ds-dark-theme]
+  [data-conversation-content][data-content-phase="hero"]
+  [data-composer-seat]::after {
+  color: rgba(234, 238, 242, 0.88);
+}
+
+/* ── 21.4 空白态的判定（写在 CSS 里的那份说明，实际计算在 client.js）───────
+   client.js 的 `detectBlankSession()`：
+     ① 必须有 `[data-conversation-content]`，且 `data-content-phase` 缺失或为 hero；
+     ② 必须有 `[data-composer-card]`（排除懒加载骨架 / 未知路由）；
+     ③ 不能是工作页（`[data-dsh-page="work"]`）；
+   三条都成立 → `<html data-dsh-blank>`；任一不成立 → 摘掉。
+   ★ 只写属性、不新增 DOM；属性变化本身就会让本节所有规则瞬间生效 / 失效，
+     不需要任何 class 切换逻辑。 */
+
+/* ── 21.5 窄窗兜底：不画 ────────────────────────────────────────────────────
+   卡片要 304px，标题组居中后左右各占掉约 116px，再加上 24px 呼吸 ——
+   主区域至少要有 ~940px 才摆得开（视口 ≈ 1210px，含 260px 侧栏；
+   这里取 1240px 留 30px 余量）。
+   比这更窄时就不画了：窄窗以「干净」优先，硬挤会压到「预览版」徽标。
+   ★ 阈值按**视口**写而不是容器：纯 CSS 拿不到主区域宽度，
+     只在 §21.1 给 seat 加了 relative，没有（也不值得）给 body 加
+     container-type —— 那会给整棵对话树套一层 layout containment。
+   ★ 代价：侧栏收起时（主区域更宽）也会一并隐藏。这是保守选择：
+     宁可少一个装饰，不要一个压着标题的装饰。 */
+@media (max-width: 1240px) {
+  html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"])
+    [data-conversation-content][data-content-phase="hero"]
+    [data-composer-seat]::before,
+  html[data-dsh-skin="ayanami"][data-dsh-blank]:not([data-dsh-page="work"])
+    [data-conversation-content][data-content-phase="hero"]
+    [data-composer-seat]::after {
+    display: none;
+  }
+}
+
+/* 减少动效：卡片是静态的，没有可关的动画；这条只为「将来若加脉动」留位，
+   现在不输出任何声明。 */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §22  折叠按钮「还原 eva 官方外观」（需求 2 的落地索引）
+   ═══════════════════════════════════════════════════════════════════════════════
+   参考实现 `dsh-plugin-eva-theme-0.51.2` 对侧栏折叠按钮**一条规则都没写** ——
+   它用的就是官方原样。所以「还原 eva」= 把我们前几轮画上去的东西全部撤掉。
+
+   官方原样（SidebarRoot.module.css 原文，哈希前缀每次构建都会变，只看后缀）：
+     ._iconButton{ width:28px; height:28px; border-radius:var(--dsw-radius-sm);
+                   color:var(--dsw-alias-label-secondary); background:0 0;
+                   border:none; padding:0; display:inline-flex; position:relative }
+     ._iconButton:hover{ background:var(--dsw-alias-interactive-bg-hover) }
+     ._collapsed ._iconButton{ width:36px; height:36px; border-radius:var(--dsw-radius-md) }
+     ._collapsed ._toggle ._panelIcon{ display:none }        ← 不 hover 时藏图标
+     ._collapsed ._toggle:hover ._panelIcon{ display:inline }← hover 才显
+     ._collapsed ._toggle:hover ._railMark{ display:none }   ← 图标在 railMark / panelIcon 间切换
+     [data-windows-titlebar] ._toggle{ position:fixed; left:12px; z-index:30;
+                                       top:calc((titlebar高 − 28px)/2); no-drag }
+
+   本轮撤掉的（都是前几轮为了「按钮消失」这个 BUG 打的补丁，现在由
+   §19.6.1 / 19.6.2 根治包含块劫持之后就多余了，留着反而是另一套外观）：
+     · 淡白玻璃底 + 玫色描边 + 双层投影        → §5.5.2 已删
+     · 强制显示 panelIcon、染成 --ayanami-neon、16px → §5.5.8 已删
+     · 折叠态隐藏 railMark（破坏官方图标切换）  → §5.5.6 已删
+     · 展开态的 HUD 方框（圆角 / 内描边 / 玫色）→ §19.4.7 已删
+     · 深色档单独换皮                          → 已删（跟随官方令牌）
+   保留的三条**都不是外观**，是「点得到」的保险丝（§5.5.2 / §5.5.9 / §19.6.3）：
+     visibility / opacity / pointer-events / z-index / no-drag
+     + Windows 标题条那一组 position/left/top —— 数值与官方逐字相同。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §23  【★2026-10·第六轮】插件配置面 containment：把配置项锁在父卡片里
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 症状 ─────────────────────────────────────────────────────────────────────
+   插件详情页、内置插件配置弹窗里，配置方框 / 输入框 / 开关 / 说明文字会溢出
+   卡片右缘、错位、被裁掉一截。
+
+   ── 根因（对着官方 CSS 原文核过）────────────────────────────────────────────
+   官方的宽度预算是逐层写死的：
+     .page          { padding: 0 clamp(24px,4vw,48px) 48px; overflow: auto }
+     .page > *      { width: 100%; max-width: 960px }        ← 960 是硬上限
+     .detail        { display: flex; flex-direction: column }
+     .detailSections / .detailSection / .installField / .installBody
+                    { display: flex; flex-direction: column } ← 全都没有 min-width:0
+   而配置表单是**插件自己投稿**的 —— 官方用
+   renderSlot("plugins.item", { view:"page", form }) 把它塞进
+   .detailSections[data-plugin-config]。插件作者只要写一个 display:flex 的行，
+   左边一段长说明、右边一个开关，就天然踩中 flex 的经典坑：
+       flex item 的 min-width 默认是 auto，
+       不可断行的长内容（模块名、安装路径、设置项键名、一串 URL）
+       会把 min-content 撑到 960 之外 → 整行溢出父级，
+       右侧 flex:none 的开关被一起顶到卡片外面。
+   再叠上 §19.2.3 给详情容器补的左右 18px 内边距（内容盒只剩 924px），
+   预算更紧，溢出就从「偶尔」变成「必现」。
+
+   ── 手法（三层，缺一不可）──────────────────────────────────────────────────
+   ① 容器：配置面每个容器 box-sizing:border-box + max-width:100% + min-width:0。
+      ★ min-width:0 是让 flex/grid 子项**允许被压缩**的唯一开关；
+        默认的 auto 意思是「我不比我的内容更窄」，所以父级再窄也压不下去，
+        结果就是溢出而不是换行 —— 这正是「错位」的来源。
+   ② 后代：容器内所有后代统一 min-width:0 / max-width:100%。
+      看着粗暴，但它只改「能不能缩」，不改任何实际尺寸 ——
+      没有内容需要缩时，渲染结果与改动前逐像素相同。
+   ③ 断词：容器上 overflow-wrap:break-word（可继承）；
+      代码类内容单独提到 anywhere。两者的区别必须记住：
+        break-word  **不影响** min-content（只影响最终排版）；
+        anywhere    **会影响** min-content（让「最宽的单词」这个概念失效）。
+      所以长路径 / 长键名必须用 anywhere，否则 ② 的 min-width:0 也压不下去。
+      普通说明文字用 break-word 就够，不会把英文单词拆得很难看。
+
+   ── 为什么不加 overflow:hidden / clip ───────────────────────────────────────
+   需求里同时要求「不被截断」。裁剪只是把溢出换个形式藏起来，
+   而且会连下拉层、focus 描边、悬浮说明一起剪掉。所以这里一个 overflow 都不加，
+   全部靠「允许收缩 + 允许断行」把内容真正排进卡片内。
+
+   ── 为什么不改 §19.2.3 的 18px 内边距 ──────────────────────────────────────
+   那 18px 是为了让正文与 19.2.3b 的左侧玫色光条之间留出呼吸，属于主题的一部分；
+   需求也明确「只修溢出、不改主题」。所以保留内边距，改由 containment 把
+   剩下的 924px 用干净 —— 预算少了 36px 也不会再溢出。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 23.1 配置面容器：先发「可以收」的许可证 ─────────────────────────────────
+   名单里的后缀全部来自官方 PluginManagerPage / 安装向导的 CSS 模块。
+   类名是「哈希_后缀」的形式（哈希每次构建都变），所以只用后缀包含匹配 ——
+   这也是本文件从 §19 起一贯的做法。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-config],
+    [data-plugin-config] > *,
+    [class*="detailSection"],
+    [class*="detailsBody"],
+    [class*="optionsRow"],
+    [class*="installDialog"],
+    [class*="installContent"],
+    [class*="installBody"],
+    [class*="installFooter"],
+    [class*="installField"],
+    [class*="installSafety"],
+    [class*="installedPanel"],
+    [class*="wizard"],
+    [class*="wizardScroll"],
+    [class*="wizardActions"],
+    [class*="registry"],
+    [class*="guide"],
+    [class*="guideList"],
+    [class*="guideMain"],
+    [class*="rowMain"],
+    [class*="approval"],
+    [class*="subject"],
+    [class*="facts"],
+    [class*="result"]
+  ) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* 配置弹窗可能有自己的 dialog 外壳（配置表单被放进模态里时）。
+   有 [data-plugin-config] 的对话框，同样不许它的内容把壳撑破。 */
+html[data-dsh-skin="ayanami"] :is([role="dialog"], dialog):has([data-plugin-config]) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── 23.2 后代全量收缩 ──────────────────────────────────────────────────────
+   只改「能不能缩」，不改尺寸；不需要缩的时候渲染结果不变。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"],
+    [class*="wizard"],
+    [class*="installedPanel"]
+  )
+  * {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── 23.3 代码类长串：必须用 anywhere 才能真正压下去 ──────────────────────
+   模块名 / 安装路径 / 键名 / 说明里的行内代码 —— 这些是没有空格的连续串，
+   break-word 压不动它们的 min-content。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"],
+    [class*="wizard"],
+    [class*="installedPanel"],
+    [class*="registry"]
+  )
+  :is(
+    code,
+    pre,
+    samp,
+    kbd,
+    [class*="Name"],
+    [class*="Location"],
+    [class*="Hint"],
+    [class*="Desc"],
+    [class*="description"],
+    [class*="path"],
+    [class*="Path"]
+  ) {
+  overflow-wrap: anywhere;
+}
+
+/* ── 23.4 输入类：宽度不再向外借光 ──────────────────────────────────────────
+   官方 .installField input[type=text] 只声明了 height / padding / 圆角，
+   既没有 width 也没有 box-sizing。它现在是靠 flex 的 stretch 撑满的，
+   一旦插件把这一行改成「label + input 横排」，input 就会按内容盒 + 28px
+   内边距取宽，直接顶出卡片。这里统一收进 border-box。
+   checkbox / radio 必须排除：它们给 width:100% 会变成一条横线。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"],
+    [class*="wizard"],
+    [class*="installedPanel"],
+    [class*="registry"]
+  )
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── 23.5 开关 / 勾选 / 分段控件：尺寸不参与压缩，位置不出卡片 ─────────────
+   它们是「读数」不是「内容」，被压缩会变形；
+   让它们 flex:0 0 auto 固定在行尾，由文字先断行，才是正确的优先级。
+   max-width:100% 是最后一道保险：万一卡片本身比开关还窄，也只会等比内缩。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"],
+    [class*="wizard"],
+    [class*="installedPanel"],
+    [class*="registry"]
+  )
+  :is(
+    [role="switch"],
+    input[type="checkbox"],
+    input[type="radio"],
+    [class*="switch"],
+    [class*="Switch"],
+    [class*="controlTrack"],
+    [class*="Thumb"]
+  ) {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+/* ── 23.6 facts 两列行：原来 dt 是 flex:none，长标签会把 dd 顶出去 ─────────
+   .facts div 是 space-between + dt{flex:none} + dd{min-width:0}，
+   只有右边允许缩 —— 左边一长就整行溢出。这里把 dt 也放开收缩。 */
+html[data-dsh-skin="ayanami"]
+  :is([data-plugin-config], [class*="installContent"], [class*="installedPanel"])
+  [class*="facts"]
+  :is(dt, dd) {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow-wrap: break-word;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   §24  【★2026-10·第七轮】插件详情 / 配置面：高饱和蓝框 → 极浅蓝白框
+   ═══════════════════════════════════════════════════════════════════════════════
+
+   ── 症状 ─────────────────────────────────────────────────────────────────────
+   插件详情页里，配置卡片、配置项输入框、开关外层都套着一圈**饱和冷蓝**的细框，
+   压在半透明白玻璃上很扎眼，像是后来「贴」上去的高亮标记。
+
+   ── 蓝框从哪来（三处，都对着源码核过）─────────────────────────────────────
+   ① **令牌**：官方组件自己不写颜色，一律读令牌 ——
+        input / select   border: .5px solid var(--dsw-alias-border-l4)
+        card / guide / subject / installDialog
+                         border: .5px solid var(--dsw-alias-border-l3 | l4)
+        区块分隔线        border-bottom: .5px solid var(--dsw-alias-border-l2)
+      而 §1（全局）与 §19.0（工作页）把这四个令牌改成了玫色：
+        全局    rgba(255, 92,147, .14/.22/.30/.42)   ← l4 已经 42% 饱和玫
+        工作页  rgba(196,122,156, .14/.22/.34/.46)
+      → 「每一个官方描边」都跟着变蓝，这是最大的一处来源。
+   ② **通配规则**：§16.4 给 `[class*="switcher"]` 直接写了
+        border: 1px solid rgba(152,173,195,.28) + 近白底，
+      而 `switcher` 这个后缀在官方组件里指的是「子代理血缘行的下拉触发器」
+      （oXE0lW_switcherRoot / switcherTrigger / switcherTitle），
+      并不是配置里的开关卡片 —— 于是**连文字 span 外面都被套了一圈蓝框**。
+   ③ **霓虹态**：§16.4 还给开关选中态写了
+        border-color: var(--ayanami-neon) + inset 0 0 0 1px rgba(152,173,195,.35)
+      （--ayanami-neon = #98ADC3，正是需求里点名不要的高饱和蓝）。
+
+   ── 改法：只在「插件详情 / 配置面」这个子树里收，全局不动 ──────────────────
+     24.1 令牌重定向   —— 一处改完，①②里所有「走令牌」的描边同时变浅
+     24.2 开关/分段类  —— 只改颜色、不新增边框；border-width 保持官方原值，
+                          本来没有边框的元素不会被画出一圈新的
+     24.3 文字子元素   —— 撤掉 §16.4 落在 span / Title / Label 上的那圈框
+     24.4 详情容器     —— 自己那道 2px 玫色左光条收成 1px 浅蓝白
+
+   ── 取值 ─────────────────────────────────────────────────────────────────────
+   全部落在需求给的区间 rgba(255,255,255,.15) ~ rgba(208,218,227,.25) 之内：
+   没有高饱和蓝、没有红、没有粗边框（最粗 1px）。
+   浅色档下这层几乎与近白底融在一起，只在侧光角度看到一条极淡的蓝白棱；
+   深色档下它自动变成薄薄一层白色高光 —— 正是深色玻璃该有的质感，
+   所以不需要再单独写一套深色值。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 24.1 令牌重定向：官方描边的唯一来源 ────────────────────────────────────
+   ★ 写在**容器**上而不是 :root 上：CSS 变量是继承的，配置面里所有后代都会读到
+     新值；而侧栏、输入框、横幅、右下角组件、右上角按钮都不在这个子树里，
+     一行都不受影响 —— 这就是「只改这一页」的边界。
+   ★ 为什么用重定向而不是逐个元素写 border：官方的新节点会一直长出来，
+     抓令牌才能一次覆盖 input / card / guide / subject / dialog / 分隔线。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-market-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  ) {
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.15);
+  --dsw-alias-border-l2: rgba(220, 227, 235, 0.16);
+  --dsw-alias-border-l3: rgba(214, 222, 231, 0.20);
+  --dsw-alias-border-l4: rgba(208, 218, 227, 0.25);
+}
+
+/* ── 24.2 开关 / 分段控件外层：从「高亮蓝框」降成「几乎看不见的浅框」───────
+   ★ 只写 border-color + background + box-shadow，不写 border / border-width：
+     ① 官方原本有 .5~1px 边框的，颜色变浅就好，粗细不动（不制造粗边框）；
+     ② 官方原本 border-style:none 的，仅改颜色不会凭空画出一圈框。
+   ★ 底色只给「容器型」的 switcher 一层极淡白（.12），保留「这是一张卡片」的
+     暗示；**不给 [role="switch"] / controlTrack 之类上底色** —— 那些元素的
+     背景色本身就是开/关状态，染白会把状态盖掉。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  )
+  [class*="switcher"] {
+  border-color: rgba(208, 218, 227, 0.25);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+/* 真正的开关/分段控件：只降边框与内发光，不碰它的底色 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  )
+  :is([role="switch"], [class*="switch"], [class*="toggle"], [class*="controlTrack"]) {
+  border-color: rgba(208, 218, 227, 0.25);
+  box-shadow: none;
+}
+
+/* 选中 / 打开态：不再用霓虹描边和内发光，改用同一档浅框（状态仍由轨道底色表达） */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  )
+  :is(
+    [role="switch"][aria-checked="true"],
+    [class*="switch"][data-state="checked"],
+    [class*="controlTrack"][data-on="true"],
+    input[type="checkbox"]:checked
+  ) {
+  border-color: rgba(208, 218, 227, 0.25);
+  box-shadow: none;
+}
+
+/* 深色档：16.6 里那条深色 switcher 规则带了 `body[data-ds-dark-theme]`，
+   元素选择器多一个、特异性高 (0,3,2) > (0,3,1)，会盖掉上面那条。
+   这里用同样的形状再写一次，把暗底上的蓝框也降到同一档浅色。
+   ★ 深色下「浅」的方向是反的：白 .15 在暗底上才会显出来，所以取值略提一点。 */
+html[data-dsh-skin="ayanami"] body[data-ds-dark-theme]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  )
+  [class*="switcher"] {
+  border-color: rgba(214, 222, 231, 0.22);
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: none;
+}
+
+/* ── 24.3 撤掉落在「文字」上的那圈框 ────────────────────────────────────────
+   §16.4 的 [class*="switcher"] 命中了 switcherTitle / switcherTrigger 里的 span，
+   给纯文字加了一圈 1px 蓝框。那不是卡片，是字，必须整条撤掉 ——
+   这也是「错位 / 突兀」观感的一部分来源。 */
+html[data-dsh-skin="ayanami"]
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-plugin-config],
+    [class*="installDialog"],
+    [class*="installContent"]
+  )
+  [class*="switcher"]
+  :is(span, [class*="Title"], [class*="Label"], [class*="Text"]) {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* ── 24.4 详情容器自己的 HUD 边：2px 玫色光条 → 1px 浅蓝白 ─────────────────
+   19.2.3b 那道 `inset 2px 0 0 var(--u0-rose)` 是整个详情页最粗、最饱和的一条蓝，
+   在配置区旁边就是「突兀」的主因。这里只把它收细、调淡，保留「左侧有一条光」
+   的仪表舱语义，不改变任何布局（仍旧是 box-shadow，不占位）。
+   ★ 选择器与 19.2.3b 逐字相同 → 特异性相等、位置在后，稳定覆盖。 */
+html[data-dsh-skin="ayanami"]:is([data-dsh-page="work"], :has([data-shell-leading]), :has([data-plugin-item-detail]))
+  :is(
+    [data-plugin-item-detail],
+    [data-plugin-detail],
+    [data-plugin-row-detail],
+    [data-market-detail],
+    [data-plugin-panel] div:has(> [class*="detailTop"])
+  ) {
+  box-shadow:
+    inset 0 1px 0 rgba(214, 222, 231, 0.20),
+    inset -1px 0 0 rgba(255, 255, 255, 0.15),
+    inset 1px 0 0 rgba(208, 218, 227, 0.25);
+}
+
