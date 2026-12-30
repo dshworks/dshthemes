@@ -1,10 +1,10 @@
 /* zhu1090093659/dsh-web — shared/client/settings/settings-card.module.css
-   fetched 2026-12-22 from https://raw.githubusercontent.com/zhu1090093659/dsh-web/dev/shared/client/settings/settings-card.module.css
+   fetched 2026-12-30 from https://raw.githubusercontent.com/zhu1090093659/dsh-web/dev/shared/client/settings/settings-card.module.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* Token, radius, typography, and state choices mirror the official settings cards. */
 
 .card {
-  --settings-card-radius: 12px;
+  --settings-card-radius: var(--dsw-radius-lg, 12px);
   --settings-card-header-pad: 16px;
   --settings-card-header-gap: 13px;
   --settings-card-title-size: 15px;
@@ -19,12 +19,12 @@
 }
 
 .card:hover {
-  border-color: var(--dsw-alias-label-dimmed);
+  border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent);
 }
 
 .cardOpen {
   background: var(--dsw-alias-bg-layer-2);
-  border-color: var(--dsw-alias-label-dimmed);
+  border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent);
 }
 
 .cardNested {
@@ -90,7 +90,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-md, 10px);
   background: var(--dsw-alias-bg-module-platform);
   color: var(--dsw-alias-label-secondary);
   transition: color 0.16s;
@@ -166,7 +166,7 @@
   container: settings-card / inline-size;
   border-top: 1px solid var(--dsw-alias-border-l2);
   margin: 0 var(--settings-card-body-inset);
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 }
 
 .readOnly {
@@ -192,30 +192,35 @@
   overflow-wrap: anywhere;
 }
 
-/*
- * Reading order stays label, control, hint while the grid places the control, so external fields can reuse the row classes.
- */
+/* Label and control share one centered line; only validation errors span a second row. */
 .field {
   display: grid;
-  /* Capping the control track lets long localized segments wrap instead of collapsing the text column. */
-  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "head control"
-    "hint control";
+    "head control";
   align-items: center;
-  gap: 4px 24px;
-  padding: 16px 0;
+  column-gap: 20px;
+  row-gap: 6px;
+  padding: 12px 0;
 }
 
 .field > .head {
   grid-area: head;
+  min-width: 0;
 }
 
-.field > :is(.hint, .invalid) {
+.field > .hint {
   grid-area: hint;
+  min-width: 0;
 }
 
-.field > :not(.head, .hint, .invalid) {
+.field > .invalid {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.field > :is(.input, .inputInvalid, .select, .selectWrap, .rangeAnchor, .segmentGroup, .toggle) {
   grid-area: control;
   justify-self: end;
   max-width: 100%;
@@ -225,36 +230,71 @@
   border-top: 1px solid var(--dsw-alias-border-l2);
 }
 
+/* Wide segment sets stack under the label on one unwrapped full-width track. */
+.fieldWide {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "control";
+  row-gap: 8px;
+}
+
+.fieldWide > .invalid {
+  grid-row: 3;
+}
+
+.fieldWide > :is(.input, .inputInvalid, .select, .selectWrap, .rangeAnchor, .segmentGroup, .toggle) {
+  justify-self: stretch;
+  width: 100%;
+}
+
+.fieldWide .segmentGroup {
+  display: flex;
+  width: 100%;
+}
+
+.fieldWide .segment {
+  flex: 1 1 auto;
+  padding: 3px 10px;
+}
+
 .head {
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
   display: flex;
+}
+
+.labelGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .label {
   min-width: 0;
   color: var(--dsw-alias-label-primary);
-  flex: 1;
+  flex: 0 1 auto;
   font-size: 14px;
-  font-weight: 400;
-  line-height: 22px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .badges {
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex: none;
   display: inline-flex;
 }
 
 .badge {
   white-space: nowrap;
-  background: var(--dsw-alias-bg-module-platform);
   color: var(--dsw-alias-label-secondary);
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 17px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .reset {
@@ -263,13 +303,17 @@
   cursor: pointer;
   background: transparent;
   border: none;
+  border-radius: var(--dsw-radius-sm, 4px);
   padding: 0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
 .reset:hover:not(:disabled) {
   color: var(--dsw-alias-label-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .reset:disabled {
@@ -281,54 +325,58 @@
   outline-offset: 2px;
 }
 
-/*
- * The track uses low-alpha ink because layer tokens resolve to the panel fill under dark themes and skins.
- * It wraps so localized labels remain complete in narrow cards.
- */
+/* Track fill mirrors official SegmentedControl so the raised thumb reads above it in both themes. */
 .segmentGroup {
+  box-sizing: border-box;
   position: relative;
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  max-width: 100%;
   gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  padding: 3px;
+  border-radius: var(--dsw-radius-md, 10px);
+  corner-shape: round;
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent));
 }
 
 .segment {
+  box-sizing: border-box;
   appearance: none;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 3px 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--dsw-radius-md, 7px);
+  corner-shape: round;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  line-height: 18px;
+  line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: color 120ms ease;
 }
 
 .segment:hover:not(:disabled):not([data-active]) {
   color: var(--dsw-alias-label-primary);
 }
 
-/* White alpha lifts the highlight under dark themes where a layer fill resolves to the track itself. */
 .segmentGroup:not([data-pill]) > .segment[data-active],
 .segmentGroup[data-pill]::before {
-  background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-3));
-  box-shadow: 0 1px 2px rgb(20 20 19 / 8%);
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: var(--dsw-elevation-soft, 0 0 0 0.5px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 8%));
 }
 
+/* Dark tracks already carry a white-alpha hover fill, so the thumb lifts toward label-primary. */
 body[data-ds-dark-theme] .segmentGroup:not([data-pill]) > .segment[data-active],
 body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
-  background: rgb(255 255 255 / 14%);
-  box-shadow: none;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 20%, var(--dsw-alias-bg-layer-2));
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent);
 }
 
 .segment[data-active] {
@@ -337,13 +385,15 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
 
 /* Reduced motion keeps this short glide because it communicates which option became active. */
 .segmentGroup[data-pill]::before {
+  box-sizing: border-box;
   content: "";
   position: absolute;
   left: 0;
   top: 0;
   width: var(--segment-pill-w, 0px);
   height: var(--segment-pill-h, 0px);
-  border-radius: 7px;
+  border-radius: var(--dsw-radius-md, 7px);
+  corner-shape: round;
   transform: translate(var(--segment-pill-x, 0px), var(--segment-pill-y, 0px));
   pointer-events: none;
   transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -351,7 +401,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
     height 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.segmentGroup > * {
+.segmentGroup > .segment {
   position: relative;
   z-index: 1;
 }
@@ -377,10 +427,15 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   height: 34px;
   font: inherit;
   color: var(--dsw-alias-label-primary);
-  border-radius: 8px;
+  border-radius: var(--dsw-radius-md, 8px);
   padding: 0 12px;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.input:hover:not(:disabled),
+.select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent);
 }
 
 .input:focus-visible,
@@ -401,7 +456,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   height: 34px;
   font: inherit;
   color: var(--dsw-alias-label-primary);
-  border-radius: 8px;
+  border-radius: var(--dsw-radius-md, 8px);
   padding: 0 12px;
   font-size: 13px;
   line-height: 1.5;
@@ -418,6 +473,14 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   width: 220px;
 }
 
+.field > :is(.select, .selectWrap) {
+  width: 248px;
+}
+
+.field > :is(.input, .inputInvalid).inputNumeric {
+  width: 140px;
+}
+
 .rangeAnchor > :is(.input, .inputInvalid) {
   box-sizing: border-box;
   width: 100%;
@@ -429,18 +492,34 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "head"
-      "hint"
       "control";
     row-gap: 8px;
   }
 
-  .field > :not(.head, .hint, .invalid) {
+  .field > .invalid {
+    grid-row: 3;
+  }
+
+  .field > :is(.input, .inputInvalid, .select, .selectWrap, .rangeAnchor, .segmentGroup, .toggle) {
     justify-self: start;
   }
 
   .field > :is(.input, .inputInvalid, .select, .selectWrap, .rangeAnchor) {
     justify-self: stretch;
     width: auto;
+  }
+
+  .field > :is(.input, .inputInvalid).inputNumeric {
+    width: auto;
+  }
+
+  .field .segmentGroup {
+    display: flex;
+    width: 100%;
+  }
+
+  .field .segment {
+    flex: 1 1 auto;
   }
 }
 
@@ -486,7 +565,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   max-height: 240px;
   overflow-y: auto;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
+  border-radius: var(--dsw-radius-md, 8px);
   background: var(--dsw-alias-bg-layer-3);
   box-shadow: 0 8px 24px var(--dsw-alias-bg-mask-2);
   padding: 4px;
@@ -521,7 +600,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   width: 220px;
   padding: 10px 12px 6px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-md, 10px);
   background: var(--dsw-alias-bg-layer-3);
   box-shadow: 0 8px 24px var(--dsw-alias-bg-mask-2);
   opacity: 0;
@@ -559,6 +638,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
 .rangeSlider::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
+  corner-shape: round;
   background: linear-gradient(to right,
     var(--dsw-alias-brand-primary) var(--range-fill, 0%),
     color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent) var(--range-fill, 0%));
@@ -567,12 +647,14 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
 .rangeSlider::-moz-range-track {
   height: 4px;
   border-radius: 999px;
+  corner-shape: round;
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
 }
 
 .rangeSlider::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--dsw-alias-brand-primary);
 }
 
@@ -583,6 +665,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   margin-top: -5px;
   border: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 25%);
   transition: transform 0.12s ease;
@@ -593,6 +676,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   height: 14px;
   border: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 25%);
 }
@@ -626,7 +710,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
 .selectOption {
   /* Options keep their natural height inside the scrollable flex popover. */
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm, 6px);
   padding: 6px 10px;
   font-size: 13px;
   line-height: 1.5;
@@ -670,6 +754,7 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
   background: transparent;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   margin: 0;
   padding: 0;
   cursor: pointer;
@@ -769,3 +854,4 @@ body[data-ds-dark-theme] .segmentGroup[data-pill]::before {
     transition-property: opacity;
   }
 }
+

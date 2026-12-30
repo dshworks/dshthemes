@@ -1,5 +1,5 @@
 /* Electra-Pleiades/dsh-pleiades-background — src/client.template.js
-   fetched 2026-12-22 from https://raw.githubusercontent.com/Electra-Pleiades/dsh-pleiades-background/main/src/client.template.js
+   fetched 2026-12-30 from https://raw.githubusercontent.com/Electra-Pleiades/dsh-pleiades-background/main/src/client.template.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 :root {
   --plb-art-night: url("__PLEIADES_NIGHT_DATA_URI__");
@@ -35,6 +35,24 @@
     rgba(68, 130, 181, 0.22) 0%,
     rgba(44, 96, 140, 0.13) 36%,
     rgba(20, 33, 61, 0) 76%
+  );
+  /* The DSH 0.4 Plugins workspace has its own inner navigation rail and
+     sticky header. They echo the rail and title-band mist in a slightly
+     cooler cyan-blue and a slightly softer periwinkle-blue, respectively. */
+  --plb-plugin-rail-tint: linear-gradient(
+    180deg,
+    rgba(64, 140, 184, 0.17) 0%,
+    rgba(48, 108, 151, 0.11) 16%,
+    rgba(34, 80, 120, 0.055) 34%,
+    rgba(24, 57, 94, 0.0175) 54%,
+    rgba(20, 33, 61, 0) 70%
+  );
+  --plb-plugin-bar-tint: radial-gradient(
+    92% 220% at 6% 0%,
+    rgba(88, 136, 190, 0.175) 0%,
+    rgba(68, 108, 162, 0.115) 30%,
+    rgba(47, 81, 130, 0.05) 60%,
+    rgba(20, 33, 61, 0) 88%
   );
 }
 
@@ -75,6 +93,21 @@ body:not([data-ds-dark-theme]) {
     rgba(58, 124, 165, 0.24) 0%,
     rgba(83, 143, 182, 0.15) 36%,
     rgba(241, 247, 255, 0) 76%
+  );
+  --plb-plugin-rail-tint: linear-gradient(
+    180deg,
+    rgba(63, 139, 174, 0.095) 0%,
+    rgba(72, 136, 168, 0.06) 16%,
+    rgba(86, 149, 180, 0.0325) 34%,
+    rgba(118, 166, 192, 0.012) 54%,
+    rgba(241, 247, 255, 0) 70%
+  );
+  --plb-plugin-bar-tint: radial-gradient(
+    92% 220% at 6% 0%,
+    rgba(91, 135, 186, 0.11) 0%,
+    rgba(80, 128, 178, 0.07) 30%,
+    rgba(100, 149, 192, 0.03) 60%,
+    rgba(241, 247, 255, 0) 90%
   );
 }
 
@@ -215,6 +248,16 @@ body [data-plugin-panel] [data-plugin-bar]::before {
   background-size: 560px 460px;
 }
 
+/* DSH 0.4 replaced that pseudo-element plate with an opaque background on
+   the bar itself. Paint the dust directly on the new sticky bar so its
+   header continues the same star field instead of becoming a plain strip. */
+body [data-plugin-panel]:has([data-plugin-body]) [data-plugin-bar] {
+  background-image: var(--plb-dust-page), var(--plb-plugin-bar-tint);
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, 0 0;
+  background-size: 560px 460px, 100% 100%;
+}
+
 /* Task detail opens an opaque split pane; give that pane the same calm field. */
 body [data-testid="task-manager-page"] aside {
   background-image: var(--plb-dust-page);
@@ -232,6 +275,25 @@ body [data-testid="task-manager-page"] {
   background-repeat: repeat, no-repeat, no-repeat;
   background-position: 0 0, center center, center center;
   background-size: 560px 460px, 66.666% auto, 100% 100%;
+}
+
+/* DSH 0.4 splits the Plugins page into an inner navigation rail and a
+   detail pane. The host moved the main column to the right of that rail,
+   so keep the Crab behind that column: align its centre optically by half
+   the rail's measured width. On the older single-column page the variable
+   stays at zero and the Nebula remains centred on the whole page. */
+body [data-plugin-panel] {
+  background-position: 0 0, calc(50% + var(--plb-plugin-nebula-shift, 0px)) 50%, center center;
+}
+
+/* On the split Plugins workspace, carry a cool upward mist over the new inner
+   rail. It is a root layer sized to the measured rail, so the dust and nebula
+   above it stay crisp; the header uses the matching periwinkle wash above. */
+body [data-plugin-panel]:has([data-plugin-body]) {
+  background-image: var(--plb-dust-page), var(--plb-crab-nebula), var(--plb-ambient-meteors), var(--plb-plugin-rail-tint);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-position: 0 0, calc(50% + var(--plb-plugin-nebula-shift, 0px)) 50%, center center, 0 0;
+  background-size: 560px 460px, 66.666% auto, 100% 100%, var(--plb-plugin-rail-span, 0px) 100%;
 }
 
 html[data-windows-titlebar] div:has(> [data-shell-overlay]):has(> [data-shell-bottom])::before {

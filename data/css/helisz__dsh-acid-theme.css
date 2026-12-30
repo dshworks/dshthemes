@@ -1,5 +1,5 @@
 /* helisz/dsh-acid-theme — src/acid.css
-   fetched 2026-12-22 from https://raw.githubusercontent.com/helisz/dsh-acid-theme/main/src/acid.css
+   fetched 2026-12-30 from https://raw.githubusercontent.com/helisz/dsh-acid-theme/main/src/acid.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ---------------------------------------------------------------------------
    Acid industrial — DeepSeek Harness Web UI theme
@@ -573,6 +573,213 @@ html[data-platform='darwin']:has([data-sidebar-drawer]) {
 
 [data-composer-card]:not([class*='_cardWorkspaceTrigger']):not(:has([data-composer-placeholder]))::before {
   opacity: 1;
+}
+
+/* Trajectory / Context / Fleet dock. Half placements split the main chat
+   column: the host chat and its composer keep the other part, while the view
+   slot renders into the dock through a portal. Sidebars are untouched. */
+.acid-view-dock-host {
+  display: contents;
+}
+
+[data-conversation-content][data-acid-view-dock] [data-conversation-scroll] {
+  flex: 0 0 calc(100% - var(--acid-view-dock-size, 50%)) !important;
+  height: calc(100% - var(--acid-view-dock-size, 50%)) !important;
+  min-height: 0;
+}
+
+[data-conversation-content][data-acid-view-dock='bottom'] [data-conversation-scroll] {
+  margin-bottom: auto;
+}
+
+[data-conversation-content][data-acid-view-dock='top'] [data-conversation-scroll] {
+  margin-top: auto;
+}
+
+[data-conversation-content][data-acid-view-dock='full'] [data-conversation-scroll] {
+  display: none !important;
+}
+
+.acid-view-dock {
+  --dsh-composer-height: 0px;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--acid-view-dock-size, 50%);
+  min-height: 0;
+  overflow: visible;
+  background: var(--acid-bg);
+}
+
+.acid-view-dock[data-acid-view-dock='bottom'] {
+  bottom: 0;
+  border-top: 1px solid var(--acid-primary);
+}
+
+.acid-view-dock[data-acid-view-dock='top'] {
+  top: 0;
+  border-bottom: 1px solid var(--acid-primary);
+}
+
+.acid-view-dock[data-acid-view-dock='full'] {
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  border: 0;
+}
+
+.acid-view-dock-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.acid-view-dock [data-slot='conversation.view'] > [data-slot-item] > [class$='_root'] {
+  height: 100%;
+  margin-block: 0 !important;
+}
+
+/* Dock title bar and placement options. */
+.acid-view-dock-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--acid-border);
+  background: var(--acid-surface-2);
+  color: var(--acid-text);
+  font-family: var(--acid-mono);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.acid-view-dock-title {
+  overflow: hidden;
+  color: var(--acid-primary);
+  font-family: var(--acid-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.acid-view-dock-modes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--acid-border);
+  background: var(--acid-bg);
+}
+
+.acid-view-dock-mode {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 44px;
+  height: 20px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: var(--acid-muted);
+  font-family: var(--acid-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 20px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.acid-view-dock-mode:hover {
+  color: var(--acid-primary);
+  background: var(--acid-surface-3);
+}
+
+.acid-view-dock-mode[data-active='true'] {
+  background: var(--acid-primary);
+  color: var(--acid-bg);
+}
+
+.acid-view-dock-mode:focus-visible {
+  outline: 2px solid var(--acid-cyan);
+  outline-offset: -2px;
+}
+
+/* Drag the line between chat and dock to resize a half placement. */
+.acid-view-dock-resizer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 10px;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.acid-view-dock-resizer::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--acid-primary);
+  opacity: 0.55;
+  transform: translate(-50%, -50%);
+  transition: width 0.12s ease, opacity 0.12s ease;
+}
+
+.acid-view-dock-resizer:hover::after,
+.acid-view-dock-resizer:focus-visible::after,
+.acid-view-dock-resizing .acid-view-dock-resizer::after {
+  width: 72px;
+  opacity: 1;
+}
+
+.acid-view-dock[data-acid-view-dock='bottom'] .acid-view-dock-resizer {
+  top: -5px;
+}
+
+.acid-view-dock[data-acid-view-dock='top'] .acid-view-dock-resizer {
+  bottom: -5px;
+}
+
+.acid-view-dock-resizing,
+.acid-view-dock-resizing * {
+  cursor: ns-resize !important;
+  user-select: none !important;
+}
+
+[data-conversation-tabs] [role='tab'][data-acid-view-dock-open='true'] {
+  color: var(--acid-primary) !important;
+}
+
+[data-conversation-tabs] [role='tab'][data-acid-view-dock-open='true']::after {
+  background: var(--acid-primary) !important;
+}
+
+/* Fleet summary: keep the AGENT NETWORK / TIME heading column at a fixed width
+   on wide containers; the stats keep their natural width and stay at the end. */
+@container pulse (min-width: 701px) {
+  .lc-pulse-header {
+    grid-template-columns: 300px auto !important;
+    justify-content: space-between;
+  }
 }
 
 /* Move the composer's context/statistics row into the left of the bottom bar.

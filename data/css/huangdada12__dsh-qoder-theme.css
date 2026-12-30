@@ -1,5 +1,5 @@
 /* huangdada12/dsh-qoder-theme — client.js
-   fetched 2026-12-22 from https://raw.githubusercontent.com/huangdada12/dsh-qoder-theme/main/client.js
+   fetched 2026-12-30 from https://raw.githubusercontent.com/huangdada12/dsh-qoder-theme/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* ===== Qoder CN 风格对话主题 ===== */
 html body {
@@ -232,11 +232,14 @@ html body [data-step-process-content],
 html body [data-step-process-content] * { font-size: var(--dsh-qoder-fs) !important; }
 html body [data-chat-running] { font-size: var(--dsh-qoder-fs-secondary); }
 
-/* 输入框：placeholder 与已输入文字都用正文字号（颜色保持输入框自己的）。 */
-html body div:has(> [contenteditable="true"][class*="_input"]) { font-size: var(--dsh-qoder-fs) !important; }
-html body [contenteditable="true"][class*="_input"],
-html body [contenteditable="true"][class*="_input"] * { font-size: var(--dsh-qoder-fs) !important; }
-html body [contenteditable="true"][class*="_input"] { line-height: 1.65 !important; }
+/* 输入框：placeholder 与已输入文字都用正文字号（颜色保持输入框自己的）。
+   不能用 contenteditable="true" 当选择条件：DSH 在发送中会临时把输入框设为
+   contenteditable="false"，那样字号会掉回原生 14px，消息落进会话后又跳回 15.5px。
+   data-composer-input 在普通、发送中、禁用等所有状态下都保留，用它最稳定。 */
+html body div:has(> [data-composer-input]) { font-size: var(--dsh-qoder-fs) !important; }
+html body [data-composer-input],
+html body [data-composer-input] * { font-size: var(--dsh-qoder-fs) !important; }
+html body [data-composer-input] { line-height: 1.65 !important; }
 
 /* ===== 布局：侧栏可拖拽调宽、对话列左移、快速跳转条移到右侧 ===== */
 /* frame 的 grid 列由脚本读取原始 inline 值后写到 --qoder-cols；!important 压过 React 的 inline style */
@@ -383,39 +386,18 @@ html body nav[aria-label]:has(button[data-index]) button[data-index]::before {
 
 /* ===== 推荐操作：模型用 qoder-suggest 围栏给出，按 Tab 填入空输入框 ===== */
 html body .md-code-block[data-qoder-suggest-block] { display: none !important; }
+/* 推荐提示显示时隐藏输入框的原生占位文案，由同样式的纯文字提示在它的位置代替 */
+html body[data-qoder-suggest-active] [data-composer-placeholder] { visibility: hidden !important; }
 html body [data-qoder-suggest-hint] {
   position: fixed;
   z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   max-width: min(620px, 70vw);
-  padding: 4px 11px 4px 6px;
-  box-sizing: border-box;
-  border: 1px solid var(--dsh-qoder-card-line);
-  border-radius: 999px;
-  background: var(--dsw-alias-bg-base, #fff);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-caption);
   font-size: var(--dsh-qoder-fs-secondary);
-  line-height: 1.4;
+  line-height: 1.65;
   white-space: nowrap;
   overflow: hidden;
-  pointer-events: none;
-}
-html body [data-qoder-suggest-hint] kbd {
-  flex: none;
-  padding: 1px 7px;
-  border: 1px solid var(--dsh-qoder-card-line);
-  border-radius: 6px;
-  background: var(--dsw-alias-bg-base, #fff);
-  font: inherit;
-  font-size: 0.92em;
-  font-weight: 500;
-  color: var(--dsw-alias-label-primary);
-}
-html body [data-qoder-suggest-hint] .qoder-suggest-label {
-  min-width: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
 }

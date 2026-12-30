@@ -1,5 +1,5 @@
 /* tide-elegy/dsh-frost-protocol — client.js
-   fetched 2026-12-22 from https://raw.githubusercontent.com/tide-elegy/dsh-frost-protocol/main/client.js
+   fetched 2026-12-30 from https://raw.githubusercontent.com/tide-elegy/dsh-frost-protocol/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /* Frost Protocol: only active while the plugin owns the page. */
     html[data-frost-protocol] {
@@ -109,4 +109,325 @@
 
     body[data-frost-protocol][data-ds-dark-theme] ::selection {
       background: rgba(99, 207, 255, 0.30);
+    }
+    
+
+
+    /* Frost Protocol · 深夜自习. Scoped to html/body[data-frost-study] and .fsp-*. */
+    /* A fixed backdrop shades everything behind it. A transparent hole is
+       clipped around the study bar and composer, so those two surfaces keep
+       their real colours, icons and contrast while the rest of the room dims. */
+    .fsp-shade {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      display: none;
+      pointer-events: none;
+      -webkit-backdrop-filter: brightness(0.78) saturate(0.85);
+      backdrop-filter: brightness(0.78) saturate(0.85);
+    }
+    body[data-frost-study] > .fsp-shade { display: block; }
+    body[data-frost-study][data-ds-dark-theme] > .fsp-shade {
+      -webkit-backdrop-filter: brightness(0.72) saturate(0.88);
+      backdrop-filter: brightness(0.72) saturate(0.88);
+    }
+    body[data-frost-study] [data-composer-card] {
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    body[data-frost-protocol] {
+      --fsp-fg: #0B243B;
+      --fsp-muted: #486985;
+      --fsp-accent: #0A6FDB;
+      --fsp-accent-solid: #0A6FDB;
+      --fsp-accent-hover: #075BB6;
+      --fsp-on-accent: #F5FAFF;
+      --fsp-accent-soft: rgba(10, 111, 219, 0.10);
+      --fsp-border: rgba(10, 111, 219, 0.24);
+      --fsp-border-soft: rgba(10, 111, 219, 0.12);
+      --fsp-bar-bg: linear-gradient(140deg, rgba(250, 253, 255, 0.96) 0%, rgba(223, 239, 255, 0.95) 100%);
+      --fsp-bar-shadow: 0 12px 30px -22px rgba(4, 50, 105, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      --fsp-soft-fill: rgba(10, 111, 219, 0.06);
+    }
+    body[data-frost-protocol][data-ds-dark-theme] {
+      --fsp-fg: #E8F4FF;
+      --fsp-muted: #8EADC6;
+      --fsp-accent: #7ADFFF;
+      --fsp-accent-solid: #6FD9FF;
+      --fsp-accent-hover: #9BE7FF;
+      --fsp-on-accent: #042031;
+      --fsp-accent-soft: rgba(111, 217, 255, 0.12);
+      --fsp-border: rgba(111, 217, 255, 0.26);
+      --fsp-border-soft: rgba(111, 217, 255, 0.12);
+      --fsp-bar-bg: linear-gradient(140deg, rgba(10, 28, 48, 0.91) 0%, rgba(4, 14, 27, 0.95) 100%);
+      --fsp-bar-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.9), 0 0 40px -30px rgba(75, 190, 255, 0.55), inset 0 1px 0 rgba(165, 225, 255, 0.09);
+      --fsp-soft-fill: rgba(255, 255, 255, 0.035);
+    }
+
+    .fsp-moon { flex: 0 0 auto; display: block; }
+
+    .fsp-toggle {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-sizing: border-box;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--fsp-border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fsp-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .fsp-toggle:hover {
+      color: var(--fsp-fg);
+      background: var(--fsp-accent-soft);
+      border-color: var(--fsp-border);
+    }
+    .fsp-toggle.is-on {
+      color: var(--fsp-accent-solid);
+      background: var(--fsp-accent-soft);
+      border-color: var(--fsp-border);
+      box-shadow: 0 0 0 1px var(--fsp-border-soft), 0 0 20px -10px var(--fsp-accent);
+    }
+
+    .fsp-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: var(--dsh-composer-card-max-width, 52rem);
+      margin: 0 auto 8px;
+      padding: 9px 10px 9px 14px;
+      border: 1px solid var(--fsp-border);
+      border-radius: 16px;
+      background: var(--fsp-bar-bg);
+      color: var(--fsp-fg);
+      box-shadow: var(--fsp-bar-shadow);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.35;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: fsp-bar-in 180ms ease-out both;
+    }
+    @keyframes fsp-bar-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fsp-head {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .fsp-heading {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--fsp-fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .fsp-heading .fsp-moon { color: var(--fsp-accent); }
+    .fsp-sub {
+      color: var(--fsp-muted);
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .fsp-bar[data-fsp-phase="done"] .fsp-sub { color: var(--fsp-accent); }
+
+    .fsp-presets {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--fsp-border-soft);
+      border-radius: 10px;
+      background: var(--fsp-soft-fill);
+    }
+    .fsp-duration-fixed {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--fsp-border-soft);
+      border-radius: 10px;
+      background: var(--fsp-soft-fill);
+      color: var(--fsp-muted);
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .fsp-chip {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--fsp-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .fsp-chip:hover:not(:disabled) {
+      color: var(--fsp-fg);
+      background: var(--fsp-accent-soft);
+    }
+    .fsp-chip[aria-pressed="true"] {
+      color: var(--fsp-on-accent);
+      font-weight: 600;
+      background: var(--fsp-accent-solid);
+      border-color: var(--fsp-accent-solid);
+      box-shadow: 0 2px 8px -4px var(--fsp-accent);
+    }
+    .fsp-chip[aria-pressed="true"]:hover:not(:disabled) {
+      color: var(--fsp-on-accent);
+      background: var(--fsp-accent-hover);
+      border-color: var(--fsp-accent-hover);
+    }
+    .fsp-chip:disabled {
+      opacity: 1;
+      cursor: not-allowed;
+    }
+
+    .fsp-clock {
+      margin-left: auto;
+      color: var(--fsp-fg);
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .fsp-bar[data-fsp-phase="running"] .fsp-clock,
+    .fsp-bar[data-fsp-phase="done"] .fsp-clock {
+      color: var(--fsp-accent);
+    }
+    .fsp-bar[data-fsp-phase="paused"] .fsp-clock { opacity: 0.66; }
+
+    .fsp-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .fsp-btn {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .fsp-primary {
+      background: var(--fsp-accent-solid);
+      color: var(--fsp-on-accent);
+    }
+    .fsp-primary:hover { background: var(--fsp-accent-hover); }
+    .fsp-ghost {
+      padding: 0 11px;
+      background: transparent;
+      color: var(--fsp-muted);
+      border-color: var(--fsp-border-soft);
+    }
+    .fsp-ghost:hover {
+      color: var(--fsp-fg);
+      background: var(--fsp-accent-soft);
+      border-color: var(--fsp-border);
+    }
+    .fsp-exit {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--fsp-border);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fsp-fg);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+    .fsp-exit:hover {
+      color: var(--fsp-fg);
+      background: var(--fsp-accent-soft);
+    }
+
+    .fsp-toggle:focus-visible,
+    .fsp-chip:focus-visible,
+    .fsp-btn:focus-visible,
+    .fsp-exit:focus-visible {
+      outline: 2px solid var(--fsp-accent);
+      outline-offset: 2px;
+    }
+    .fsp-toggle,
+    .fsp-chip,
+    .fsp-exit,
+    .fsp-btn {
+      text-decoration: none;
+    }
+
+    .fsp-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fsp-toggle,
+      .fsp-chip,
+      .fsp-btn,
+      .fsp-exit { transition: none; }
+      body[data-frost-study] [data-composer-card] { transition: none; }
+      .fsp-bar { animation: none; }
     }
