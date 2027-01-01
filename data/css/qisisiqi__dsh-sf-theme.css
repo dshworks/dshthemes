@@ -1,5 +1,5 @@
 /* qisisiqi/dsh-sf-theme — client/theme.css
-   fetched 2026-12-24 from https://raw.githubusercontent.com/qisisiqi/dsh-sf-theme/main/client/theme.css
+   fetched 2027-01-01 from https://raw.githubusercontent.com/qisisiqi/dsh-sf-theme/main/client/theme.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 /* ==========================================================================
    dsh-sf-theme — 铁血工造 / SANGVIS FERRI
@@ -568,7 +568,9 @@ html[data-sf-fill='on'] [data-slot='sidebar'] {
 /* Settings nav tab: the S.F crest next to the tab label. */
 #sf-settings-tab { display: inline-flex; align-items: center; gap: 8px; }
 #sf-settings-tab .sf-set__navmark {
-  width: 11px;
+  /* DSH 0.4's navIcon seat is 16px wide; matching it puts the label on the
+     same x as every host settings row (11px here left the label 5px short). */
+  width: 16px;
   height: 22px;
   flex: none;
   background-color: var(--sf-white);
@@ -1051,14 +1053,27 @@ a, [class*='link'] { color: var(--sf-red-hi) !important; }
 [data-width-handle][data-side='left']::before, [data-sf-h][data-side='left']::before { right: 4px; }
 [data-width-handle][data-side='right']::before, [data-sf-h][data-side='right']::before { left: 4px; }
 
+/* DSH 0.4 adds an 8px sidebar splitter that is picked up through the
+   data-side fallback (no data-width-handle). The page edge is its midpoint,
+   not its left edge: centre the hairline there so it meets the full-width
+   pageBar top rule (previously it sat 4px to the left of it). */
+[data-sf-h]:not([data-width-handle])::before {
+  left: calc(50% - 0.5px) !important;
+  right: auto !important;
+}
+
 /* The host's own glow, visible on hover instead of only mid-drag. Opacity is
    the one property its rule owns with no !important, so overriding it cannot
    fight a later host rule that also uses !important. */
 [data-width-handle]:hover::after, [data-sf-h]:hover::after { opacity: 1 !important; }
 
-/* Conversation header: the host draws a 0.5px border-bottom; tint it crimson. */
+/* Conversation header: the host draws a 0.5px border-bottom; tint it crimson.
+   DSH 0.4 also marks the plugin-manager pageHead as data-window-drag; its
+   header is inset 16px, so the flow rule lives on the full-width pageBar
+   there instead (and the pageHead is excluded from the generic header rule). */
 [data-slot='conversation.header'] header,
-header[data-window-drag] {
+header[data-window-drag]:not([class*='pageHead']),
+[data-plugin-panel] [data-plugin-bar] {
   border-bottom-color: rgba(229, 32, 58, calc(0.28 + 0.22 * var(--g))) !important;
   border-bottom-width: 1px !important;
 }
@@ -1066,7 +1081,8 @@ header[data-window-drag] {
 /* The header bottom rule carries the same travelling band; splitter-flow.js
    writes --sf-flow-x every frame (130% parks it left of the header). */
 [data-slot='conversation.header'] header,
-header[data-window-drag] {
+header[data-window-drag]:not([class*='pageHead']),
+[data-plugin-panel] [data-plugin-bar] {
   background-image: linear-gradient(
     90deg,
     rgba(229, 32, 58,0) 0%,
@@ -1077,10 +1093,10 @@ header[data-window-drag] {
     rgba(229, 32, 58,.32) 56%,
     rgba(229, 32, 58,0) 60%,
     rgba(229, 32, 58,0) 100%
-  );
-  background-size: 200% 1px;
-  background-repeat: no-repeat;
-  background-position: var(--sf-flow-x, 130%) 100%;
+  ) !important;
+  background-size: 200% 1px !important;
+  background-repeat: no-repeat !important;
+  background-position: var(--sf-flow-x, 130%) 100% !important;
 }
 
 /* 「关闭显示」: hide the three vertical guide lines and the header rule. */
@@ -1089,7 +1105,8 @@ html[data-sf-flow-mode='hidden'] [data-sf-h]::before {
   display: none !important;
 }
 html[data-sf-flow-mode='hidden'] [data-slot='conversation.header'] header,
-html[data-sf-flow-mode='hidden'] header[data-window-drag] {
+html[data-sf-flow-mode='hidden'] header[data-window-drag]:not([class*='pageHead']),
+html[data-sf-flow-mode='hidden'] [data-plugin-panel] [data-plugin-bar] {
   background-image: none !important;
   border-bottom-color: transparent !important;
 }
@@ -1102,8 +1119,9 @@ html[data-sf-flow-mode='hidden'] header[data-window-drag] {
     background-position: 0 0;
   }
   [data-slot='conversation.header'] header,
-  header[data-window-drag] {
-    background-image: none;
+  header[data-window-drag]:not([class*='pageHead']),
+  [data-plugin-panel] [data-plugin-bar] {
+    background-image: none !important;
   }
 }
 

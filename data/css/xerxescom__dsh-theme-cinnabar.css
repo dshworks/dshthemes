@@ -1,5 +1,5 @@
 /* xerxescom/dsh-theme-cinnabar — lib/client.js
-   fetched 2026-12-24 from https://raw.githubusercontent.com/xerxescom/dsh-theme-cinnabar/main/lib/client.js
+   fetched 2027-01-01 from https://raw.githubusercontent.com/xerxescom/dsh-theme-cinnabar/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 body { color-scheme: light;   --cinnabar-selection: #ffbfb4;
   --cinnabar-selection-text: #12110e;
@@ -236,34 +236,150 @@ body {
 
 
 
-/* ---- liquid glass: dark / ink (body[data-ds-dark-theme]) ---- */
-/* The fill is the composer surface at 88%; tools/check.mjs re-measures
-   both schemes against their bounds every run. Menus are not here: DSH already
-   ships a frosted menu material of its own. */
+/* ---- liquid glass: standard dark / ink (body[data-ds-dark-theme]) ---- */
+/* The fill is at 88%; tools/check.mjs re-measures the recipes
+   every run. Menus are not here: DSH already ships a frosted menu material of its own. */
 
-/* The composer: the one surface with no material of its own, floating over the
-   session, so the blur has something to chew on while messages scroll by. */
-body[data-ds-dark-theme] [data-composer-card] {
+/* The composer: floating over the session, so the blur has something to chew
+   on while messages scroll by. */
+body[data-ds-dark-theme] [data-composer-card],
+body[data-ds-dark-theme] [data-approval-key] > div,
+body[data-ds-dark-theme] [data-question-key] > section,
+body[data-ds-dark-theme] [data-plan-review-key] > section,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+  isolation: isolate;
+  background: transparent;
+}
+
+body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
   background:
     radial-gradient(120% 140% at 10% -20%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
       transparent 62%),
     linear-gradient(180deg,
-      rgba(255, 255, 255, 0.11),
-      rgba(255, 255, 255, 0.035) 36%,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.045) 36%,
       rgba(255, 255, 255, 0) 64%,
       rgba(0, 0, 0, 0.06)),
     color-mix(in srgb, var(--dsw-specific-input-major) 88%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(160%) brightness(0.94);
-  backdrop-filter: blur(26px) saturate(160%) brightness(0.94);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+  backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+}
+
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.045) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.06)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-2) 88%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+  backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+}
+
+body[data-ds-dark-theme] [data-composer-card] {
   /* The design system's own elevation stroke stays in the stack: it is the
      0.5px rim outside the glass, and dropping it would leave the pane edgeless. */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -1px 0 rgba(0, 0, 0, 0.36),
     var(--dsw-elevation-soft),
     0 22px 56px -20px rgba(0, 0, 0, 0.72);
   transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer takeover cards: approval, user question, and plan review. */
+body[data-ds-dark-theme] [data-approval-key] > div,
+body[data-ds-dark-theme] [data-question-key] > section,
+body[data-ds-dark-theme] [data-plan-review-key] > section {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    var(--dsw-elevation-soft),
+    0 22px 56px -20px rgba(0, 0, 0, 0.72);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer stack bars: goal bar and queue dock already render their backdrop
+   on ::before and their border on ::after; keep ::after untouched. */
+body[data-ds-dark-theme] [data-goal-bar] > div::before,
+body[data-ds-dark-theme] [data-queue-dock] > div::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.045) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.06)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-2) 88%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+  backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+}
+
+body[data-ds-dark-theme] [data-goal-bar] > div,
+body[data-ds-dark-theme] [data-queue-dock] > div {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+}
+
+/* Session panel: has overflow-y: auto, so intentionally omits the ::before ring. */
+body[data-ds-dark-theme] [data-session-panel] {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.045) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.06)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-1) 88%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+  backdrop-filter: blur(26px) saturate(180%) brightness(0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    var(--dsw-elevation-soft);
+}
+
+/* Settings modal and dockkit floating windows. */
+body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    var(--dsw-elevation-soft),
+    0 22px 56px -20px rgba(0, 0, 0, 0.72);
+}
+
+/* Soften inner settings cards so the modal glass reads behind them. */
+body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+  --dsw-alias-settings-card-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent);
 }
 
 /* The lens edge: a 1px gradient ring, bright where the light enters at the top
@@ -272,7 +388,12 @@ body[data-ds-dark-theme] [data-composer-card] {
    layout — a masked pseudo-element, no border, no padding on the card itself.
    Guarded, because without mask support the ring would paint over the pane. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  body[data-ds-dark-theme] [data-composer-card]::before {
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
     content: '';
     box-sizing: border-box;
     position: absolute;
@@ -282,24 +403,24 @@ body[data-ds-dark-theme] [data-composer-card] {
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(150deg,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.10) 24%,
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(255, 255, 255, 0.14) 24%,
       transparent 52%,
-      rgba(255, 255, 255, 0.10) 76%,
-      rgba(255, 255, 255, 0.30) 100%);
+      rgba(255, 255, 255, 0.14) 76%,
+      rgba(255, 255, 255, 0.36) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
   }
 
-  body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"]):focus-within::after {
     background: linear-gradient(150deg,
-      rgba(255, 255, 255, 0.70) 0%,
-      rgba(255, 255, 255, 0.14) 24%,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.18) 24%,
       transparent 52%,
-      rgba(255, 255, 255, 0.14) 76%,
-      rgba(255, 255, 255, 0.36) 100%);
+      rgba(255, 255, 255, 0.18) 76%,
+      rgba(255, 255, 255, 0.44) 100%);
   }
 }
 
@@ -335,19 +456,22 @@ body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
 
 /* While the caret is in the composer the pane catches a little more light:
    the "liquid" half of the material is that it reacts, not that it moves. */
-body[data-ds-dark-theme] [data-composer-card]:focus-within {
+body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
   background:
     radial-gradient(120% 140% at 10% -20%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
       transparent 62%),
     linear-gradient(180deg,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0.05) 36%,
+      rgba(255, 255, 255, 0.19),
+      rgba(255, 255, 255, 0.06) 36%,
       rgba(255, 255, 255, 0) 64%,
       rgba(0, 0, 0, 0.06)),
     color-mix(in srgb, var(--dsw-specific-input-major) 88%, transparent);
+}
+
+body[data-ds-dark-theme] [data-composer-card]:focus-within {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
     inset 0 -1px 0 rgba(0, 0, 0, 0.38),
     var(--dsw-elevation-soft),
     0 26px 64px -22px rgba(0, 0, 0, 0.76);
@@ -363,11 +487,66 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   }
 
   body[data-ds-dark-theme] [data-composer-card],
-  body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  body[data-ds-dark-theme] [data-composer-card]:focus-within,
+  body[data-ds-dark-theme] [data-approval-key] > div,
+  body[data-ds-dark-theme] [data-question-key] > section,
+  body[data-ds-dark-theme] [data-plan-review-key] > section {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+  body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div::before,
+  body[data-ds-dark-theme] [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div,
+  body[data-ds-dark-theme] [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before,
+  body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
   }
 
   /* The stock scrim is back, so the footer already stands on paper: the sheet
@@ -389,11 +568,66 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   }
 
   body[data-ds-dark-theme] [data-composer-card],
-  body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  body[data-ds-dark-theme] [data-composer-card]:focus-within,
+  body[data-ds-dark-theme] [data-approval-key] > div,
+  body[data-ds-dark-theme] [data-question-key] > section,
+  body[data-ds-dark-theme] [data-plan-review-key] > section {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+  body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div::before,
+  body[data-ds-dark-theme] [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div,
+  body[data-ds-dark-theme] [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before,
+  body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
   }
 
   /* The stock scrim is back, so the footer already stands on paper: the sheet
@@ -406,34 +640,150 @@ body[data-ds-dark-theme] [data-composer-card]:focus-within {
   }
 }
 
-/* ---- liquid glass: light / paper (body:not([data-ds-dark-theme])) ---- */
-/* The fill is the composer surface at 92%; tools/check.mjs re-measures
-   both schemes against their bounds every run. Menus are not here: DSH already
-   ships a frosted menu material of its own. */
+/* ---- liquid glass: standard light / paper (body:not([data-ds-dark-theme])) ---- */
+/* The fill is at 92%; tools/check.mjs re-measures the recipes
+   every run. Menus are not here: DSH already ships a frosted menu material of its own. */
 
-/* The composer: the one surface with no material of its own, floating over the
-   session, so the blur has something to chew on while messages scroll by. */
-body:not([data-ds-dark-theme]) [data-composer-card] {
+/* The composer: floating over the session, so the blur has something to chew
+   on while messages scroll by. */
+body:not([data-ds-dark-theme]) [data-composer-card],
+body:not([data-ds-dark-theme]) [data-approval-key] > div,
+body:not([data-ds-dark-theme]) [data-question-key] > section,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+  isolation: isolate;
+  background: transparent;
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
   background:
     radial-gradient(120% 140% at 10% -20%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
       transparent 62%),
     linear-gradient(180deg,
-      rgba(255, 255, 255, 0.42),
-      rgba(255, 255, 255, 0.12) 36%,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.15) 36%,
       rgba(255, 255, 255, 0) 64%,
       rgba(0, 0, 0, 0.03)),
     color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 45%, white) 92%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(130%) brightness(1);
-  backdrop-filter: blur(22px) saturate(130%) brightness(1);
+  -webkit-backdrop-filter: blur(22px) saturate(150%) brightness(1);
+  backdrop-filter: blur(22px) saturate(150%) brightness(1);
+}
+
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.15) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.03)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 45%, white) 92%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%) brightness(1);
+  backdrop-filter: blur(22px) saturate(150%) brightness(1);
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card] {
   /* The design system's own elevation stroke stays in the stack: it is the
      0.5px rim outside the glass, and dropping it would leave the pane edgeless. */
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
     inset 0 -1px 0 rgba(96, 64, 44, 0.10),
     var(--dsw-elevation-soft),
     0 18px 40px -22px rgba(122, 84, 56, 0.24);
   transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer takeover cards: approval, user question, and plan review. */
+body:not([data-ds-dark-theme]) [data-approval-key] > div,
+body:not([data-ds-dark-theme]) [data-question-key] > section,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft),
+    0 18px 40px -22px rgba(122, 84, 56, 0.24);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer stack bars: goal bar and queue dock already render their backdrop
+   on ::before and their border on ::after; keep ::after untouched. */
+body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.15) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.03)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 45%, white) 92%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%) brightness(1);
+  backdrop-filter: blur(22px) saturate(150%) brightness(1);
+}
+
+body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10);
+}
+
+/* Session panel: has overflow-y: auto, so intentionally omits the ::before ring. */
+body:not([data-ds-dark-theme]) [data-session-panel] {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.15) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.03)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 45%, white) 92%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%) brightness(1);
+  backdrop-filter: blur(22px) saturate(150%) brightness(1);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft);
+}
+
+/* Settings modal and dockkit floating windows. */
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft),
+    0 18px 40px -22px rgba(122, 84, 56, 0.24);
+}
+
+/* Soften inner settings cards so the modal glass reads behind them. */
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+  --dsw-alias-settings-card-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent);
 }
 
 /* The lens edge: a 1px gradient ring, bright where the light enters at the top
@@ -442,7 +792,12 @@ body:not([data-ds-dark-theme]) [data-composer-card] {
    layout — a masked pseudo-element, no border, no padding on the card itself.
    Guarded, because without mask support the ring would paint over the pane. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  body:not([data-ds-dark-theme]) [data-composer-card]::before {
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
     content: '';
     box-sizing: border-box;
     position: absolute;
@@ -452,24 +807,24 @@ body:not([data-ds-dark-theme]) [data-composer-card] {
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(150deg,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent) 0%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 7%, transparent) 24%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 38%, transparent) 0%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent) 24%,
       transparent 52%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 7%, transparent) 76%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent) 100%);
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent) 76%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
   }
 
-  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"]):focus-within::after {
     background: linear-gradient(150deg,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 38%, transparent) 0%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent) 24%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 46%, transparent) 0%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent) 24%,
       transparent 52%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent) 76%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent) 100%);
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent) 76%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent) 100%);
   }
 }
 
@@ -505,19 +860,22 @@ body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
 
 /* While the caret is in the composer the pane catches a little more light:
    the "liquid" half of the material is that it reacts, not that it moves. */
-body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
+body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
   background:
     radial-gradient(120% 140% at 10% -20%,
-      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 19%, transparent),
       transparent 62%),
     linear-gradient(180deg,
-      rgba(255, 255, 255, 0.52),
-      rgba(255, 255, 255, 0.16) 36%,
+      rgba(255, 255, 255, 0.58),
+      rgba(255, 255, 255, 0.2) 36%,
       rgba(255, 255, 255, 0) 64%,
       rgba(0, 0, 0, 0.03)),
     color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 45%, white) 92%, transparent);
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
     inset 0 -1px 0 rgba(96, 64, 44, 0.12),
     var(--dsw-elevation-soft),
     0 22px 48px -24px rgba(122, 84, 56, 0.30);
@@ -533,11 +891,66 @@ body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
   }
 
   body:not([data-ds-dark-theme]) [data-composer-card],
-  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div,
+  body:not([data-ds-dark-theme]) [data-question-key] > section,
+  body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+  body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before,
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
   }
 
   /* The stock scrim is back, so the footer already stands on paper: the sheet
@@ -559,11 +972,876 @@ body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
   }
 
   body:not([data-ds-dark-theme]) [data-composer-card],
-  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div,
+  body:not([data-ds-dark-theme]) [data-question-key] > section,
+  body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
     background: var(--dsw-specific-input-major);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+  body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before,
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
+}
+
+
+
+/* ---- liquid glass: crystal dark / ink (body[data-ds-dark-theme]) ---- */
+/* The fill is at 76%; tools/check.mjs re-measures the recipes
+   every run. Menus are not here: DSH already ships a frosted menu material of its own. */
+
+/* The composer: floating over the session, so the blur has something to chew
+   on while messages scroll by. */
+body[data-ds-dark-theme] [data-composer-card],
+body[data-ds-dark-theme] [data-approval-key] > div,
+body[data-ds-dark-theme] [data-question-key] > section,
+body[data-ds-dark-theme] [data-plan-review-key] > section,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+  isolation: isolate;
+  background: transparent;
+}
+
+body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.05)),
+    color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+  backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+}
+
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.05)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-2) 76%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+  backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+}
+
+body[data-ds-dark-theme] [data-composer-card] {
+  /* The design system's own elevation stroke stays in the stack: it is the
+     0.5px rim outside the glass, and dropping it would leave the pane edgeless. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    var(--dsw-elevation-soft),
+    0 22px 56px -20px rgba(0, 0, 0, 0.72);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer takeover cards: approval, user question, and plan review. */
+body[data-ds-dark-theme] [data-approval-key] > div,
+body[data-ds-dark-theme] [data-question-key] > section,
+body[data-ds-dark-theme] [data-plan-review-key] > section {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    var(--dsw-elevation-soft),
+    0 22px 56px -20px rgba(0, 0, 0, 0.72);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer stack bars: goal bar and queue dock already render their backdrop
+   on ::before and their border on ::after; keep ::after untouched. */
+body[data-ds-dark-theme] [data-goal-bar] > div::before,
+body[data-ds-dark-theme] [data-queue-dock] > div::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.05)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-2) 76%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+  backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+}
+
+body[data-ds-dark-theme] [data-goal-bar] > div,
+body[data-ds-dark-theme] [data-queue-dock] > div {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34);
+}
+
+/* Session panel: has overflow-y: auto, so intentionally omits the ::before ring. */
+body[data-ds-dark-theme] [data-session-panel] {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.05)),
+    color-mix(in srgb, var(--dsw-alias-bg-layer-1) 76%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+  backdrop-filter: blur(30px) saturate(195%) brightness(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    var(--dsw-elevation-soft);
+}
+
+/* Settings modal and dockkit floating windows. */
+body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    var(--dsw-elevation-soft),
+    0 22px 56px -20px rgba(0, 0, 0, 0.72);
+}
+
+/* Soften inner settings cards so the modal glass reads behind them. */
+body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+  --dsw-alias-settings-card-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent);
+}
+
+/* The lens edge: a 1px gradient ring, bright where the light enters at the top
+   left and faint on the opposite swing. This is the cue that makes a
+   translucent pane read as glass instead of as a faded panel, and it costs no
+   layout — a masked pseudo-element, no border, no padding on the card itself.
+   Guarded, because without mask support the ring would paint over the pane. */
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(255, 255, 255, 0.18) 24%,
+      transparent 52%,
+      rgba(255, 255, 255, 0.18) 76%,
+      rgba(255, 255, 255, 0.44) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"]):focus-within::after {
+    background: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.22) 24%,
+      transparent 52%,
+      rgba(255, 255, 255, 0.22) 76%,
+      rgba(255, 255, 255, 0.52) 100%);
+  }
+}
+
+/* The seat behind the composer paints an opaque fade, and it exists for one
+   reason: the stock composer is a solid fill, so scrolled text would crash into
+   it. The glass card *is* that readability measure now — its fill and blur are
+   gated to clear the text floors over the bound — so keeping the fade would
+   only hide the material. What the fade also did, without saying so, was end
+   the transcript above the statistics row; the dock rule below gives that one
+   row its floor back. */
+body[data-ds-dark-theme] [data-composer-seat][data-conversation-region=composer] {
+  background: none;
+}
+
+/* The one row of the composer that is not material: the dock under the card
+   (turns and steps, output speed, tokens, cache hits, the context meter, and
+   whatever else a plugin registers there). With the seat's fade gone, scrolled
+   prose prints straight through those readings at the same size, weight and
+   near enough the same colour as the article, and the two cannot be told apart
+   — a readability defect, not a matter of taste.
+   So the fade comes back as a sheet, and only where it is needed: the dock's
+   own box, at the card's full width, in paper and grain. The card keeps its
+   glass and the text still smears under *it*; the footer, which is not a
+   surface the transcript should show through, gets a floor. */
+body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+  width: 100%;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  background-color: var(--dsw-alias-bg-base);
+  background-image: var(--cinnabar-grain);
+  background-size: var(--cinnabar-grain-tile) var(--cinnabar-grain-tile);
+}
+
+/* While the caret is in the composer the pane catches a little more light:
+   the "liquid" half of the material is that it reacts, not that it moves. */
+body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 38%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.24),
+      rgba(255, 255, 255, 0.08) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.05)),
+    color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);
+}
+
+body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.54),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.38),
+    var(--dsw-elevation-soft),
+    0 26px 64px -22px rgba(0, 0, 0, 0.76);
+}
+
+/* No backdrop-filter (older engines, or a compositor that refused it): restore
+   the stock scrim and fall back to the opaque surface, so the pane is never a
+   washed-out smear. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+  body[data-ds-dark-theme] [data-composer-seat][data-conversation-region=composer] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
+  }
+
+  body[data-ds-dark-theme] [data-composer-card],
+  body[data-ds-dark-theme] [data-composer-card]:focus-within,
+  body[data-ds-dark-theme] [data-approval-key] > div,
+  body[data-ds-dark-theme] [data-question-key] > section,
+  body[data-ds-dark-theme] [data-plan-review-key] > section {
+    background: var(--dsw-specific-input-major);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+  body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div::before,
+  body[data-ds-dark-theme] [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div,
+  body[data-ds-dark-theme] [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before,
+  body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
+}
+
+/* The OS-level "reduce transparency" switch is the user saying they want the
+   material gone, not softened. Same treatment as an unsupported engine. */
+@media (prefers-reduced-transparency: reduce) {
+
+  body[data-ds-dark-theme] [data-composer-seat][data-conversation-region=composer] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
+  }
+
+  body[data-ds-dark-theme] [data-composer-card],
+  body[data-ds-dark-theme] [data-composer-card]:focus-within,
+  body[data-ds-dark-theme] [data-approval-key] > div,
+  body[data-ds-dark-theme] [data-question-key] > section,
+  body[data-ds-dark-theme] [data-plan-review-key] > section {
+    background: var(--dsw-specific-input-major);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"],
+  body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body[data-ds-dark-theme] [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div::before,
+  body[data-ds-dark-theme] [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-goal-bar] > div,
+  body[data-ds-dark-theme] [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]::before,
+body[data-ds-dark-theme] [data-approval-key] > div::before,
+body[data-ds-dark-theme] [data-question-key] > section::before,
+body[data-ds-dark-theme] [data-plan-review-key] > section::before,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::before,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::before,
+  body[data-ds-dark-theme] [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-ds-dark-theme] [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body[data-ds-dark-theme] [data-approval-key] > div::after,
+body[data-ds-dark-theme] [data-question-key] > section::after,
+body[data-ds-dark-theme] [data-plan-review-key] > section::after,
+body[data-ds-dark-theme] [data-shortcut-modal="settings"]::after,
+body[data-ds-dark-theme] [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body[data-ds-dark-theme] [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
+}
+
+/* ---- liquid glass: crystal light / paper (body:not([data-ds-dark-theme])) ---- */
+/* The fill is at 82%; tools/check.mjs re-measures the recipes
+   every run. Menus are not here: DSH already ships a frosted menu material of its own. */
+
+/* The composer: floating over the session, so the blur has something to chew
+   on while messages scroll by. */
+body:not([data-ds-dark-theme]) [data-composer-card],
+body:not([data-ds-dark-theme]) [data-approval-key] > div,
+body:not([data-ds-dark-theme]) [data-question-key] > section,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+  isolation: isolate;
+  background: transparent;
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.56),
+      rgba(255, 255, 255, 0.18) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.025)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 40%, white) 82%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+}
+
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.56),
+      rgba(255, 255, 255, 0.18) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.025)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 40%, white) 82%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card] {
+  /* The design system's own elevation stroke stays in the stack: it is the
+     0.5px rim outside the glass, and dropping it would leave the pane edgeless. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft),
+    0 18px 42px -22px rgba(122, 84, 56, 0.24);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer takeover cards: approval, user question, and plan review. */
+body:not([data-ds-dark-theme]) [data-approval-key] > div,
+body:not([data-ds-dark-theme]) [data-question-key] > section,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft),
+    0 18px 42px -22px rgba(122, 84, 56, 0.24);
+  transition: box-shadow var(--cinnabar-dur) var(--cinnabar-ease);
+}
+
+/* Composer stack bars: goal bar and queue dock already render their backdrop
+   on ::before and their border on ::after; keep ::after untouched. */
+body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.56),
+      rgba(255, 255, 255, 0.18) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.025)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 40%, white) 82%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+}
+
+body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10);
+}
+
+/* Session panel: has overflow-y: auto, so intentionally omits the ::before ring. */
+body:not([data-ds-dark-theme]) [data-session-panel] {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.56),
+      rgba(255, 255, 255, 0.18) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.025)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 40%, white) 82%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(26px) saturate(165%) brightness(1.02);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft);
+}
+
+/* Settings modal and dockkit floating windows. */
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.10),
+    var(--dsw-elevation-soft),
+    0 18px 42px -22px rgba(122, 84, 56, 0.24);
+}
+
+/* Soften inner settings cards so the modal glass reads behind them. */
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+  --dsw-alias-settings-card-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent);
+}
+
+/* The lens edge: a 1px gradient ring, bright where the light enters at the top
+   left and faint on the opposite swing. This is the cue that makes a
+   translucent pane read as glass instead of as a faded panel, and it costs no
+   layout — a masked pseudo-element, no border, no padding on the card itself.
+   Guarded, because without mask support the ring would paint over the pane. */
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(150deg,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 46%, transparent) 0%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent) 24%,
+      transparent 52%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent) 76%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"]):focus-within::after {
+    background: linear-gradient(150deg,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 54%, transparent) 0%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent) 24%,
+      transparent 52%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, transparent) 76%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 36%, transparent) 100%);
+  }
+}
+
+/* The seat behind the composer paints an opaque fade, and it exists for one
+   reason: the stock composer is a solid fill, so scrolled text would crash into
+   it. The glass card *is* that readability measure now — its fill and blur are
+   gated to clear the text floors over the bound — so keeping the fade would
+   only hide the material. What the fade also did, without saying so, was end
+   the transcript above the statistics row; the dock rule below gives that one
+   row its floor back. */
+body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
+  background: none;
+}
+
+/* The one row of the composer that is not material: the dock under the card
+   (turns and steps, output speed, tokens, cache hits, the context meter, and
+   whatever else a plugin registers there). With the seat's fade gone, scrolled
+   prose prints straight through those readings at the same size, weight and
+   near enough the same colour as the article, and the two cannot be told apart
+   — a readability defect, not a matter of taste.
+   So the fade comes back as a sheet, and only where it is needed: the dock's
+   own box, at the card's full width, in paper and grain. The card keeps its
+   glass and the text still smears under *it*; the footer, which is not a
+   surface the transcript should show through, gets a floor. */
+body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+  width: 100%;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  background-color: var(--dsw-alias-bg-base);
+  background-image: var(--cinnabar-grain);
+  background-size: var(--cinnabar-grain-tile) var(--cinnabar-grain-tile);
+}
+
+/* While the caret is in the composer the pane catches a little more light:
+   the "liquid" half of the material is that it reacts, not that it moves. */
+body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+  background:
+    radial-gradient(120% 140% at 10% -20%,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent),
+      transparent 62%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.66),
+      rgba(255, 255, 255, 0.24) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(0, 0, 0, 0.025)),
+    color-mix(in srgb, color-mix(in srgb, var(--dsw-alias-bg-base) 40%, white) 82%, transparent);
+}
+
+body:not([data-ds-dark-theme]) [data-composer-card]:focus-within {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, transparent),
+    inset 0 -1px 0 rgba(96, 64, 44, 0.13),
+    var(--dsw-elevation-soft),
+    0 22px 50px -24px rgba(122, 84, 56, 0.30);
+}
+
+/* No backdrop-filter (older engines, or a compositor that refused it): restore
+   the stock scrim and fall back to the opaque surface, so the pane is never a
+   washed-out smear. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+  body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card],
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div,
+  body:not([data-ds-dark-theme]) [data-question-key] > section,
+  body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
+    background: var(--dsw-specific-input-major);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+  body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before,
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
+  }
+
+  /* The stock scrim is back, so the footer already stands on paper: the sheet
+     would only paint the same paper twice, and its grain would become the one
+     grained surface on an otherwise flat page. */
+  body:not([data-ds-dark-theme]) [data-composer-seat] [data-composer-dock] {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    background: none;
+  }
+}
+
+/* The OS-level "reduce transparency" switch is the user saying they want the
+   material gone, not softened. Same treatment as an unsupported engine. */
+@media (prefers-reduced-transparency: reduce) {
+
+  body:not([data-ds-dark-theme]) [data-composer-seat][data-conversation-region=composer] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card],
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div,
+  body:not([data-ds-dark-theme]) [data-question-key] > section,
+  body:not([data-ds-dark-theme]) [data-plan-review-key] > section {
+    background: var(--dsw-specific-input-major);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-session-panel] {
+    background: var(--dsw-alias-bg-layer-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"],
+  body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content]) {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--dsw-elevation-soft);
+  }
+
+  body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"] {
+    --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div::before,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div::before {
+    background: var(--dsw-alias-bg-layer-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-goal-bar] > div,
+  body:not([data-ds-dark-theme]) [data-queue-dock] > div {
+    box-shadow: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]::before,
+body:not([data-ds-dark-theme]) [data-approval-key] > div::before,
+body:not([data-ds-dark-theme]) [data-question-key] > section::before,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::before,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::before,
+  body:not([data-ds-dark-theme]) [data-composer-card]:focus-within::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not([data-ds-dark-theme]) [data-composer-card]:not([class*="cardWorkspaceTrigger"])::after,
+  body:not([data-ds-dark-theme]) [data-approval-key] > div::after,
+body:not([data-ds-dark-theme]) [data-question-key] > section::after,
+body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after,
+body:not([data-ds-dark-theme]) [data-shortcut-modal="settings"]::after,
+body:not([data-ds-dark-theme]) [data-dockkit-float]:not([data-dockkit-content])::after {
+    display: none;
   }
 
   /* The stock scrim is back, so the footer already stands on paper: the sheet
@@ -653,6 +1931,19 @@ body [data-row-key][data-cinnabar-pending][data-cinnabar-live="running"] {
         inset -4px 0 0 var(--dsw-alias-state-business-primary);
     }
   }
+}
+
+/* ---- completion reminders ----------------------------------------------
+   Quiet trailing-edge cues when a row is neither running nor waiting for an
+   interaction: unread completion uses a softer accent bar; an observed failed
+   completion uses the error colour. Mutually exclusive with running/pending
+   in JS so the inset shadows never collide. */
+body [data-row-key][data-cinnabar-completion="unread"] {
+  box-shadow: inset -2px 0 0 color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, transparent);
+}
+
+body [data-row-key][data-cinnabar-completion="failed"] {
+  box-shadow: inset -3px 0 0 var(--dsw-alias-state-error-primary);
 }
 
 
@@ -874,6 +2165,75 @@ body [data-chat-turn]:where([data-chat-turn]:not([hidden], [data-turn-process-hi
 
 
 
+/* ---- 工具行：页边竖线 -----------------------------------------------------
+   竖线挂在行的左侧留白里。行折叠时只有一行高，展开后自然随内容变长，
+   「展开时竖线拉长」不需要任何脚本。 */
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state] {
+  width: min(100%, var(--dsh-chat-content-width, 748px));
+  margin-inline: auto;
+  position: relative;
+  --cinnabar-tick: color-mix(in srgb, var(--dsw-alias-label-secondary) 30%, transparent);
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--cinnabar-tick);
+  pointer-events: none;
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state]:hover::before,
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="ok"]:has([data-open])::before {
+  --cinnabar-tick: color-mix(in srgb, var(--dsw-alias-label-secondary) 55%, transparent);
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="preparing"],
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="running"] {
+  --cinnabar-tick: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, transparent);
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="stopped"] {
+  --cinnabar-tick: color-mix(in srgb, var(--dsw-alias-label-caption, var(--dsw-alias-label-tertiary)) 45%, transparent);
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="error"] {
+  --cinnabar-tick: var(--dsw-alias-state-business-primary);
+}
+body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state][data-state="error"] [data-disclosure-header] svg {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+/* ---- 思考块：草稿批注 -----------------------------------------------------
+   同一条竖线改画成虚线（点画而非连笔），标题与正文换衬线斜体。 */
+body [data-chat-turn] [data-variant="think"][data-state]::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--cinnabar-tick) 0 4px,
+    transparent 4px 7px
+  );
+}
+body [data-chat-turn] [data-variant="think"][data-state] [data-disclosure-row] {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-style: italic;
+}
+body [data-chat-turn] [data-variant="think"][data-state][data-expanded] [data-open] > :not([data-disclosure-header]) {
+  margin: 2px 0 6px;
+  padding: 6px 12px 8px;
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-style: italic;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (forced-colors: active) {
+  body [data-chat-turn] :where([data-tool], [data-program-call], [data-variant="others"], [data-team-command], [data-variant="think"])[data-state]::before { background: CanvasText; }
+}
+
+
+
 /* ---- state stamps -------------------------------------------------------
    A 24px square seal hung in the row's leading margin, exactly where a note in
    the margin would sit. The glyph carries the meaning; the double rule and the
@@ -1076,14 +2436,14 @@ body[data-ds-dark-theme] {
    cinnabar. Mixing with the host's own hover token keeps a trace of the grey
    so the bar still reads as a scrollbar and not as an accent stripe. */
 @media (hover: hover) {
-  body ::-webkit-scrollbar-thumb:hover {
+  body :not([data-sidebar-scrollbar-quiet])::-webkit-scrollbar-thumb:hover {
     background-color: color-mix(in srgb,
       var(--dsw-alias-state-business-primary) 65%,
       var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2)));
   }
 }
 
-body ::-webkit-scrollbar-thumb:active {
+body :not([data-sidebar-scrollbar-quiet])::-webkit-scrollbar-thumb:active {
   background-color: color-mix(in srgb,
     var(--dsw-alias-state-business-primary) 75%,
     var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2)));
@@ -1111,7 +2471,7 @@ body [data-chat-turn] kbd {
   border: 0.5px solid var(--dsw-alias-border-l1);
   border-radius: var(--dsw-radius-xs, 4px);
   background: var(--dsw-alias-markdown-inline-code);
-  font-family: var(--dsh-font-family-code-default, ui-monospace, monospace);
+  font-family: var(--ds-font-family-code, var(--dsh-font-family-code-default));
   font-size: 0.875em;
   line-height: 1.6;
   box-shadow: inset 0 -1px 0 var(--cinnabar-prose-code-edge);
@@ -1132,6 +2492,165 @@ body[data-ds-dark-theme] {
   --cinnabar-hc-label-tertiary: #b4b1ac;
   --cinnabar-hc-label-caption: #958e82;
   --cinnabar-hc-link: #fe9381;
+  --cinnabar-hc-border-l1: #fef9f157;
+  --cinnabar-hc-border-l2: #fef9f175;
+}
+
+body { color-scheme: light;   --cinnabar-selection: #abd6ff;
+  --cinnabar-selection-text: #12110e;
+  --cinnabar-focus-halo: color-mix(in srgb, #066cb3 28%, transparent); }
+body[data-ds-dark-theme] { color-scheme: dark;   --cinnabar-selection: #446d92;
+  --cinnabar-selection-text: #fef9f1;
+  --cinnabar-focus-halo: color-mix(in srgb, #5db1fc 28%, transparent); }
+
+body {
+  --cinnabar-prose-quote-bg: #ebefee;
+  --cinnabar-prose-quote-rule: #74abcf;
+  --cinnabar-prose-zebra: #f4f1ec;
+  --cinnabar-prose-zebra-hover: #f0ede8;
+  --cinnabar-prose-head-rule: #9dc2da;
+  --cinnabar-prose-code-edge: #dde6ea;
+  --cinnabar-prose-image-shadow: rgba(74, 52, 36, 0.18);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-prose-quote-bg: #1d1b18;
+  --cinnabar-prose-quote-rule: #437097;
+  --cinnabar-prose-zebra: #2e2b27;
+  --cinnabar-prose-zebra-hover: #34312d;
+  --cinnabar-prose-head-rule: #395771;
+  --cinnabar-prose-code-edge: #2a3137;
+  --cinnabar-prose-image-shadow: rgba(0, 0, 0, 0.55);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body {
+  --cinnabar-hc-label-secondary: #52504c;
+  --cinnabar-hc-label-tertiary: #676460;
+  --cinnabar-hc-label-caption: #787166;
+  --cinnabar-hc-link: #00538d;
+  --cinnabar-hc-border-l1: #12110e75;
+  --cinnabar-hc-border-l2: #12110e8f;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-hc-label-secondary: #d6d5d2;
+  --cinnabar-hc-label-tertiary: #b4b1ac;
+  --cinnabar-hc-label-caption: #958e82;
+  --cinnabar-hc-link: #5db1fc;
+  --cinnabar-hc-border-l1: #fef9f157;
+  --cinnabar-hc-border-l2: #fef9f175;
+}
+
+body { color-scheme: light;   --cinnabar-selection: #a8d7bb;
+  --cinnabar-selection-text: #12110e;
+  --cinnabar-focus-halo: color-mix(in srgb, #037649 28%, transparent); }
+body[data-ds-dark-theme] { color-scheme: dark;   --cinnabar-selection: #3c7757;
+  --cinnabar-selection-text: #fef9f1;
+  --cinnabar-focus-halo: color-mix(in srgb, #43c686 28%, transparent); }
+
+body {
+  --cinnabar-prose-quote-bg: #ebefe8;
+  --cinnabar-prose-quote-rule: #72b095;
+  --cinnabar-prose-zebra: #f4f1ec;
+  --cinnabar-prose-zebra-hover: #f0ede8;
+  --cinnabar-prose-head-rule: #9cc6b2;
+  --cinnabar-prose-code-edge: #dce8de;
+  --cinnabar-prose-image-shadow: rgba(74, 52, 36, 0.18);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-prose-quote-bg: #1d1b18;
+  --cinnabar-prose-quote-rule: #357b56;
+  --cinnabar-prose-zebra: #2e2b27;
+  --cinnabar-prose-zebra-hover: #34312d;
+  --cinnabar-prose-head-rule: #2f5f44;
+  --cinnabar-prose-code-edge: #273429;
+  --cinnabar-prose-image-shadow: rgba(0, 0, 0, 0.55);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body {
+  --cinnabar-hc-label-secondary: #52504c;
+  --cinnabar-hc-label-tertiary: #676460;
+  --cinnabar-hc-label-caption: #787166;
+  --cinnabar-hc-link: #005d38;
+  --cinnabar-hc-border-l1: #12110e75;
+  --cinnabar-hc-border-l2: #12110e8f;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-hc-label-secondary: #d6d5d2;
+  --cinnabar-hc-label-tertiary: #b4b1ac;
+  --cinnabar-hc-label-caption: #958e82;
+  --cinnabar-hc-link: #43c686;
+  --cinnabar-hc-border-l1: #fef9f157;
+  --cinnabar-hc-border-l2: #fef9f175;
+}
+
+body { color-scheme: light;   --cinnabar-selection: #cdc3b2;
+  --cinnabar-selection-text: #12110e;
+  --cinnabar-focus-halo: color-mix(in srgb, #6b5b40 28%, transparent); }
+body[data-ds-dark-theme] { color-scheme: dark;   --cinnabar-selection: #6f685d;
+  --cinnabar-selection-text: #fef9f1;
+  --cinnabar-focus-halo: color-mix(in srgb, #b6a993 28%, transparent); }
+
+body {
+  --cinnabar-prose-quote-bg: #f1eee7;
+  --cinnabar-prose-quote-rule: #aba190;
+  --cinnabar-prose-zebra: #f4f1ec;
+  --cinnabar-prose-zebra-hover: #f0ede8;
+  --cinnabar-prose-head-rule: #c4bcae;
+  --cinnabar-prose-code-edge: #e9e4dd;
+  --cinnabar-prose-image-shadow: rgba(74, 52, 36, 0.18);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-prose-quote-bg: #1d1b18;
+  --cinnabar-prose-quote-rule: #746b5d;
+  --cinnabar-prose-zebra: #2e2b27;
+  --cinnabar-prose-zebra-hover: #34312d;
+  --cinnabar-prose-head-rule: #5b5449;
+  --cinnabar-prose-code-edge: #35302a;
+  --cinnabar-prose-image-shadow: rgba(0, 0, 0, 0.55);
+  --cinnabar-prose-heading-width: 34px;
+  --cinnabar-prose-heading-height: 2px;
+  --cinnabar-prose-heading-offset: 8px;
+  --cinnabar-prose-divider-width: 64px;
+}
+
+body {
+  --cinnabar-hc-label-secondary: #52504c;
+  --cinnabar-hc-label-tertiary: #676460;
+  --cinnabar-hc-label-caption: #787166;
+  --cinnabar-hc-link: #5e4e34;
+  --cinnabar-hc-border-l1: #12110e75;
+  --cinnabar-hc-border-l2: #12110e8f;
+}
+
+body[data-ds-dark-theme] {
+  --cinnabar-hc-label-secondary: #d6d5d2;
+  --cinnabar-hc-label-tertiary: #b4b1ac;
+  --cinnabar-hc-label-caption: #958e82;
+  --cinnabar-hc-link: #b6a993;
   --cinnabar-hc-border-l1: #fef9f157;
   --cinnabar-hc-border-l2: #fef9f175;
 }

@@ -1,6 +1,1562 @@
 /* Ernesto-yuan/dsh-theme-switcher — client.js
-   fetched 2026-12-24 from https://raw.githubusercontent.com/Ernesto-yuan/dsh-theme-switcher/main/client.js
+   fetched 2027-01-01 from https://raw.githubusercontent.com/Ernesto-yuan/dsh-theme-switcher/main/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
+[data-glass-tempo=quick]{--glass-swap-time:.25s;--glass-swap-ease:cubic-bezier(0.23,1,0.32,1);--glass-letter-time:.25s;--glass-letter-ease:cubic-bezier(0.23,1,0.32,1)}
+[data-glass-tempo=default]{--glass-swap-time:.38s;--glass-swap-ease:cubic-bezier(.2,.8,.2,1);--glass-letter-time:.4s;--glass-letter-ease:ease-out}
+
+:where([data-glass-host]){position:relative;isolation:isolate}}
+/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
+/* No grey flash on a tap: the glass answers the press itself. */
+[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
+[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Focus as an outline: the reset above clears box-shadow, focus rings included, and forced colors draws no shadows. Unlayered, so it beats a host's outline-none. */
+[data-glass-host]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
+@keyframes glass-marquee{to{transform:translateX(-50%)}}
+[data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
+/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
+@keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
+[data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
+/* What a button says changes letter by letter, each letter out of a blur and the dark (GlassSwap). */
+@keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
+[data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
+@keyframes glass-draw{from{stroke-dashoffset:25}}
+[data-glass-draw]{stroke-dasharray:25;animation:glass-draw .42s cubic-bezier(.65,0,.35,1) .12s both}
+@keyframes glass-spin{to{transform:rotate(1turn)}}
+[data-glass-spin]{animation:glass-spin .8s linear infinite}
+[data-glass-ready] [data-glass-fallback]{visibility:hidden}
+/* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
+[data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
+/* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
+@keyframes glass-fade{from{opacity:0}}
+@keyframes glass-breathe{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
+
+
+isolation:isolate;overflow:visible!important;background:transparent}
+[data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}
+[data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:var(--glass-out,0)}
+[data-glass-popup]:not([data-glass-off]) :is([role=option],[role=menuitem],[data-glass-item]){opacity:calc(var(--glass-base,1) * var(--glass-in));translate:0 calc((1 - var(--glass-in)) * 6px)}
+[data-glass-popup] :is([role=option],[role=menuitem],[data-glass-item])[data-disabled]{--glass-base:.4}
+[data-glass-popup][data-glass-arriving] :is([role=listbox],[role=menu],[data-glass-list]){overflow:hidden}
+[data-glass-popup][data-glass-off] :is([role=listbox],[role=menu],[data-glass-list]){transition:opacity .16s ease}
+[data-glass-popup][data-glass-off]:is([data-starting-style],[data-ending-style]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:0}
+[data-glass-anchor]>:not(canvas){translate:0 var(--glass-sway-y,0px);scale:var(--glass-sway-sx,1) var(--glass-sway-sy,1);filter:var(--glass-lit,none)}
+[data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){translate:var(--glass-ride-x,0px) var(--glass-ride-y,0px);scale:var(--glass-zoom,1);clip-path:var(--glass-clip,none);filter:var(--glass-list-lit,) var(--glass-soft,)}
+[data-glass-anchor][data-glass-morphing]>:not(canvas){filter:var(--glass-lit,) blur(var(--glass-label-blur,0px)) opacity(var(--glass-label,1))}
+[data-glass-hold]{position:absolute;width:0;height:0;opacity:1;pointer-events:none}
+[data-glass-card-shadow]{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 20px 48px oklch(0 0 0 / .105),0 3px 10px oklch(0 0 0 / .045)}
+[data-glass-popup][data-glass-tone=dark]>[data-glass-card-shadow]{box-shadow:0 22px 55px oklch(0 0 0 / .34)}
+[data-glass-popup][data-glass-off]>[data-glass-card-shadow]{opacity:1!important}
+[data-glass-anchor][data-glass-label=in] :is([data-glass-char],svg){
+[data-glass-anchor][data-glass-morphing] :is([data-glass-char],svg){opacity:0}
+@keyframes glass-char{from{opacity:0;to{opacity:1;filter:blur(0) brightness(1)}}
+@keyframes glass-char-fade{from{opacity:0}}
+@keyframes glass-hold{to{opacity:0}}
+[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:glass-hold 60s linear forwards}
+@media (prefers-reduced-motion:reduce){
+[data-glass-anchor]:not([data-glass-label=in]) :is([data-glass-char],svg){opacity:1!important;animation:none!important}
+[data-glass-anchor][data-glass-label=in] :is([data-glass-char],svg){animation:glass-char-fade .15s ease-out both!important}
+[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:none}
+}
+
+
+
+html[data-sweep] { view-transition-name: root !important; }
+html[data-sweep] [data-sweep-unnamed] { view-transition-name: none !important; }
+html[data-sweep] [data-glass-gather] { view-transition-name: sweep-lean !important; }
+html[data-sweep] [data-sweep-band] { view-transition-name: sweep-band !important; }
+html[data-sweep] [data-sweep-kept] { view-transition-name: sweep-keep !important; }
+@keyframes sweep-hold { from { opacity: 1; } to { opacity: 1; } }
+html[data-sweep]::view-transition { pointer-events: none; }
+html[data-sweep]::view-transition-group(*) { animation: sweep-hold 86400s linear both; }
+html[data-sweep]::view-transition-image-pair(*) { isolation: auto; }
+html[data-sweep]::view-transition-old(*),
+html[data-sweep]::view-transition-new(*) { animation: none; mix-blend-mode: normal; opacity: 1; }
+html[data-sweep]::view-transition-old(root) { z-index: 2; }
+html[data-sweep]::view-transition-new(root) { z-index: 1; }
+html[data-sweep]::view-transition-group(sweep-lean) { z-index: 2147483645; }
+html[data-sweep]::view-transition-group(sweep-band) { z-index: 2147483646; }
+html[data-sweep]::view-transition-group(sweep-keep) { z-index: 2147483647; }
+html[data-sweep]::view-transition-old(sweep-lean),
+html[data-sweep]::view-transition-old(sweep-band),
+html[data-sweep]::view-transition-old(sweep-keep) { display: none; }
+html[data-sweep]::view-transition-old(sweep-keep):only-child { display: block; }
+
+
+
+.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre}
+.t-reel-col{position:relative;display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
+.t-reel-sizer{visibility:hidden}
+.t-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}
+.t-reel-sep{display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
+@media (prefers-reduced-motion:reduce){.t-reel-digit{filter:none!important}}
+
+
+
+@keyframes glass-search-in{from{opacity:0;scale:var(--glass-search-from,1.1);filter:blur(4px)}}
+[data-glass-arrive]{animation:glass-search-in var(--glass-search-ms,149ms) cubic-bezier(.2,.9,.3,1.12)}
+@keyframes glass-search-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){[data-glass-arrive]{animation:glass-search-fade .15s ease-out}}
+
+
+@layer ui-sdk {
+:where([data-slot="toast-region"]) { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; max-width: 100vw }
+:where([data-slot="toast-region"][data-side="bottom"]) { bottom: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom, 0px)) }
+:where([data-slot="toast-region"][data-side="top"]) { top: env(safe-area-inset-top, 0px) }
+:where([data-slot="toast-region"][data-align="start"]) { inset-inline-start: env(safe-area-inset-left, 0px) }
+:where([data-slot="toast-region"][data-align="end"]) { inset-inline-end: env(safe-area-inset-right, 0px) }
+:where([data-slot="toast-region"][data-align="center"]) { left: 50%; translate: -50% 0 }
+:where([data-slot="toast-list"]) { margin: 0; padding: 0; list-style: none }
+}
+
+/* DSH gives every surface a superellipse corner; Liquid Glass UI's pills and
+   circles are authored for ordinary round corners. Keep its geometry intact. */
+:is([data-glass-host], [data-glass-popup], .lg-ui),
+:is([data-glass-host], [data-glass-popup], .lg-ui) *,
+:is([data-glass-host], [data-glass-popup], .lg-ui) *::before,
+:is([data-glass-host], [data-glass-popup], .lg-ui) *::after {
+  corner-shape: round;
+}
+
+.lg-studio-trigger {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.lg-studio-trigger-wide {
+  flex: 1 1 auto;
+  padding-inline: 0.375rem;
+  padding-block-end: 0.25rem;
+}
+
+.lg-studio-trigger-rail {
+  align-items: center;
+  justify-content: center;
+}
+
+.lg-studio-trigger-button-wide {
+  inline-size: 100%;
+  justify-content: flex-start;
+  padding-inline: 0.75rem;
+}
+
+.lg-studio-trigger-button-rail {
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding-inline: 0;
+}
+
+.lg-new-session-wide {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.lg-new-session-button {
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.lg-studio-dialog {
+  inline-size: min(48rem, calc(100vw - 2rem));
+  width: min(48rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 1.375rem 1.375rem 0.875rem;
+  gap: 0.75rem;
+  border-radius: 2.3rem;
+}
+
+/* Harness keeps its modal masks out of the Windows caption strip. The UI SDK
+   backdrop covers the whole viewport, so dimming the page left the caption
+   buttons at the top right undimmed in a different colour. */
+[data-glass-skip][role='presentation'] {
+  inset-block-start: var(--dsh-frame-chrome-top, 0px) !important;
+}
+
+.lg-studio-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lg-studio-heading {
+  min-inline-size: 0;
+}
+
+/* Inline settings use the same page rhythm as Harness's own Settings sections:
+   page title, group heading, then a list of settings inside a card. */
+.lg-settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  box-sizing: border-box;
+  color: var(--dsw-alias-label-primary);
+}
+
+.lg-settings-page-title {
+  margin: 0 0 -4px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.lg-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lg-settings-group-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.lg-settings-card {
+  min-width: 0;
+  padding: 0 16px;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-xl);
+  background: transparent;
+}
+
+.lg-settings-card .lg-studio-stack {
+  gap: 0;
+  padding-block: 0;
+}
+
+.lg-settings-card .lg-studio-stack > * {
+  padding-block: 14px;
+}
+
+.lg-settings-card .lg-studio-stack > * + * {
+  border-block-start: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.lg-settings-card .lg-studio-label {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+.lg-settings-card .lg-studio-help {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  min-inline-size: 1.75rem;
+}
+
+.lg-settings-card .lg-studio-help > svg {
+  inline-size: 0.9375rem;
+  block-size: 0.9375rem;
+}
+
+.lg-settings-card .lg-studio-theme-trigger {
+  block-size: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.875rem;
+  padding-inline: 0.75rem;
+}
+
+.lg-settings-credit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.lg-settings-credit-mark {
+  display: inline-flex;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--dsh-lg-accent, #6e9bff);
+  background: color-mix(in srgb, var(--dsh-lg-accent, #6e9bff) 16%, transparent);
+}
+
+.lg-settings-credit-mark > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.lg-settings-credit-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.lg-settings-credit-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lg-settings-credit-meta {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0.65;
+}
+
+.lg-settings-reset-row {
+  justify-content: flex-end;
+}
+
+.lg-studio-credit-badge {
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-end: 0.875rem;
+  z-index: 2;
+  background: var(--dsh-lg-accent, #0a84ff);
+  color: var(--dsh-lg-accent-ink, #000000);
+}
+
+.lg-studio-title {
+  margin: 0;
+  font-family: 'Cal Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.lg-studio-subtitle {
+  margin-block-start: 0.35rem;
+  margin-block-end: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  opacity: 0.68;
+}
+
+.lg-studio-close {
+  flex: none;
+  inline-size: 3rem;
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.lg-studio-close > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.lg-studio-search {
+  flex: none;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.lg-studio-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.lg-studio-tabbar {
+  order: 1;
+  align-self: center;
+  flex: none;
+  margin-block-start: 0.75rem;
+}
+
+.lg-studio-panels {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 2px 0.5rem;
+  padding-inline: 0.375rem;
+  margin-inline: -0.375rem;
+}
+
+.lg-studio-panels > * {
+  outline: none;
+}
+
+.lg-studio-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.lg-studio-foot > button {
+  min-inline-size: 5rem;
+}
+
+.lg-studio-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-block: 2px 0.375rem;
+}
+
+.lg-studio-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.lg-studio-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.125rem;
+}
+
+.lg-studio-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0.82;
+}
+
+.lg-studio-help {
+  flex: none;
+  inline-size: 3rem;
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.lg-studio-help > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.lg-studio-surface-tabs {
+  align-self: flex-start;
+}
+
+.lg-studio-range-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.25rem;
+}
+
+.lg-studio-select-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.lg-studio-select {
+  inline-size: 100%;
+  width: 100%;
+}
+
+.lg-studio-presets-trigger {
+  block-size: 3rem;
+  height: 3rem;
+  padding-inline: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.lg-studio-custom-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.625rem;
+}
+
+.lg-studio-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.lg-studio-field-label {
+  display: block;
+  margin-block-end: 0.375rem;
+  padding-inline: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+.lg-studio-input {
+  inline-size: 100%;
+  width: 100%;
+}
+
+.lg-studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lg-studio-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.lg-studio-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  gap: 0.75rem;
+}
+
+.lg-studio-toggle-row > * {
+  inline-size: 100%;
+  justify-content: space-between;
+}
+
+.lg-studio-toggle-row label {
+  text-align: start;
+}
+
+.lg-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lg-studio-theme-row {
+  justify-content: space-between;
+}
+
+.lg-studio-theme-trigger {
+  block-size: 3rem;
+  height: 3rem;
+  font-size: 0.9375rem;
+}
+
+.lg-studio-accordion {
+  inline-size: 100%;
+}
+
+.lg-studio-accordion-close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 10;
+}
+
+.lg-studio-credit {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 1.375rem;
+  overflow: visible;
+}
+
+.lg-studio-credit-mark {
+  display: inline-flex;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--dsh-lg-accent, #6e9bff);
+  background: color-mix(in srgb, var(--dsh-lg-accent, #6e9bff) 16%, transparent);
+}
+
+.lg-studio-credit-mark > svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.lg-studio-credit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.lg-studio-credit-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lg-studio-credit-meta {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0.65;
+}
+
+.lg-studio-reset-track {
+  inline-size: 100%;
+}
+
+.lg-studio-reset-fill {
+  background: var(--dsh-lg-accent, #0a84ff);
+  color: var(--dsh-lg-accent-ink, #000000);
+}
+
+@media (max-width: 760px) {
+  .lg-studio-dialog {
+    inline-size: calc(100vw - 1.25rem);
+    width: calc(100vw - 1.25rem);
+    max-block-size: calc(100dvh - 1.25rem);
+    max-height: calc(100dvh - 1.25rem);
+    padding: 1.125rem 1rem 0.875rem;
+    border-radius: 2rem;
+  }
+
+  .lg-studio-range-grid,
+  .lg-studio-select-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-studio-custom-form {
+    flex-wrap: wrap;
+  }
+}
+
+/* Official GlassButton skins layered over Harness' own composer triggers. */
+.lg-glass-skin-slot {
+  z-index: 100;
+  pointer-events: auto;
+}
+
+.lg-glass-skin-button {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0 !important;
+  gap: 0 !important;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  border-radius: 999px !important;
+}
+
+.lg-glass-skin-primary {
+  background-color: var(--dsw-alias-button-info-fill, #2563eb) !important;
+  color: var(--dsw-alias-label-on-color, #ffffff) !important;
+}
+
+.lg-glass-skin-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lg-glass-skin-content svg {
+  flex: none;
+}
+
+/* Official GlassTabs over the plugin page's header tabs. The native tablist
+   keeps its box and scrolling geometry; only the glass control is visible. */
+.lg-plugin-tabs {
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
+.lg-plugin-tabs-control {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.lg-plugin-tabs-control > [role='radio'] {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: 0.5rem;
+}
+
+/* The plugin page's Add control: two separate glass pills and the official
+   GlassPopover for its secondary choices (the slot's create-plugin row). */
+.lg-add-plugin-skins {
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.lg-add-plugin-primary {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 100%;
+  pointer-events: auto;
+}
+
+.lg-add-plugin-more {
+  position: relative;
+  flex: none;
+  block-size: 100%;
+  pointer-events: auto;
+}
+
+.lg-add-plugin-trigger svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+
+.lg-add-plugin-popover {
+  inline-size: min(20rem, calc(100vw - 1rem));
+  padding: 0.375rem !important;
+  border-radius: 1.5rem !important;
+}
+
+.lg-add-plugin-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.lg-add-plugin-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 72px;
+  white-space: normal;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lg-add-plugin-menu [role='menuitem'][data-highlighted],
+.lg-add-plugin-menu [role='menuitem']:hover:not(:disabled),
+.lg-add-plugin-menu [role='menuitem']:focus-visible:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
+  outline: none;
+}
+
+.lg-add-plugin-menu [role='menuitem']:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.lg-contributed-action { display: contents; }
+.lg-contributed-action > [class*='_itemLabel'] { white-space: normal; min-width: 0; }
+
+.lg-add-plugin-item-icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-menu-icon, var(--dsw-alias-label-tertiary, #777777));
+}
+
+.lg-add-plugin-item-icon svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.lg-add-plugin-item-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+.lg-add-plugin-item-description {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.lg-switch-skin-slot {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.lg-switch-skin-slot > div {
+  gap: 0 !important;
+}
+
+.lg-switch-skin-slot [data-slot='switch'] {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font: inherit;
+  corner-shape: round;
+}
+
+.lg-switch-skin-slot [data-slot='switch'] * {
+  corner-shape: round;
+}
+
+.lg-switch-skin-slot label {
+  display: none !important;
+}
+
+.lg-settings-select-slot {
+  position: absolute;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.lg-settings-select {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  gap: 0 !important;
+}
+
+.lg-settings-select > div:first-child {
+  display: none !important;
+}
+
+.lg-settings-select > button {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  padding-inline: 0.625rem !important;
+  gap: 0.375rem !important;
+  border-radius: 999px !important;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+}
+
+.lg-settings-select-content {
+  min-inline-size: min(11.5rem, calc(100vw - 1.5rem));
+}
+
+/* Keep the replacement inside Harness' own footer so its display, clipping
+   and drawer transitions apply to the account button, including DevTools resize. */
+:has(> button[data-signed-out] + .lg-account-menu-anchor) {
+  position: relative;
+}
+button[data-signed-out]:has(+ .lg-account-menu-anchor) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.lg-account-menu-anchor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: auto;
+}
+button[data-signed-out][data-collapsed='true'] + .lg-account-menu-anchor {
+  width: 36px;
+}
+
+.lg-account-menu-trigger {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  min-inline-size: 0 !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  text-align: start;
+}
+
+.lg-account-trigger-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.lg-account-menu-trigger-compact {
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.lg-account-menu {
+  min-inline-size: 190px;
+}
+
+.lg-preset-menu-anchor {
+  position: fixed;
+  z-index: 900;
+}
+
+.lg-preset-menu-trigger {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  min-inline-size: 0 !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  /* Mirror the native chip's geometry (8px padding, 4px gaps, 14px
+     chevron) and drop the transparent 1px layout border so the measured
+     width is not spent twice. The label can then truncate without pushing
+     either icon into the edge of the pill. */
+  padding: 0 0.5rem !important;
+  border-width: 0 !important;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+}
+
+.lg-preset-menu-trigger > span {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.lg-preset-trigger-content {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.lg-preset-trigger-content > svg:first-child {
+  inline-size: 1rem !important;
+  block-size: 1rem !important;
+}
+
+.lg-preset-trigger-content > svg:last-child {
+  inline-size: 0.875rem !important;
+  block-size: 0.875rem !important;
+}
+
+.lg-preset-trigger-content > span {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.lg-preset-menu {
+  inline-size: min(22rem, calc(100vw - 1.5rem));
+  max-block-size: min(32rem, 65dvh);
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.lg-preset-menu [role='menuitemradio'] {
+  block-size: auto !important;
+  min-block-size: 2.5rem;
+  align-items: flex-start !important;
+  padding-block: 0.5rem !important;
+  white-space: normal !important;
+}
+
+.lg-preset-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  padding-block: 0.25rem;
+}
+
+.lg-preset-item-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lg-preset-item-description {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  opacity: 0.68;
+  white-space: normal;
+}
+
+.lg-model-seat {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.lg-permission-seat {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.lg-model-trigger,
+.lg-permission-trigger {
+  block-size: 2rem !important;
+  padding-inline: 0.625rem !important;
+  gap: 0.375rem !important;
+  border-radius: 999px !important;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+}
+
+.lg-model-trigger-label {
+  max-inline-size: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-native-shield {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.lg-permission-trigger .lg-native-shield svg,
+.lg-permission-menu [data-glass-item] .lg-native-shield svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+:is(.lg-permission-trigger, .lg-model-trigger) .lg-native-chevron {
+  width: 12px;
+  height: 12px;
+}
+:is(.lg-permission-trigger, .lg-model-trigger)[aria-expanded='true'] .lg-native-chevron {
+  transform: rotate(180deg);
+}
+
+.lg-permission-trigger-label {
+  max-inline-size: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-permission-menu {
+  inline-size: min(18rem, calc(100vw - 1.5rem));
+  max-block-size: min(28rem, 60dvh);
+  overflow-y: auto;
+  padding: 4px;
+  font-size: 0.8125rem;
+}
+
+.lg-permission-menu [role='menuitemradio'] {
+  block-size: auto;
+  min-block-size: 2.5rem;
+  padding-block: 0.45rem;
+  white-space: normal;
+}
+
+.lg-permission-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+.lg-permission-option-description {
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.1rem;
+  white-space: normal;
+}
+
+.lg-permission-dialog {
+  inline-size: min(30rem, calc(100vw - 2rem));
+}
+
+.lg-signout-dialog {
+  inline-size: min(30rem, calc(100vw - 2rem));
+}
+
+.lg-signout-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lg-signout-close {
+  flex: none;
+  inline-size: 3rem;
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.lg-signout-close > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.lg-signout-error {
+  margin: 0;
+  color: var(--dsw-alias-state-error-primary, #b42318);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.lg-model-trigger-effort {
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.75rem;
+}
+
+.lg-model-menu {
+  inline-size: min(17rem, calc(100vw - 1.5rem));
+  max-block-size: min(28rem, 60dvh);
+  overflow-y: auto;
+  padding: 4px;
+  font-size: 0.8125rem;
+}
+
+.lg-model-submenu {
+  inline-size: min(16rem, calc(100vw - 1.5rem));
+  max-block-size: min(22rem, 55dvh);
+  overflow-y: auto;
+  padding: 4px;
+  font-size: 0.8125rem;
+}
+
+.lg-model-menu [data-glass-item],
+.lg-model-submenu [data-glass-item],
+.lg-permission-menu [data-glass-item] {
+  block-size: 2.125rem;
+  padding-inline: 0.625rem;
+  gap: 0.375rem;
+  border-radius: 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.lg-model-menu [data-glass-item] svg,
+.lg-model-submenu [data-glass-item] svg,
+.lg-permission-menu [data-glass-item] svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.lg-model-sub-value {
+  margin-inline-start: auto;
+  max-inline-size: 9rem;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-model-sub-value + svg {
+  margin-inline-start: 0.25rem !important;
+}
+
+.lg-model-error {
+  color: var(--dsw-alias-state-error-primary, #b42318) !important;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  white-space: normal;
+}
+
+.lg-model-empty {
+  padding: 0.625rem 0.875rem;
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.8125rem;
+}
+
+.lg-model-pane-title {
+  padding: 0.5rem 0.875rem 0.25rem;
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.lg-model-team-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lg-model-team-help {
+  margin: 0;
+  padding: 0.15rem 0.875rem 0.6rem;
+  color: var(--dsw-alias-label-tertiary, #777777);
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  white-space: normal;
+}
+
+/* Compact command menu: same DSH candidate model, rendered as a GlassCard. */
+.lg-command-menu-shell {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 100;
+  inline-size: 100%;
+  max-block-size: min(400px, 55dvh);
+  display: flex;
+  transform-origin: bottom left;
+  animation: lg-command-menu-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lg-command-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-command-menu-shell {
+    animation: none;
+  }
+}
+
+.lg-command-menu {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 0;
+  max-block-size: min(400px, 55dvh);
+  overflow: hidden;
+  padding: 0.375rem;
+  border-radius: 1.5rem !important;
+  box-sizing: border-box;
+  font-size: 0.8125rem;
+}
+
+.lg-command-menu > [data-glass-list] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.lg-command-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  min-inline-size: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  pointer-events: none;
+}
+
+/* Session/workspace context menus use the official GlassMenu instead of the
+   popup rendered by Harness's own context-menu plugin. */
+html[data-lg-context-menu] [data-menu-material] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.lg-context-anchor {
+  position: fixed;
+  z-index: 1700;
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* The hidden GlassMenu trigger is only the origin of the glass motion; its
+   circular glass body must not stay behind on the page after the menu opens. */
+.lg-context-anchor .lg-command-anchor {
+  inline-size: 2px !important;
+  block-size: 2px !important;
+  opacity: 0;
+}
+
+.lg-context-menu,
+.lg-context-submenu {
+  min-inline-size: 13.5rem;
+  max-inline-size: 20rem;
+  padding: 4px !important;
+}
+
+.lg-context-menu [role='menuitem'],
+.lg-context-submenu [role='menuitem'] {
+  block-size: auto !important;
+  min-block-size: 0 !important;
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  gap: 6px !important;
+  border-radius: 10px !important;
+}
+
+.lg-context-menu[data-lg-kind='image'] {
+  min-inline-size: 10rem;
+  max-block-size: min(26rem, 85vh);
+  overflow-y: auto;
+}
+
+.lg-context-item-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.lg-context-icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.lg-context-icon svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.lg-context-icon img {
+  display: block;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+.lg-context-item-danger {
+  color: var(--dsw-alias-error-fill, #d33c36) !important;
+}
+
+.lg-command-viewport {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
+}
+
+.lg-command-group-title,
+.lg-command-section-title {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--dsw-alias-label-tertiary, #858585);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.lg-command-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #202020);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lg-command-item[data-active] {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
+}
+
+.lg-command-item[aria-selected='true'] {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
+}
+
+.lg-command-item-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--dsw-alias-label-secondary, #5f5f5f);
+}
+
+.lg-command-item-icon svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.lg-command-item-name {
+  flex: none;
+  max-inline-size: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-command-item-alias {
+  flex: none;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, #858585);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-command-item-description {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, #858585);
+  font-size: 0.75rem;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-command-drill {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  color: var(--dsw-alias-label-tertiary, #858585);
+}
+
+.lg-command-item[aria-selected='true'] .lg-command-drill {
+  color: var(--dsw-alias-label-primary, #202020);
+}
+
+.lg-command-crumbs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.25rem 0.375rem;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
+  margin-bottom: 0.125rem;
+}
+
+.lg-command-crumb {
+  padding: 0.125rem 0.3125rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5f5f5f);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.lg-command-crumb:disabled {
+  color: var(--dsw-alias-label-primary, #202020);
+  cursor: default;
+}
+
+.lg-command-crumb-separator {
+  display: inline-flex;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary, #858585);
+}
+
+.lg-command-crumb-separator svg,
+.lg-command-drill svg {
+  inline-size: 0.8125rem;
+  block-size: 0.8125rem;
+}
+
+.lg-command-skeleton {
+  display: flex;
+  align-items: center;
+  block-size: 2.375rem;
+  padding: 0.5rem 0.625rem;
+  box-sizing: border-box;
+}
+
+.lg-command-skeleton span {
+  block-size: 1.125rem;
+  border-radius: 0.375rem;
+  background: var(--dsw-alias-bg-skeleton, rgba(127, 127, 127, 0.16));
+  opacity: 0.7;
+}
+
+/* Electron paints the caption buttons outside the DOM snapshot. Expose the
+   new title bar at the same time, without cutting the moving wave's own path. */
+html[data-windows-titlebar]:not([data-fullscreen]) {
+  --lg-caption-height: var(--dsh-windows-titlebar-height, var(--dsh-frame-chrome-top, 40px));
+}
+html[data-windows-titlebar][data-sweep]::view-transition-old(root),
+html[data-windows-titlebar][data-sweep]::view-transition-group(sweep-band),
+html[data-windows-titlebar] [data-sweep-band] {
+  mask-image: linear-gradient(transparent var(--lg-caption-height, 0px), black var(--lg-caption-height, 0px));
+}
+
+[class*='_heroWorkspaceRow']:has(> .lg-workspace-anchor) {
+  position: relative;
+  column-gap: 6px;
+}
+[data-lg-workspace-source] { visibility: hidden !important; }
+.lg-workspace-anchor { position: absolute; }
+.lg-workspace-dropdown { width: min(264px, calc(100vw - 24px)); }
+.lg-workspace-anchor .lg-preset-menu-trigger { padding-inline: 6px !important; font-size: 13px !important; }
+.lg-workspace-anchor .lg-preset-trigger-content { gap: 3px; }
+.lg-workspace-anchor .lg-preset-trigger-content > svg:last-child { inline-size: 12px !important; }
+.lg-workspace-search {
+  display: flex; align-items: center; gap: 7px; margin: 4px; padding: 8px 12px;
+  border-radius: 16px; background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid transparent;
+}
+.lg-workspace-search:focus-within { border-color: var(--dsh-lg-accent); }
+.lg-workspace-search input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit;
+}
+/* Inherit Harness's themed scrollbar like the language picker. Chromium's
+   scrollbar-width: thin would replace it with the Windows arrow controls. */
+.lg-workspace-options {
+  overflow-y: auto;
+  max-height: min(240px, 38vh);
+  overscroll-behavior-y: contain;
+}
+.lg-workspace-options::-webkit-scrollbar-button { display: none; height: 0; }
+.lg-workspace-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lg-workspace-options [role='status'] { padding: 12px; opacity: .7; }
+
+.lg-dropdown-origin {
+  position: fixed !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.lg-action-dropdown {
+  min-inline-size: min(210px, calc(100vw - 24px));
+  max-inline-size: min(360px, calc(100vw - 24px));
+}
+.lg-action-dropdown > [data-glass-list] {
+  max-block-size: min(70vh, var(--available-height, 70vh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lg-dropdown-label { font-size: 12px; opacity: .65; padding: 5px 12px 3px; }
+.lg-dropdown-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.lg-action-dropdown.lg-dense [role='menuitem'] { min-height: 32px; height: auto; font-size: 13px; padding: 6px 10px; }
+
+
+
 .dsh-theme-switcher-page { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 16px; }
 .dsh-theme-switcher-panel { box-sizing: border-box; height: 100%; overflow-y: auto; padding: 28px 32px 48px; }
 .dsh-theme-switcher-panel-inner { max-width: 960px; margin: 0 auto; }
@@ -9,10 +1565,25 @@
 .dsh-theme-switcher-title { margin: 0; font-size: 16px; font-weight: 500; line-height: 24px; color: var(--dsw-alias-label-primary); }
 .dsh-theme-switcher-lead { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
 .dsh-theme-switcher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+.dsh-theme-switcher-card-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dsh-theme-switcher-card { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: var(--dsw-radius-md); border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.dsh-theme-switcher-card-wrap > .dsh-theme-switcher-card { flex: 1; width: 100%; }
 .dsh-theme-switcher-card:hover { border-color: var(--dsw-alias-border-l2); }
 .dsh-theme-switcher-card[aria-pressed="true"] { border-color: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 1px var(--dsw-alias-brand-primary); }
 .dsh-theme-switcher-card:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.dsh-theme-switcher-details-btn { align-self: flex-start; padding: 0; border: none; background: transparent; color: var(--dsw-alias-brand-primary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; }
+.dsh-theme-switcher-details-btn:hover { text-decoration: underline; }
+.dsh-theme-switcher-details-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; border-radius: 4px; }
+.dsh-theme-switcher-details { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 18px; padding: 12px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-1); }
+.dsh-theme-switcher-details-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dsh-theme-switcher-details-title { margin: 0; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--dsw-alias-label-primary); }
+.dsh-theme-switcher-swatch-row { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11px; line-height: 16px; }
+.dsh-theme-switcher-swatch { flex: none; width: 16px; height: 16px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 4px; }
+.dsh-theme-switcher-swatch-label { flex: none; width: 74px; color: var(--dsw-alias-label-secondary); }
+.dsh-theme-switcher-swatch-value { min-width: 0; overflow-wrap: anywhere; color: var(--dsw-alias-label-primary); font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 11px; line-height: 16px; }
+.dsh-theme-switcher-gradient-values { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.dsh-theme-switcher-gradient-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
+.dsh-theme-switcher-gradient-dot { flex: none; width: 12px; height: 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 50%; }
 .dsh-theme-switcher-preview { display: flex; height: 68px; border-radius: calc(var(--dsw-radius-md) - 5px); overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); }
 .dsh-theme-switcher-pane { display: flex; flex: 1 1 0; min-width: 0; }
 .dsh-theme-switcher-pane-side { display: block; width: 24%; height: 100%; }
@@ -25,6 +1596,7 @@
 .dsh-theme-switcher-check { flex: none; font-size: 11px; line-height: 16px; color: var(--dsw-alias-brand-primary); }
 .dsh-theme-switcher-desc { font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary); }
 .dsh-theme-switcher-note { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+.dsh-theme-switcher-embedded { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--dsw-alias-border-l1); }
 .dsh-theme-switcher-error { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-state-error-primary); }
 .dsh-theme-switcher-glass { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 16px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-1); }
 .dsh-theme-switcher-glass-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -47,10 +1619,6 @@
 .dsh-theme-switcher-blend-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .dsh-theme-switcher-blend-title { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); }
 .dsh-theme-switcher-blend-hint { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
-.dsh-theme-switcher-emoji-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.dsh-theme-switcher-emoji { box-sizing: border-box; width: 78px; height: 54px; padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-sm); background-position: center; background-size: cover; cursor: pointer; }
-.dsh-theme-switcher-emoji:hover { border-color: var(--dsw-alias-brand-primary); }
-.dsh-theme-switcher-emoji[aria-pressed="true"] { border-color: var(--dsw-alias-brand-primary); box-shadow: inset 0 0 0 2px var(--dsw-alias-brand-primary); }
 .dsh-theme-switcher-custom { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-1); }
 .dsh-theme-switcher-custom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dsh-theme-switcher-custom-name { flex: none; width: 84px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
@@ -64,6 +1632,12 @@
 .dsh-theme-switcher-stop-remove { width: 18px; border-style: solid; font-size: 13px; }
 .dsh-theme-switcher-stop-add:hover:not(:disabled), .dsh-theme-switcher-stop-remove:hover { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
 .dsh-theme-switcher-stop-add:disabled { opacity: .4; cursor: default; }
+.dsh-theme-switcher-blob-row { display: flex; align-items: flex-start; gap: 8px; }
+.dsh-theme-switcher-blob-editor { position: relative; flex: 1; min-width: 180px; height: 120px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background-size: cover; touch-action: none; overflow: hidden; }
+.dsh-theme-switcher-blob-dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); cursor: grab; touch-action: none; }
+.dsh-theme-switcher-blob-dot:active { cursor: grabbing; }
+.dsh-theme-switcher-blob-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.dsh-theme-switcher-blob-hint { flex-basis: 100%; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
 .dsh-theme-switcher-custom-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 8px; min-height: 28px; }
 .dsh-theme-switcher-custom-empty { font-size: 12px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
 .dsh-theme-switcher-saved { display: flex; flex-direction: column; gap: 4px; width: 78px; }
@@ -99,15 +1673,15 @@
 [role="dialog"][aria-modal="true"],
 [role="menu"],
 [role="listbox"] {
-  background-color: color-mix(in srgb, var(--dsw-alias-bg-overlay) 80%, transparent);
+  background-color: color-mix(in srgb, var(--dsw-alias-bg-overlay) 94%, transparent);
 }
 /* The host's own menu surface is already labelled translucent, so push it
    further: a menu over content is the surface where the blur is visible. */
 [data-menu-material] {
-  background-color: color-mix(in srgb, var(--dsw-alias-bg-overlay) 62%, transparent) !important;
+  background-color: color-mix(in srgb, var(--dsw-alias-bg-overlay) 94%, transparent) !important;
 }
 [data-composer-card] {
-  background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 76%, transparent);
+  background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 94%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
 }
