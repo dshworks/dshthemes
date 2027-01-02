@@ -1,5 +1,5 @@
 /* kleinklein0824/dsh-official-skin — lib/client.js
-   fetched 2026-12-25 from https://raw.githubusercontent.com/kleinklein0824/dsh-official-skin/main/lib/client.js
+   fetched 2027-01-02 from https://raw.githubusercontent.com/kleinklein0824/dsh-official-skin/main/lib/client.js
    CSS strings extracted from the source; rendered on the stock rc.6 shell at dshthemes.com */
 /*!
  * dsh-deepseek-bg.css
@@ -145,19 +145,60 @@ html[data-dsh-ds-native-leap="on"] body:not([data-ds-dark-theme]) canvas[data-ho
   filter: var(--dsh-ds-native-whale-filter, grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg) drop-shadow(0 0 .38px rgba(2, 36, 82, .95)));
 }
 
-/* 切主题时宿主自己的面板底色/文字色是瞬间跳变的，跟背景的 500ms 淡入淡出
-   对不上，看起来就是「背景在渐变、界面在闪」。给常见容器挂一条底色/文字的
-   短过渡，两边节奏就一致了。只影响切换的那一瞬间，静止状态与原来完全一致。 */
-/* 只在这一小段时间里挂过渡，否则所有 hover 都会变成 350ms 的慢动作 */
-body.dsh-ds-theme-anim,
-body.dsh-ds-theme-anim * {
+/* v1.4.0：玻璃/卡片颜色收敛成 body 上的主题变量。切主题只需要换掉 body 上的
+   data-ds-dark-theme，所有玻璃元素由 CSS 一次性更新，不再逐个重写内联样式。
+   变量取值与 1.3.10 的 JS 内联颜色逐字一致，静止观感完全不变。 */
+body {
+  --dsh-ds-glass-bg: rgba(13, 15, 19, 0.55);
+  --dsh-ds-glass-ring: inset 0 0 0 1px hsla(0, 0%, 100%, 0.08);
+  --dsh-ds-card-bg: rgba(13, 15, 19, 0.55);
+  --dsh-ds-card-border: hsla(0, 0%, 100%, 0.08);
+  --dsh-ds-card-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.2), 0 0 4px 0 rgba(0, 0, 0, 0.02), 0 12px 32px 0 rgba(0, 0, 0, 0.08);
+  --dsh-ds-side-border: hsla(0, 0%, 100%, 0.08);
+}
+body:not([data-ds-dark-theme]) {
+  --dsh-ds-glass-bg: rgba(255, 255, 255, 0.10);
+  --dsh-ds-glass-ring: inset 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --dsh-ds-card-bg: rgba(255, 255, 255, 0.10);
+  --dsh-ds-card-border: rgba(15, 23, 42, 0.08);
+  --dsh-ds-card-shadow: 0 0 1px 0 rgba(15, 23, 42, 0.06), 0 12px 32px 0 rgba(15, 23, 42, 0.08);
+  --dsh-ds-side-border: rgba(15, 23, 42, 0.08);
+}
+
+/* 切主题时宿主自己的面板底色/文字色是瞬间跳变的，跟背景的 300ms 淡入淡出
+   对不上，看起来就是「背景在渐变、界面在闪」。v1.4.0 只给少数壳层容器挂
+   短过渡（1.3.10 的 body.* 会命中全部 13,000+ 节点，实测一次切主题触发
+   2 秒样式重算和 1 秒长任务）。静止状态与原来完全一致。 */
+body.dsh-ds-theme-anim .mP3x-q_sidebarCol,
+body.dsh-ds-theme-anim .mP3x-q_centerCol,
+body.dsh-ds-theme-anim .mP3x-q_rightbarCol,
+body.dsh-ds-theme-anim [data-slot="root"] > div,
+body.dsh-ds-theme-anim [data-slot="conversation"] > div,
+body.dsh-ds-theme-anim .V4vHZW_root,
+body.dsh-ds-theme-anim .V4vHZW_frame,
+body.dsh-ds-theme-anim [data-composer-card="true"],
+body.dsh-ds-theme-anim [class$="_bubble"],
+body.dsh-ds-theme-anim [class$="_block"],
+body.dsh-ds-theme-anim .dsh-ds-theme-toggle,
+body.dsh-ds-theme-anim .dsh-ds-whale-settings {
   transition: background-color .22s cubic-bezier(.22, .61, .36, 1),
               border-color .22s cubic-bezier(.22, .61, .36, 1),
               color .22s cubic-bezier(.22, .61, .36, 1) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.dsh-ds-theme-anim, body.dsh-ds-theme-anim * { transition: none !important; }
+  body.dsh-ds-theme-anim .mP3x-q_sidebarCol,
+  body.dsh-ds-theme-anim .mP3x-q_centerCol,
+  body.dsh-ds-theme-anim .mP3x-q_rightbarCol,
+  body.dsh-ds-theme-anim [data-slot="root"] > div,
+  body.dsh-ds-theme-anim [data-slot="conversation"] > div,
+  body.dsh-ds-theme-anim .V4vHZW_root,
+  body.dsh-ds-theme-anim .V4vHZW_frame,
+  body.dsh-ds-theme-anim [data-composer-card="true"],
+  body.dsh-ds-theme-anim [class$="_bubble"],
+  body.dsh-ds-theme-anim [class$="_block"],
+  body.dsh-ds-theme-anim .dsh-ds-theme-toggle,
+  body.dsh-ds-theme-anim .dsh-ds-whale-settings { transition: none !important; }
 }
 
 @keyframes dsh-ds-enter {
@@ -192,7 +233,7 @@ body[data-ds-dark-theme] [data-slot="root"] > div {
 }
 
 /* 当前构建的布局 frame 类名（精确覆盖，防中间包裹层） */
-body[data-ds-dark-theme] [data-slot="root"] .pI_x6G_frame {
+body[data-ds-dark-theme] [data-slot="root"] .mP3x-q_frame {
   background: transparent !important;
 }
 
@@ -207,31 +248,32 @@ body[data-ds-dark-theme] [data-slot="conversation"] > div {
   background: transparent !important;
 }
 
-body[data-ds-dark-theme] .pI_x6G_detailsCol > div {
+body[data-ds-dark-theme] .mP3x-q_rightbarCol > div {
   background: transparent !important;
 }
 
 /* 布局三列本身：中间列与详情列容器
-   （.pI_x6G_frame 只是 grid 容器，真正铺满的是这些列） */
-body[data-ds-dark-theme] .pI_x6G_centerCol,
-body[data-ds-dark-theme] .pI_x6G_detailsCol {
+   （frame 只是 grid 容器，真正铺满的是这些列） */
+body[data-ds-dark-theme] .mP3x-q_centerCol,
+body[data-ds-dark-theme] .mP3x-q_rightbarCol {
   background: transparent !important;
 }
 
-/* 会话列主容器 .wSkVaW_root：height:100% + background:var(--dsw-alias-bg-base)，
+/* 会话列主容器 V4vHZW_root / V4vHZW_frame：height:100% + background:var(--dsw-alias-bg-base)，
    是 44% 面积的 #151517 真正来源，必须透明化，否则背景层被整块盖住 */
-body[data-ds-dark-theme] .wSkVaW_root {
+body[data-ds-dark-theme] .V4vHZW_root,
+body[data-ds-dark-theme] .V4vHZW_frame {
   background: transparent !important;
 }
 
-/* 右侧详情列主容器 .ydkMvW_root：同样是全高 bg-base 不透明层 */
-body[data-ds-dark-theme] .ydkMvW_root {
+/* 右侧详情列主容器 acoR2W_panel：同样是全高 bg-base 不透明层 */
+body[data-ds-dark-theme] .acoR2W_panel {
   background: transparent !important;
 }
 
 /* 会话激活态下输入框座位画的 bg-base 渐隐（color-mix 带 bg-base），
    玻璃卡片下面会露出一条不透明底色，改成透明 */
-body[data-ds-dark-theme] .wSkVaW_root[data-phase="active"] .wSkVaW_composerSeat {
+body[data-ds-dark-theme] .V4vHZW_root[data-phase="active"] [data-composer-seat] {
   background: transparent !important;
 }
 
@@ -240,20 +282,13 @@ body[data-ds-dark-theme] .wSkVaW_root[data-phase="active"] .wSkVaW_composerSeat 
 /* 侧边对话栏：半透明 + 玻璃模糊
    注意：backdrop-filter 会让元素成为 fixed 后代的包含块（设置弹窗会被
    强制压成侧边栏宽度）——所以模糊放在 ::before 伪元素上，列本身只设背景 */
-body[data-ds-dark-theme] .pI_x6G_sidebarCol {
-  position: relative;
-  background: rgba(13, 15, 19, 0.55) !important;
+body[data-ds-dark-theme] .mP3x-q_sidebarCol {
+  /* v1.3.10：回到 1.3.6 及更早版本的「彻底透明」外观——侧栏不再叠任何
+     背景色，也不再挂 backdrop-filter 模糊。1.3.8 为了让模糊生效加的
+     isolation/z-index + ::before blur(18px) 会把底图暗部抹成一块深色磨砂板，
+     用户反馈那正是「多出来的一层背景底色」。这里只保留右侧描边。 */
+  background: transparent !important;
   border-right-color: hsla(0, 0%, 100%, 0.08) !important;
-}
-
-body[data-ds-dark-theme] .pI_x6G_sidebarCol::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 /* 侧边栏内容根：不再叠不透明底色。
@@ -261,7 +296,7 @@ body[data-ds-dark-theme] .pI_x6G_sidebarCol::before {
    侧边栏内部，一旦被困在侧边栏的堆叠上下文里就会被输入框（z-7）盖住；
    模糊伪元素用 z-index:-1 自然绘制在内容之下，内容无需提升层级
    [data-slot="sidebar"] > div 为跨构建通用选择器 */
-body[data-ds-dark-theme] .hHd-Xa_root,
+body[data-ds-dark-theme] .wtg9ga_root,
 body[data-ds-dark-theme] [data-slot="sidebar"] > div {
   background: transparent !important;
 }
@@ -292,23 +327,21 @@ body[data-ds-dark-theme] [data-composer-card="true"]::before {
 }
 
 /* 输入框座位：去掉向不透明底色的渐隐，让极光从玻璃下透出
-   [data-composer-seat] 为跨构建通用属性选择器 */
-body[data-ds-dark-theme] .wSkVaW_composerSeat,
+   [data-composer-seat] 为跨构建通用属性选择器（0.4.0-rc.1 已改为该属性） */
 body[data-ds-dark-theme] [data-composer-seat] {
   background: transparent !important;
 }
 
-/* 会话列表底部渐隐条（qDHVXG_fade）：原来用不透明侧边栏填充色渐变，
+/* 会话列表底部渐隐条（wtg9ga_scrollFade）：原来用不透明侧边栏填充色渐变，
    在玻璃侧边栏下会露出浅色白条——透明化 */
-body[data-ds-dark-theme] .qDHVXG_fade {
+body[data-ds-dark-theme] .wtg9ga_scrollFade {
   background: transparent !important;
 }
 
-/* 会话骨架根（ui-conversation 的 ConversationRoot）：宿主在 .an3wZg_root 上铺了
+/* 会话骨架根（ui-conversation 的 ConversationRoot）：宿主在其根节点铺了
    不透明的 var(--dsw-alias-bg-base)，切会话 / 切工作区时会先上屏 1-2 帧的
    「载入历史…」骨架，就是用户看到的黑块。这里直接透明化，CSS 在第一帧就生效，
-   比 JS 打透更早；[class*="_root"][data-phase] 是哈希类名变化时的兜底。 */
-.an3wZg_root,
+   比 JS 打透更早；[class*="_root"][data-phase] 跨构建兜底。 */
 [class*="_root"][data-phase] {
   background: transparent !important;
 }
@@ -316,7 +349,7 @@ body[data-ds-dark-theme] .qDHVXG_fade {
 /* ============ 消息气泡与代码块玻璃化（与侧边栏/输入框同款材质） ============ */
 
 /* 用户消息气泡 */
-body[data-ds-dark-theme] .gdEzaW_bubble {
+body[data-ds-dark-theme] ._0b_jRq_bubble {
   background: rgba(13, 15, 19, 0.55) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
@@ -324,15 +357,22 @@ body[data-ds-dark-theme] .gdEzaW_bubble {
 }
 
 /* 代码块容器（终端/阅读/差异/搜索等 DSL 块）+ 复制按钮 + banner */
-body[data-ds-dark-theme] ._block_10eou_7,
-body[data-ds-dark-theme] ._block_biesw_7,
-body[data-ds-dark-theme] ._block_srovd_7,
-body[data-ds-dark-theme] ._block_s66q0_7,
-body[data-ds-dark-theme] ._block_178r4_4,
-body[data-ds-dark-theme] ._block_d4nqi_7,
-body[data-ds-dark-theme] ._body_1ye18_20,
-body[data-ds-dark-theme] ._copyButton_10eou_142,
-body[data-ds-dark-theme] ._bannerWrap_178r4_21 {
+body[data-ds-dark-theme] .YktDMq_block,
+body[data-ds-dark-theme] .x0dOuG_block,
+body[data-ds-dark-theme] .VIGPSq_block,
+body[data-ds-dark-theme] .VIGPSq_body,
+body[data-ds-dark-theme] .CZiK_q_block,
+body[data-ds-dark-theme] .CZiK_q_body,
+body[data-ds-dark-theme] .CZiK_q_copyButton,
+body[data-ds-dark-theme] .AhNOcG_block,
+body[data-ds-dark-theme] .AhNOcG_bannerWrap,
+body[data-ds-dark-theme] .dAOQIW_block,
+body[data-ds-dark-theme] .x5c08G_body,
+body[data-ds-dark-theme] .twcAya_body,
+body[data-ds-dark-theme] [class$="_block"],
+body[data-ds-dark-theme] [class$="_bubble"],
+body[data-ds-dark-theme] [class$="_bannerWrap"],
+body[data-ds-dark-theme] [class$="_copyButton"] {
   background: rgba(13, 15, 19, 0.55) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
@@ -348,28 +388,14 @@ body:not([data-ds-dark-theme]) {
   background: transparent !important;
 }
 
-body:not([data-ds-dark-theme]) .pI_x6G_sidebarCol {
-  position: relative;
-  /* 浅色侧栏玻璃：太薄看不见、太厚糊成白板。0.18 + saturate 1.5 是既不压死
-     hero 渐变、又能看出「一层玻璃」的档位；右侧描边给一条高光边。 */
-  background: rgba(255, 255, 255, 0.18) !important;
+body:not([data-ds-dark-theme]) .mP3x-q_sidebarCol {
+  /* v1.3.10：同深色，恢复完全透明、无模糊；只保留浅色右侧高光描边。 */
+  background: transparent !important;
   border-right-color: rgba(15, 23, 42, 0.08) !important;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.55) !important;
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
 
-body:not([data-ds-dark-theme]) .pI_x6G_sidebarCol::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-body:not([data-ds-dark-theme]) .hHd-Xa_root,
+body:not([data-ds-dark-theme]) .wtg9ga_root,
 body:not([data-ds-dark-theme]) [data-slot="sidebar"] > div {
   background: transparent !important;
 }
@@ -397,22 +423,28 @@ body:not([data-ds-dark-theme]) [data-composer-card="true"]::before {
   -webkit-backdrop-filter: blur(20px) saturate(1.45);
 }
 
-body:not([data-ds-dark-theme]) .wSkVaW_composerSeat,
 body:not([data-ds-dark-theme]) [data-composer-seat],
-body:not([data-ds-dark-theme]) .qDHVXG_fade {
+body:not([data-ds-dark-theme]) .wtg9ga_scrollFade {
   background: transparent !important;
 }
 
-body:not([data-ds-dark-theme]) .gdEzaW_bubble,
-body:not([data-ds-dark-theme]) ._block_10eou_7,
-body:not([data-ds-dark-theme]) ._block_biesw_7,
-body:not([data-ds-dark-theme]) ._block_srovd_7,
-body:not([data-ds-dark-theme]) ._block_s66q0_7,
-body:not([data-ds-dark-theme]) ._block_178r4_4,
-body:not([data-ds-dark-theme]) ._block_d4nqi_7,
-body:not([data-ds-dark-theme]) ._body_1ye18_20,
-body:not([data-ds-dark-theme]) ._copyButton_10eou_142,
-body:not([data-ds-dark-theme]) ._bannerWrap_178r4_21 {
+body:not([data-ds-dark-theme]) ._0b_jRq_bubble,
+body:not([data-ds-dark-theme]) .YktDMq_block,
+body:not([data-ds-dark-theme]) .x0dOuG_block,
+body:not([data-ds-dark-theme]) .VIGPSq_block,
+body:not([data-ds-dark-theme]) .VIGPSq_body,
+body:not([data-ds-dark-theme]) .CZiK_q_block,
+body:not([data-ds-dark-theme]) .CZiK_q_body,
+body:not([data-ds-dark-theme]) .CZiK_q_copyButton,
+body:not([data-ds-dark-theme]) .AhNOcG_block,
+body:not([data-ds-dark-theme]) .AhNOcG_bannerWrap,
+body:not([data-ds-dark-theme]) .dAOQIW_block,
+body:not([data-ds-dark-theme]) .x5c08G_body,
+body:not([data-ds-dark-theme]) .twcAya_body,
+body:not([data-ds-dark-theme]) [class$="_block"],
+body:not([data-ds-dark-theme]) [class$="_bubble"],
+body:not([data-ds-dark-theme]) [class$="_bannerWrap"],
+body:not([data-ds-dark-theme]) [class$="_copyButton"] {
   background: rgba(255, 255, 255, 0.18) !important;
   backdrop-filter: blur(16px) saturate(1.4) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;

@@ -1,5 +1,5 @@
 /* tcgbp/dsh-flash-skin — src/client/skin.css
-   fetched 2026-12-25 from https://raw.githubusercontent.com/tcgbp/dsh-flash-skin/master/src/client/skin.css
+   fetched 2027-01-02 from https://raw.githubusercontent.com/tcgbp/dsh-flash-skin/master/src/client/skin.css
    verbatim; rendered on the stock rc.6 shell at dshthemes.com */
 .flash-skin-backdrop {
   position: fixed;
@@ -112,27 +112,25 @@ body[data-flash-skin="on"][data-flash-layout="left"]
 /* Stage-wide readability scrim (幕布): a full-viewport translucent dim layer
    that floats ABOVE the app content (it is position:fixed with a high z-index,
    unlike the -1 backdrop portraits, so it is actually visible) and spans the
-   ENTIRE width — left, center and right alike — dimming all three columns.
-   The colour source is --flash-mask-soft (from applyPalette, rgba over the
-   active shell page); its alpha is INVERSELY BOUND to the text-background
-   chip strength --flash-text-bg-strength: the stronger the per-word chip the
-   less the whole stage needs dimming, so scrim = 100% - text-bg. At text-bg =
-   100 the mix is fully transparent (off). It renders only when the skin is
-   enabled (gated by `data-flash-skin="on"` on <body>, which is always
-   synchronized with the skin), and is pointer-events:none so it never blocks
-   clicking/selection. Purely cosmetic, own element + own CSS — no host
-   coupling. */
+   ENTIRE width — left, center and right alike — dimming all three columns when
+   the strength is raised. The colour source is --flash-mask-soft (from
+   applyPalette, rgba over the active shell page); --flash-scrim-strength
+   (0..100%, driven by the 幕布强度 slider) scales that alpha — at 0 the mix is
+   fully transparent (off), so there is no separate on/off switch. It renders
+   only when the skin is enabled (gated by `data-scrim="on"` on <body>), and is
+   pointer-events:none so it never blocks clicking/selection. Purely cosmetic,
+   own element + own CSS — no host coupling. */
 .flash-skin-scrim {
   position: fixed;
   z-index: 900;
   inset: 0;
   display: none;
   pointer-events: none;
-  background: color-mix(in srgb, var(--flash-mask-soft, rgb(0 0 0 / 20%)) calc(100% - var(--flash-text-bg-strength, 80%)), transparent);
+  background: color-mix(in srgb, var(--flash-mask-soft, rgb(0 0 0 / 20%)) var(--flash-scrim-strength, 100%), transparent);
   transition: background 120ms ease;
 }
 
-body[data-flash-skin="on"] .flash-skin-scrim {
+body[data-flash-skin="on"][data-scrim="on"] .flash-skin-scrim {
   display: block;
 }
 
@@ -1762,7 +1760,7 @@ body[data-flash-skin="on"][data-flash-layout="left"] [class*="_toBottomSlot"] {
   white-space: nowrap;
 }
 
-/* 通用设置里的浓度/大小滑杆行（文字背景、人物显示大小）。
+/* 通用设置里的浓度/大小滑杆行（文字背景、幕布强度、人物显示大小）。
  * 与上面的 flex 布局不同，本行纵向堆叠：上一行左侧标题 + 右侧当前值，下一行
  * 为原生 <input type="range">。滑杆沿用 flash-level-control 的配色令牌，明暗
  * 两套主题都可辨；皮肤未启用时整行由组件 return null 隐藏。
